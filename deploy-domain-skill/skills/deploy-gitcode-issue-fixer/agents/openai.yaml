@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deploy Gitcode Issue Fixer"
+  short_description: "OpenFuyao installation and deployment domain workflow"
+  default_prompt: "Use $deploy-gitcode-issue-fixer to handle this openFuyao installation and deployment task."

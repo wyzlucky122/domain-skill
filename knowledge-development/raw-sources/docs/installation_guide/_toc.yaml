@@ -1,0 +1,23 @@
+label: Cluster API安装指导
+sections:
+  - label: 安装流程
+    href: ./installation_process.md
+  - label: 安装须知
+    href: ./before_you_start.md
+  - label: 安装包完整性校验
+    href: ./installation_package_integrity_verification.md
+  - label: 在线安装引导集群
+    href: ./online_bootstrap_cluster_installation.md
+  - label: 离线安装引导集群
+    href: ./offline_bootstrap_cluster_installation.md
+  - label: 管理面安装业务集群
+    href: ./service_cluster_installation_on_the_management_plane.md
+  - label: Linux后端安装业务集群
+    href: ./service_cluster_deployment_guide_(linux_backend).md
+  - label: 离线组件增量安装
+    href: ./offline_incremental_component_installation.md
+  - label: openFuyao核心组件的证书生成和挂载
+    href: ./certificate_generation_and_mounting_for_openfuyao_core_components.md
+  - label: 命令参考
+    href: ./command_reference.md
+        

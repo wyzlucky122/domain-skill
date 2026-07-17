@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deploy Gitcode Pr Review"
+  short_description: "OpenFuyao installation and deployment domain workflow"
+  default_prompt: "Use $deploy-gitcode-pr-review to handle this openFuyao installation and deployment task."

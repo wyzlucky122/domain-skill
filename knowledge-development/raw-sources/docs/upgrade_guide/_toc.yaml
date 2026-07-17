@@ -1,0 +1,8 @@
+label: 升级指导
+sections:
+  - label: v26.03版本到v26.06版本升级指导
+    href: ./upgrade_guide_from_v26.03_to_v26.06.md
+  - label: 前端声明式升级指导
+    href: ./frontend_declarative_upgrade_guide.md
+  - label: 后端声明式升级指导
+    href: ./backend_declarative_upgrade_guide.md

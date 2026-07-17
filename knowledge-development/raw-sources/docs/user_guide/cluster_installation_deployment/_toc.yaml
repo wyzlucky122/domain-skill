@@ -1,0 +1,30 @@
+label: 集群安装部署
+sections:
+  - label: 集群生命周期管理
+    href: ./cluster_lifecycle_management.md
+  - label: 环境前置校验工具使用指导
+    href: ./environment_pre_check_tool_guide.md
+  - label: 自定义集群证书使用指导
+    href: ./using_custom_cluster_certificates.md
+  - label: 自定义仓库使用指导
+    href: ./custom_repository_configuration_guide.md
+  - label: 使用addon安装NUMA亲和扩展组件使用指导
+    href: ./numa_affinity_extension_installation_guide_using_add-ons.md
+  - label: 节点标签亲和部署使用指导
+    href: ./node_label_affinity_deployment_guide.md
+  - label: 二进制文件自定义使用指导
+    href: ./binary_file_custom_configuration_guide.md
+  - label: addon使用指导
+    href: ./using_add-ons.md
+  - label: v1.28.8版本K8s集群离线安装指导
+    href: ./kubernetes_v1.28.8_offline_cluster_deployment_guide.md
+  - label: victoriametrics_controller使用指导
+    href: ./victoriametrics_controller_user_guide.md
+  - label: 前置后置处理使用指导
+    href: ./preprocessing_and_postprocessing_guide.md
+  - label: 集群部署问题定位指导
+    href: ./cluster_deployment_issue_diagnosis_guide.md
+  - label: 离线场景openFuyao-system-controller增量安装指导
+    href: offline_incremental_deployment_guide.md
+  - label: 在线场景openFuyao-system-controller增量安装指导
+    href: online_incremental_deployment_guide.md

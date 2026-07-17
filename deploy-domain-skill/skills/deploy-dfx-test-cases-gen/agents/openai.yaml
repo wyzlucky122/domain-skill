@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deploy Dfx Test Cases Gen"
+  short_description: "OpenFuyao installation and deployment domain workflow"
+  default_prompt: "Use $deploy-dfx-test-cases-gen to handle this openFuyao installation and deployment task."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deploy Solution Design"
+  short_description: "OpenFuyao installation and deployment domain workflow"
+  default_prompt: "Use $deploy-solution-design to handle this openFuyao installation and deployment task."

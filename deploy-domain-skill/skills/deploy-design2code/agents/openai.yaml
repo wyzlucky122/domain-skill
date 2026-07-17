@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deploy Design2code"
+  short_description: "OpenFuyao installation and deployment domain workflow"
+  default_prompt: "Use $deploy-design2code to handle this openFuyao installation and deployment task."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deploy I18n Refactor"
+  short_description: "OpenFuyao installation and deployment domain workflow"
+  default_prompt: "Use $deploy-i18n-refactor to handle this openFuyao installation and deployment task."

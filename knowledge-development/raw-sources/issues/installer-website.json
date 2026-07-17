@@ -1,0 +1,4250 @@
+[
+  {
+    "id": 4103019,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/53",
+    "number": "53",
+    "state": "open",
+    "title": "CVE-2026-53550",
+    "body": "\n一、漏洞信息\n漏洞编号：[CVE-2026-53550](https://nvd.nist.gov/vuln/detail/CVE-2026-53550)\n漏洞归属组件：js-yaml\n漏洞归属分支：默认分支\n漏洞归属版本：4.1.0\n漏洞修复版本：4.2.0\n漏洞涉及目标：package-lock.json\nCVSS分值：\n&emsp;BaseScore： 5.3 Medium\n&emsp;Vector： CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L\n\n漏洞简述：\n### Summary\nA crafted YAML document can trigger algorithmic CPU exhaustion in `js-yaml` merge-key processing (`<<`) by repeating the same alias many times in a merge sequence.  \nThis causes quadratic parse-time behavior relative to input size and can block a Node.js worker/event loop for seconds with a relatively small payload (tens of KB), resulting in denial of service.\n\n### Details\nThe issue is in merge handling inside `lib/loader.js`:\n\n- `storeMappingPair(...)` iterates every element of a merge sequence when key tag is `tag:yaml.org,2002:merge`.\n- For each element, it calls `mergeMappings(...)`.\n- `mergeMappings(...)` computes `Object.keys(source)` and performs `_hasOwnProperty.call(destination, key)` checks for each key.\n\nWhen input is of the form:\n\na: &a {k0:0, k1:0, ..., kK:0}\nb: {<<: [*a, *a, *a, ... repeated M times ...]}\nall *a entries refer to the same anchored object. After the first merge, subsequent merges are semantically no-ops, but the parser still reprocesses all keys each time.\nResulting work is O(K * M), while input size is O(K + M), giving quadratic scaling as payload grows.\nRelevant code path:\nlib/loader.js in storeMappingPair(...) merge branch (keyTag === 'tag:yaml.org,2002:merge')\nlib/loader.js mergeMappings(...)\n\n\n### Root cause\nFile:       lib/loader.js\nFunction:   storeMappingPair(state, _result, overridableKeys, keyTag, keyNode,\n                             valueNode, startLine, startLineStart, startPos)\nLines:      ~359-366\n\n    if (keyTag === 'tag:yaml.org,2002:merge') {\n      if (Array.isArray(valueNode)) {\n        for (index = 0, quantity = valueNode.length; index < quantity; index += 1) {\n          mergeMappings(state, _result, valueNode[index], overridableKeys);\n        }\n      } else {\n        mergeMappings(state, _result, valueNode, overridableKeys);\n      }\n    }\n\nWhen the merge value is a sequence (YAML 1.1 <<: [ *a, *a, ... ]), each element\nis handed to mergeMappings() without deduplication. mergeMappings() then does\n\n    sourceKeys = Object.keys(source);\n    for (index = 0; index < sourceKeys.length; index += 1) {\n      key = sourceKeys[index];\n      if (!_hasOwnProperty.call(destination, key)) {\n        setProperty(destination, key, source[key]);\n        overridableKeys[key] = true;\n      }\n    }\n\nEvery alias reference in the sequence resolves (by design) to the SAME object\nvia state.anchorMap. After the first merge, every subsequent merge of that same\nreference is a pure no-op semantically, but still performs:\n\n  * one Object.keys(source) call (O(K))\n  * K _hasOwnProperty.call checks on the destination\n\nTotal: M * K hasOwnProperty checks + M Object.keys allocations, while the final\nobject and all observable side effects are identical to a single merge.\n\nYAML semantics for `<<:` are idempotent and commutative over duplicate sources,\nso collapsing duplicates preserves behavior exactly; this isn't a spec trade-off.\n\n\n### PoC\nEnvironment:\njs-yaml version: 4.1.1\nNode.js: v24.5.0\nPlatform: arm64 macOS (reproduced consistently)\nReproduction script:\nCreate many keys in one anchored map (&a).\nMerge that same alias repeatedly via <<: [*a, *a, ...].\nMeasure parse time and compare with control payload using single merge (<<: *a).\nObserved repeated runs (same machine):\nK=M=1000, input 9,909 bytes: ~33–36 ms\nK=M=2000, input 20,909 bytes: ~121–123 ms\nK=M=4000, input 42,909 bytes: ~524–537 ms\nK=M=6000, input 64,909 bytes: ~1,608–1,829 ms\nK=M=8000, input 86,909 bytes: ~3,395–3,565 ms\nControl (single merge, similar key counts):\nK=2000: ~1–2 ms\nK=4000: ~3 ms\nK=8000: ~5 ms\nAlso verified: repeated-merge output equals single-merge output (same key count and same JSON), confirming excess time is redundant computation.\n\n\n### Impact\nThis is a denial-of-service vulnerability (CPU exhaustion / algorithmic complexity).\nAny service parsing untrusted YAML with js-yaml can be impacted, including API backends, CI tools, config processors, and automation services. An attacker can submit crafted YAML to significantly increase CPU time and reduce availability.\n\n### Suggested fix:\nDedupe the merge source list by reference before invoking mergeMappings. Any of\nthe following are minimal and preserve YAML 1.1 merge semantics:\n\ndedupe in storeMappingPair:\n\n    if (keyTag === 'tag:yaml.org,2002:merge') {\n      if (Array.isArray(valueNode)) {\n        var seen = new Set();\n        for (index = 0, quantity = valueNode.length; index < quantity; index += 1) {\n          var src = valueNode[index];\n          if (seen.has(src)) continue;   // idempotent; skip redundant alias\n          seen.add(src);\n          mergeMappings(state, _result, src, overridableKeys);\n        }\n      } else {\n        mergeMappings(state, _result, valueNode, overridableKeys);\n      }\n    }\n\n漏洞公开时间：N/A\n漏洞创建时间：2026-06-18 02:45:47\n漏洞详情参考链接：\n[https://nvd.nist.gov/vuln/detail/CVE-2026-53550](https://nvd.nist.gov/vuln/detail/CVE-2026-53550)\n漏洞补丁信息：\n\n\n\n二、漏洞分析结构反馈\n影响性分析说明：\n\n\n漏洞评分(openFuyao评分):\n&emsp;BaseScore： 0.0\n&emsp;Vector： \n\n受影响版本排查(受影响/不受影响)：\n1.master:\n\n",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/fe/ed/51fee13db13fe71e8a5e077b14dbc7d5d4532ab1f69a826f0c97770055d9ea2c.png?time=1747810383101",
+      "html_url": "https://gitcode.com/openFuyao-bot",
+      "id": "67d12ee28f4e6b0c27cb7b4d",
+      "object_id": "67d12ee28f4e6b0c27cb7b4d",
+      "login": "openFuyao-bot",
+      "name": "openFuyao-bot"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/cd/ef/20380c6d791ef5546a4ac84bdf7c84dfc328ada3127b9df847495fca95162060.png",
+      "html_url": "https://gitcode.com/zqw1",
+      "id": "680755fc575e3f0891345e7e",
+      "object_id": "680755fc575e3f0891345e7e",
+      "login": "zqw1",
+      "name": "zhangqingwei "
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/cd/ef/20380c6d791ef5546a4ac84bdf7c84dfc328ada3127b9df847495fca95162060.png",
+        "html_url": "https://gitcode.com/zqw1",
+        "id": "680755fc575e3f0891345e7e",
+        "object_id": "680755fc575e3f0891345e7e",
+        "login": "zqw1",
+        "name": "zhangqingwei "
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2026-06-18T02:45:51+08:00",
+    "updated_at": "2026-06-22T20:25:17+08:00",
+    "finished_at": "",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      },
+      {
+        "id": 1507,
+        "name": "CVE/UNFIXED",
+        "color": "#e02929",
+        "created_at": "2025-05-19T22:10:49+08:00",
+        "updated_at": "2026-06-18T02:45:51+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 4,
+    "issue_type": "缺陷/Bug",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷/Bug",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 4103018,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/52",
+    "number": "52",
+    "state": "open",
+    "title": "CVE-2025-64718",
+    "body": "\n一、漏洞信息\n漏洞编号：[CVE-2025-64718](https://nvd.nist.gov/vuln/detail/CVE-2025-64718)\n漏洞归属组件：js-yaml\n漏洞归属分支：默认分支\n漏洞归属版本：4.1.0\n漏洞修复版本：4.1.1, 3.14.2\n漏洞涉及目标：package-lock.json\nCVSS分值：\n&emsp;BaseScore： 5.3 Medium\n&emsp;Vector： CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N\n\n漏洞简述：\njs-yaml is a JavaScript YAML parser and dumper. In js-yaml before 4.1.1 and 3.14.2, it's possible for an attacker to modify the prototype of the result of a parsed yaml document via prototype pollution (`__proto__`). All users who parse untrusted yaml documents may be impacted. The problem is patched in js-yaml 4.1.1 and 3.14.2. Users can protect against this kind of attack on the server by using `node --disable-proto=delete` or `deno` (in Deno, pollution protection is on by default).\n\n漏洞公开时间：2025-11-14 00:15:57\n漏洞创建时间：2026-06-18 02:45:46\n漏洞详情参考链接：\n[https://nvd.nist.gov/vuln/detail/CVE-2025-64718](https://nvd.nist.gov/vuln/detail/CVE-2025-64718)\n漏洞补丁信息：\n\n\n\n二、漏洞分析结构反馈\n影响性分析说明：\n\n\n漏洞评分(openFuyao评分):\n&emsp;BaseScore： 0.0\n&emsp;Vector： \n\n受影响版本排查(受影响/不受影响)：\n1.master:\n\n",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/fe/ed/51fee13db13fe71e8a5e077b14dbc7d5d4532ab1f69a826f0c97770055d9ea2c.png?time=1747810383101",
+      "html_url": "https://gitcode.com/openFuyao-bot",
+      "id": "67d12ee28f4e6b0c27cb7b4d",
+      "object_id": "67d12ee28f4e6b0c27cb7b4d",
+      "login": "openFuyao-bot",
+      "name": "openFuyao-bot"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/cd/ef/20380c6d791ef5546a4ac84bdf7c84dfc328ada3127b9df847495fca95162060.png",
+      "html_url": "https://gitcode.com/zqw1",
+      "id": "680755fc575e3f0891345e7e",
+      "object_id": "680755fc575e3f0891345e7e",
+      "login": "zqw1",
+      "name": "zhangqingwei "
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/cd/ef/20380c6d791ef5546a4ac84bdf7c84dfc328ada3127b9df847495fca95162060.png",
+        "html_url": "https://gitcode.com/zqw1",
+        "id": "680755fc575e3f0891345e7e",
+        "object_id": "680755fc575e3f0891345e7e",
+        "login": "zqw1",
+        "name": "zhangqingwei "
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2026-06-18T02:45:46+08:00",
+    "updated_at": "2026-06-22T20:25:42+08:00",
+    "finished_at": "",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      },
+      {
+        "id": 1507,
+        "name": "CVE/UNFIXED",
+        "color": "#e02929",
+        "created_at": "2025-05-19T22:10:49+08:00",
+        "updated_at": "2026-06-18T02:45:51+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 5,
+    "issue_type": "缺陷/Bug",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷/Bug",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3843998,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/51",
+    "number": "51",
+    "state": "closed",
+    "title": "【离线升级】离线升级准备时找不到补丁包",
+    "body": "### 注意事项/ Notes\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“缺陷” -->\n<!-- “Issue Type”: Please confirm that the“Issue Type”is set to“Bug.” -->\n<!-- “标题”字段：请在中括号内部描述涉及的功能模块。 例如 \"【应用市场】XXX信息显示不正确\" -->\n<!--  \"Title\": Please describe the relevant feature within the square brackets. For example: “【App Store】XXX information is displayed incorrectly  -->\n \n### 环境信息/ Environment\n<!-- 问题发生的环境ip、操作系统版本、架构等 -->\n<!-- The environment where the issue occurred, including IP address, operating system version, architecture, etc. -->\n \n### 问题简述/ Brief Description\n 在离线环境下进行升级准备时，填写路径和文件名时报错，发现后端和前端的patch字段不匹配\n### 问题详情&复现步骤 / Details & Reproduction Steps\n ![屏幕截图 2026-04-09 172014.png](https://raw.gitcode.com/user-images/assets/5216718/46268806-1283-4748-b0a0-a228d2e58b77/屏幕截图_2026-04-09_172014.png '屏幕截图 2026-04-09 172014.png')\n \n 可见前端传入了 patchPath字段\n \n ![屏幕截图 2026-04-09 172037.png](https://raw.gitcode.com/user-images/assets/5216718/c5680290-a0eb-403c-b02c-b3f4f6e79fcb/屏幕截图_2026-04-09_172037.png '屏幕截图 2026-04-09 172037.png')\n \n 经检视后端代码，应当传入 patchDir 字段\n \n ![屏幕截图 2026-04-09 172158.png](https://raw.gitcode.com/user-images/assets/5216718/4fadb92b-b2a0-41f1-801d-451cfd54e556/屏幕截图_2026-04-09_172158.png '屏幕截图 2026-04-09 172158.png')\n### 期望结果/ Expected Results\n 可以正确查找到指定路径下的补丁包\n### 实际结果/Actual Results\n ",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/df/ef/1d541fefb155cb2013de5a4c5be1b39e40e2ee9e413e355f3f872ba0e5bf15af.png",
+      "html_url": "https://gitcode.com/ZYH-ang",
+      "id": "66261117f9e03d4bbd8d8ab4",
+      "object_id": "66261117f9e03d4bbd8d8ab4",
+      "login": "ZYH-ang",
+      "name": "ZYH-ang"
+    },
+    "assignee": {
+      "html_url": "https://gitcode.com/luolong817",
+      "id": "689adc1d2d35555d758ba5ba",
+      "object_id": "689adc1d2d35555d758ba5ba",
+      "login": "luolong817",
+      "name": "luolong"
+    },
+    "assignees": [
+      {
+        "html_url": "https://gitcode.com/luolong817",
+        "id": "689adc1d2d35555d758ba5ba",
+        "object_id": "689adc1d2d35555d758ba5ba",
+        "login": "luolong817",
+        "name": "luolong"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2026-04-09T17:24:15+08:00",
+    "updated_at": "2026-07-03T10:28:45+08:00",
+    "finished_at": "2026-04-10T17:19:47+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 1,
+    "issue_type": "缺陷/Bug",
+    "priority": 3,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷/Bug",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "主要",
+      "id": 94
+    },
+    "milestone": {
+      "created_at": "2026-05-06T23:36:05+08:00",
+      "description": "社区固定版本",
+      "due_on": "2026-06-30",
+      "number": 539072,
+      "repository_id": 5216718,
+      "state": "active",
+      "title": "v26.06",
+      "updated_at": "2026-05-06T23:36:05+08:00",
+      "url": "https://gitcode.com/openFuyao/installer-website/milestones/11"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3779096,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/50",
+    "number": "50",
+    "state": "closed",
+    "title": "【开发自提单】集群生命周期管理 / 详情 的集群名称旁边健康的标志应该是√",
+    "body": "### 注意事项/ Notes\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“缺陷” -->\n<!-- “Issue Type”: Please confirm that the“Issue Type”is set to“Bug.” -->\n<!-- “标题”字段：请在中括号内部描述涉及的功能模块。 例如 \"【应用市场】XXX信息显示不正确\" -->\n<!--  \"Title\": Please describe the relevant feature within the square brackets. For example: “【App Store】XXX information is displayed incorrectly  -->\n \n### 环境信息/ Environment\n<!-- 问题发生的环境ip、操作系统版本、架构等 -->\n<!-- The environment where the issue occurred, including IP address, operating system version, architecture, etc. -->\n \n### 问题简述/ Brief Description\n \n### 问题详情&复现步骤 / Details & Reproduction Steps\n \n### 期望结果/ Expected Results\n \n### 实际结果/Actual Results\n ",
+    "user": {
+      "html_url": "https://gitcode.com/leoliu600",
+      "id": "680883ce40349b2094b94d76",
+      "object_id": "680883ce40349b2094b94d76",
+      "login": "leoliu600",
+      "name": "Liujunlin"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+      "html_url": "https://gitcode.com/yangxt65535",
+      "id": "67568f648d47db4cdc2e3b49",
+      "object_id": "67568f648d47db4cdc2e3b49",
+      "login": "yangxt65535",
+      "name": "yangxt65535"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+        "html_url": "https://gitcode.com/yangxt65535",
+        "id": "67568f648d47db4cdc2e3b49",
+        "object_id": "67568f648d47db4cdc2e3b49",
+        "login": "yangxt65535",
+        "name": "yangxt65535"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2026-02-27T10:52:44+08:00",
+    "updated_at": "2026-03-17T09:44:55+08:00",
+    "finished_at": "2026-03-17T09:44:55+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 1,
+    "issue_type": "缺陷/Bug",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷/Bug",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "milestone": {
+      "created_at": "2026-01-27T17:29:20+08:00",
+      "description": "社区例行版本",
+      "due_on": "2026-03-31",
+      "number": 165706,
+      "repository_id": 5216718,
+      "state": "active",
+      "title": "v26.03",
+      "updated_at": "2026-01-27T17:29:20+08:00",
+      "url": "https://gitcode.com/openFuyao/installer-website/milestones/10"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3764747,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/49",
+    "number": "49",
+    "state": "closed",
+    "title": "【开发自提单】离线场景下，chart仓库地址有误",
+    "body": "### 环境信息/ Environment\n--\n\n### 问题简述/ Brief Description\n离线场景下，chart仓库地址有误\n\n### 问题详情&复现步骤 / Details & Reproduction Steps\n离线场景下安装集群，集群详情页面显示的chart仓库地址为 http://undefined:38080\n\n### 期望结果/ Expected Results\n正确显示chart仓库地址，host应为引导节点ip\n\n### 实际结果/Actual Results\nchart仓库地址为 http://undefined:38080",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+      "html_url": "https://gitcode.com/yangxt65535",
+      "id": "67568f648d47db4cdc2e3b49",
+      "object_id": "67568f648d47db4cdc2e3b49",
+      "login": "yangxt65535",
+      "name": "yangxt65535"
+    },
+    "assignees": [],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2026-02-12T20:53:00+08:00",
+    "updated_at": "2026-02-13T20:08:13+08:00",
+    "finished_at": "2026-02-13T20:08:13+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 1,
+    "issue_type": "缺陷/Bug",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷/Bug",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "milestone": {
+      "created_at": "2026-01-27T17:29:20+08:00",
+      "description": "社区例行版本",
+      "due_on": "2026-03-31",
+      "number": 165706,
+      "repository_id": 5216718,
+      "state": "active",
+      "title": "v26.03",
+      "updated_at": "2026-01-27T17:29:20+08:00",
+      "url": "https://gitcode.com/openFuyao/installer-website/milestones/10"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3764417,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/48",
+    "number": "48",
+    "state": "closed",
+    "title": "【开发自提单】集群安装过程中，无法展示节点信息",
+    "body": "### 环境信息/ Environment\n--\n\n### 问题简述/ Brief Description\n集群安装过程中，无法展示节点信息\n\n### 问题详情&复现步骤 / Details & Reproduction Steps\n集群安装过程中，集群详情页的节点列表为空，且一直为加载状态；经检视后端返回值中存在节点信息。\n保持在当前页面，待节点可用后，依然阻塞在加载状态\n\n### 期望结果/ Expected Results\n能够展示后端提供的部分可用节点信息\n\n### 实际结果/Actual Results\n节点列表为空，且一直为加载状态",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+      "html_url": "https://gitcode.com/yangxt65535",
+      "id": "67568f648d47db4cdc2e3b49",
+      "object_id": "67568f648d47db4cdc2e3b49",
+      "login": "yangxt65535",
+      "name": "yangxt65535"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+      "html_url": "https://gitcode.com/yangxt65535",
+      "id": "67568f648d47db4cdc2e3b49",
+      "object_id": "67568f648d47db4cdc2e3b49",
+      "login": "yangxt65535",
+      "name": "yangxt65535"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+        "html_url": "https://gitcode.com/yangxt65535",
+        "id": "67568f648d47db4cdc2e3b49",
+        "object_id": "67568f648d47db4cdc2e3b49",
+        "login": "yangxt65535",
+        "name": "yangxt65535"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2026-02-12T17:37:06+08:00",
+    "updated_at": "2026-02-13T20:08:24+08:00",
+    "finished_at": "2026-02-13T20:08:24+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 1,
+    "issue_type": "缺陷/Bug",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷/Bug",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "milestone": {
+      "created_at": "2026-01-27T17:29:20+08:00",
+      "description": "社区例行版本",
+      "due_on": "2026-03-31",
+      "number": 165706,
+      "repository_id": 5216718,
+      "state": "active",
+      "title": "v26.03",
+      "updated_at": "2026-01-27T17:29:20+08:00",
+      "url": "https://gitcode.com/openFuyao/installer-website/milestones/10"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3708354,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/47",
+    "number": "47",
+    "state": "closed",
+    "title": "【安装部署】集群扩展缩容时，集群状态不更新",
+    "body": "### 环境信息/ Environment\n环境无关，任意安装部署前端页面\n\n### 问题简述/ Brief Description\n发起集群扩展缩容后，集群进入“扩容中”或“缩容中”状态，但是集群详情页的状态未更新\n \n### 问题详情&复现步骤 / Details & Reproduction Steps\n进入集群详情页面\n点击新增节点，输入节点信息并校验通过后，点击下一步\n查看详情页上的集群状态\n待扩容完成后，删除刚才添加的节点\n查看详情页上的集群状态\n \n### 期望结果/ Expected Results\n新增节点后，集群详情页上的集群状态应变为扩容中；删除节点后，状态应变为缩容中\n \n### 实际结果/Actual Results\n集群详情页上的集群状态一直是健康\n\n在集群列表页面可见，该集群状态正确变为扩容中/缩容中。从此处点击重新进入集群详情页，则可以看到正确的集群状态。",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+      "html_url": "https://gitcode.com/yangxt65535",
+      "id": "67568f648d47db4cdc2e3b49",
+      "object_id": "67568f648d47db4cdc2e3b49",
+      "login": "yangxt65535",
+      "name": "yangxt65535"
+    },
+    "assignees": [],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2026-01-06T15:32:14+08:00",
+    "updated_at": "2026-01-12T16:58:13+08:00",
+    "finished_at": "2026-01-12T16:58:13+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 1,
+    "issue_type": "缺陷/Bug",
+    "priority": 3,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷/Bug",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "主要",
+      "id": 94
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3588934,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/46",
+    "number": "46",
+    "state": "closed",
+    "title": "【安装部署】补丁升级准备成功，Modal不关闭",
+    "body": "<!-- 注意事项： -->\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“缺陷” -->\n<!-- “标题”字段：请在中括号内描述涉及的功能模块。 例如 \"【应用市场】XXX信息显示不正确\" -->\n### 环境信息\n192.168.100.226:30010\n \n### 问题简述\n补丁升级准备成功，Modal不关闭\n \n### 问题详情&复现步骤\n输入正确的升级补丁路径与文件名，点击确定。\n\n### 期望结果\n补丁升级准备成功，Modal能自动关闭\n\n### 实际结果\n收到相应code 200,msg success，说明补丁升级准备成功，但是表单Modal未自动关闭",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+      "html_url": "https://gitcode.com/yangxt65535",
+      "id": "67568f648d47db4cdc2e3b49",
+      "object_id": "67568f648d47db4cdc2e3b49",
+      "login": "yangxt65535",
+      "name": "yangxt65535"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+      "html_url": "https://gitcode.com/yangxt65535",
+      "id": "67568f648d47db4cdc2e3b49",
+      "object_id": "67568f648d47db4cdc2e3b49",
+      "login": "yangxt65535",
+      "name": "yangxt65535"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+        "html_url": "https://gitcode.com/yangxt65535",
+        "id": "67568f648d47db4cdc2e3b49",
+        "object_id": "67568f648d47db4cdc2e3b49",
+        "login": "yangxt65535",
+        "name": "yangxt65535"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-12-10T20:43:17+08:00",
+    "updated_at": "2025-12-11T09:53:53+08:00",
+    "finished_at": "2025-12-11T09:53:53+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 1,
+    "issue_type": "缺陷",
+    "priority": 2,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "次要",
+      "id": 93
+    },
+    "milestone": {
+      "created_at": "2025-11-04T18:21:58+08:00",
+      "description": "openFuyao v25.12版本",
+      "number": 34000,
+      "repository_id": 5216718,
+      "state": "active",
+      "title": "v25.12",
+      "updated_at": "2025-11-04T18:21:58+08:00",
+      "url": "https://gitcode.com/openFuyao/installer-website/milestones/7"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3587671,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/45",
+    "number": "45",
+    "state": "closed",
+    "title": "【安装部署】引导节点参与扩容失败，和引导节点ip近似的其他节点参与扩容失败",
+    "body": "<!-- 注意事项： -->\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“缺陷” -->\n<!-- “标题”字段：请在中括号内描述涉及的功能模块。 例如 \"【应用市场】XXX信息显示不正确\" -->\n### 环境信息\n<!-- 问题发生的环境ip、操作系统版本、架构等 -->\n 绿区环境\n OS ubuntu22.04 arm架构 离线安装\n k8s1.28.8\n openfuyaov25.09\n### 问题简述\n 业务集群拉起后，扩容失败\n### 问题详情&复现步骤\n 引导节点为15，扩容时新增节点15失败，提示引导节点IP不能使用。规格要求引导节点可以与业务集群共部署，不满足规格。\n 引导节点为15，扩容时新增节点154失败，删除浏览器缓存、退出重进后均提示引导节点IP不能使用，但实际上输入的不是引导节点ip。\n### 期望结果\n 1.引导节点可以被扩容\n 2.非引导节点ip不被判定为引导节点\n### 实际结果\n ",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ab/eb/abeb7c9fe5849fd75757f126164deed23907085a0fc049abca759f693e9aca08.jpg",
+      "html_url": "https://gitcode.com/guanyu_zhu",
+      "id": "680627aa575e3f089133f38d",
+      "object_id": "680627aa575e3f089133f38d",
+      "login": "guanyu_zhu",
+      "name": "zhuguanyu"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+      "html_url": "https://gitcode.com/yangxt65535",
+      "id": "67568f648d47db4cdc2e3b49",
+      "object_id": "67568f648d47db4cdc2e3b49",
+      "login": "yangxt65535",
+      "name": "yangxt65535"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+        "html_url": "https://gitcode.com/yangxt65535",
+        "id": "67568f648d47db4cdc2e3b49",
+        "object_id": "67568f648d47db4cdc2e3b49",
+        "login": "yangxt65535",
+        "name": "yangxt65535"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-12-10T09:56:20+08:00",
+    "updated_at": "2025-12-12T16:12:30+08:00",
+    "finished_at": "2025-12-12T16:12:30+08:00",
+    "labels": [
+      {
+        "id": 42,
+        "name": "用户体验",
+        "color": "#fd6206",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-12-10T09:56:20+08:00"
+      },
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 2,
+    "issue_type": "缺陷",
+    "priority": 4,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "严重",
+      "id": 95
+    },
+    "milestone": {
+      "created_at": "2025-11-04T18:21:58+08:00",
+      "description": "openFuyao v25.12版本",
+      "number": 34000,
+      "repository_id": 5216718,
+      "state": "active",
+      "title": "v25.12",
+      "updated_at": "2025-11-04T18:21:58+08:00",
+      "url": "https://gitcode.com/openFuyao/installer-website/milestones/7"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3579891,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/44",
+    "number": "44",
+    "state": "closed",
+    "title": "【补丁升级】规格可能变动，暂不显示升级准备选项",
+    "body": "集群管理界面，单个集群暂时不显示“升级准备”开关，离线补丁升级可能规格有变动",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+      "html_url": "https://gitcode.com/yangxt65535",
+      "id": "67568f648d47db4cdc2e3b49",
+      "object_id": "67568f648d47db4cdc2e3b49",
+      "login": "yangxt65535",
+      "name": "yangxt65535"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+      "html_url": "https://gitcode.com/yangxt65535",
+      "id": "67568f648d47db4cdc2e3b49",
+      "object_id": "67568f648d47db4cdc2e3b49",
+      "login": "yangxt65535",
+      "name": "yangxt65535"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+        "html_url": "https://gitcode.com/yangxt65535",
+        "id": "67568f648d47db4cdc2e3b49",
+        "object_id": "67568f648d47db4cdc2e3b49",
+        "login": "yangxt65535",
+        "name": "yangxt65535"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-12-08T18:57:42+08:00",
+    "updated_at": "2025-12-08T19:08:21+08:00",
+    "finished_at": "2025-12-08T19:08:21+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      }
+    ],
+    "issue_state": "关闭",
+    "comments": 1,
+    "issue_type": "任务",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "关闭",
+      "serial": 0,
+      "id": 241
+    },
+    "issue_type_detail": {
+      "title": "任务",
+      "id": 220,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "milestone": {
+      "created_at": "2025-11-04T18:21:58+08:00",
+      "description": "openFuyao v25.12版本",
+      "number": 34000,
+      "repository_id": 5216718,
+      "state": "active",
+      "title": "v25.12",
+      "updated_at": "2025-11-04T18:21:58+08:00",
+      "url": "https://gitcode.com/openFuyao/installer-website/milestones/7"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3579536,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/43",
+    "number": "43",
+    "state": "closed",
+    "title": "【安全】暴露私人环境信息",
+    "body": "<!-- 注意事项： -->\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“缺陷” -->\n<!-- “标题”字段：请在中括号内描述涉及的功能模块。 例如 \"【应用市场】XXX信息显示不正确\" -->\n### 环境信息\n<!-- 问题发生的环境ip、操作系统版本、架构等 -->\n\n### 问题简述\n\nvite.config.js 包含开发环境IP，实际生产部署时不会使用，可以删除\n\n### 问题详情&复现步骤\n \n### 期望结果\n 修复安全问题\n \n### 实际结果\n ",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+      "html_url": "https://gitcode.com/yangxt65535",
+      "id": "67568f648d47db4cdc2e3b49",
+      "object_id": "67568f648d47db4cdc2e3b49",
+      "login": "yangxt65535",
+      "name": "yangxt65535"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+      "html_url": "https://gitcode.com/yangxt65535",
+      "id": "67568f648d47db4cdc2e3b49",
+      "object_id": "67568f648d47db4cdc2e3b49",
+      "login": "yangxt65535",
+      "name": "yangxt65535"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+        "html_url": "https://gitcode.com/yangxt65535",
+        "id": "67568f648d47db4cdc2e3b49",
+        "object_id": "67568f648d47db4cdc2e3b49",
+        "login": "yangxt65535",
+        "name": "yangxt65535"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-12-08T15:54:18+08:00",
+    "updated_at": "2025-12-08T19:41:32+08:00",
+    "finished_at": "2025-12-08T19:41:32+08:00",
+    "labels": [
+      {
+        "id": 40,
+        "name": "安全测试",
+        "color": "#ec0019",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-12-08T15:54:18+08:00"
+      },
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 1,
+    "issue_type": "缺陷",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "milestone": {
+      "created_at": "2025-11-04T18:21:58+08:00",
+      "description": "openFuyao v25.12版本",
+      "number": 34000,
+      "repository_id": 5216718,
+      "state": "active",
+      "title": "v25.12",
+      "updated_at": "2025-11-04T18:21:58+08:00",
+      "url": "https://gitcode.com/openFuyao/installer-website/milestones/7"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3578952,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/42",
+    "number": "42",
+    "state": "closed",
+    "title": "【开放端口扫描】NodePort接口应当关闭",
+    "body": "<!-- 注意事项： -->\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“缺陷” -->\n<!-- “标题”字段：请在中括号内描述涉及的功能模块。 例如 \"【应用市场】XXX信息显示不正确\" -->\n### 环境信息\nhttps://10.44.244.99:31616/\n \n### 问题简述\n根据开放端口检查结果显示，并检视环境，发现 installer-service/website 提供了 NodePort\n \n### 问题详情&复现步骤\n获取 Service 列表，查看端口开放情况\n \n### 期望结果\n不应当开放不必要的 NodePort\n \n### 实际结果\ninstaller-service/website 提供了 NodePort 32068/30205",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+      "html_url": "https://gitcode.com/yangxt65535",
+      "id": "67568f648d47db4cdc2e3b49",
+      "object_id": "67568f648d47db4cdc2e3b49",
+      "login": "yangxt65535",
+      "name": "yangxt65535"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/cd/ef/20380c6d791ef5546a4ac84bdf7c84dfc328ada3127b9df847495fca95162060.png",
+      "html_url": "https://gitcode.com/zqw1",
+      "id": "680755fc575e3f0891345e7e",
+      "object_id": "680755fc575e3f0891345e7e",
+      "login": "zqw1",
+      "name": "zhangqingwei "
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/cd/ef/20380c6d791ef5546a4ac84bdf7c84dfc328ada3127b9df847495fca95162060.png",
+        "html_url": "https://gitcode.com/zqw1",
+        "id": "680755fc575e3f0891345e7e",
+        "object_id": "680755fc575e3f0891345e7e",
+        "login": "zqw1",
+        "name": "zhangqingwei "
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-12-08T10:59:50+08:00",
+    "updated_at": "2025-12-16T09:22:41+08:00",
+    "finished_at": "2025-12-15T16:37:23+08:00",
+    "labels": [
+      {
+        "id": 40,
+        "name": "安全测试",
+        "color": "#ec0019",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-12-08T15:54:18+08:00"
+      },
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      }
+    ],
+    "issue_state": "已解决",
+    "comments": 1,
+    "issue_type": "CVE和安全问题",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "已解决",
+      "serial": 0,
+      "id": 284
+    },
+    "issue_type_detail": {
+      "title": "CVE和安全问题",
+      "id": 253,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "milestone": {
+      "created_at": "2025-11-04T18:21:58+08:00",
+      "description": "openFuyao v25.12版本",
+      "number": 34000,
+      "repository_id": 5216718,
+      "state": "active",
+      "title": "v25.12",
+      "updated_at": "2025-11-04T18:21:58+08:00",
+      "url": "https://gitcode.com/openFuyao/installer-website/milestones/7"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3410118,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/41",
+    "number": "41",
+    "state": "closed",
+    "title": "【bke安装部署】离线补丁升级优化-前端升级准备请求参数名称错误",
+    "body": "### 环境信息\n192.168.200.173\n \n### 问题简述\n前端升级准备请求参数名称错误\n \n### 问题详情&复现步骤\n<a href=\"https://gitcode.com/user-attachments/files/5216718/7d20cd2956984ac0b2d8c1b39e300787.jpg\" target=\"_blank\">7d20cd2956984ac0b2d8c1b39e300787.jpg</a>\n<a href=\"https://gitcode.com/user-attachments/files/5216718/a220e4e74d294015ad9dd39251577030.jpg\" target=\"_blank\">a220e4e74d294015ad9dd39251577030.jpg</a>\n \n### 期望结果\n 修改成正确的参数名称\n \n### 实际结果\n ",
+    "user": {
+      "html_url": "https://gitcode.com/whw141414",
+      "id": "682ad55b98fa187e9cb88384",
+      "object_id": "682ad55b98fa187e9cb88384",
+      "login": "whw141414",
+      "name": "wenghaowan"
+    },
+    "assignee": {
+      "html_url": "https://gitcode.com/huhongchi",
+      "id": "681ab4ffc1f2043ed7dcecc4",
+      "object_id": "681ab4ffc1f2043ed7dcecc4",
+      "login": "huhongchi",
+      "name": "胡洪驰"
+    },
+    "assignees": [
+      {
+        "html_url": "https://gitcode.com/huhongchi",
+        "id": "681ab4ffc1f2043ed7dcecc4",
+        "object_id": "681ab4ffc1f2043ed7dcecc4",
+        "login": "huhongchi",
+        "name": "胡洪驰"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-11-26T10:39:00+08:00",
+    "updated_at": "2025-11-27T09:40:30+08:00",
+    "finished_at": "2025-11-27T09:40:29+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      },
+      {
+        "id": 45,
+        "name": "转测验收",
+        "color": "#0000ff",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-11-26T10:39:00+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 2,
+    "issue_type": "缺陷",
+    "priority": 3,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "主要",
+      "id": 94
+    },
+    "milestone": {
+      "created_at": "2025-11-04T18:21:58+08:00",
+      "description": "openFuyao v25.12版本",
+      "number": 34000,
+      "repository_id": 5216718,
+      "state": "active",
+      "title": "v25.12",
+      "updated_at": "2025-11-04T18:21:58+08:00",
+      "url": "https://gitcode.com/openFuyao/installer-website/milestones/7"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3395639,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/40",
+    "number": "40",
+    "state": "closed",
+    "title": "【问题】使用installer-website前端安装openfuyao-system-controller扩展件失败",
+    "body": "<!-- 注意事项： -->\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“缺陷” -->\n<!-- “标题”字段：请在中括号内描述涉及的功能模块。 例如 \"【应用市场】XXX信息显示不正确\" -->\n### 环境信息\n<!-- 问题发生的环境ip、操作系统版本、架构等 -->\n \n### 问题简述\n使用installer-website前端安装openfuyao-system-controller扩展件失败\n \n### 问题详情&复现步骤\n前端选择openfuyao-system-controller扩展件安装\n \n### 期望结果\n集群安装成功\n \n### 实际结果\n集群安装失败\n ",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/da/be/86d3a07b3edf5acfb6ed54f22aefca358f134a27cb2b892c42a4ca9ba60a112a.png",
+      "html_url": "https://gitcode.com/xuyouhong",
+      "id": "680842be577c40328d996a8a",
+      "object_id": "680842be577c40328d996a8a",
+      "login": "xuyouhong",
+      "name": "xuyouh"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/da/be/86d3a07b3edf5acfb6ed54f22aefca358f134a27cb2b892c42a4ca9ba60a112a.png",
+      "html_url": "https://gitcode.com/xuyouhong",
+      "id": "680842be577c40328d996a8a",
+      "object_id": "680842be577c40328d996a8a",
+      "login": "xuyouhong",
+      "name": "xuyouh"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/da/be/86d3a07b3edf5acfb6ed54f22aefca358f134a27cb2b892c42a4ca9ba60a112a.png",
+        "html_url": "https://gitcode.com/xuyouhong",
+        "id": "680842be577c40328d996a8a",
+        "object_id": "680842be577c40328d996a8a",
+        "login": "xuyouhong",
+        "name": "xuyouh"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-11-18T09:33:17+08:00",
+    "updated_at": "2025-12-08T20:21:06+08:00",
+    "finished_at": "2025-12-08T20:21:06+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 1,
+    "issue_type": "缺陷",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "milestone": {
+      "created_at": "2025-11-04T18:21:58+08:00",
+      "description": "openFuyao v25.12版本",
+      "number": 34000,
+      "repository_id": 5216718,
+      "state": "active",
+      "title": "v25.12",
+      "updated_at": "2025-11-04T18:21:58+08:00",
+      "url": "https://gitcode.com/openFuyao/installer-website/milestones/7"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3338229,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/39",
+    "number": "39",
+    "state": "closed",
+    "title": "【安装部署】部分标识应当更加明确",
+    "body": "<!-- 注意事项： -->\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“缺陷” -->\n<!-- “标题”字段：请在中括号内描述涉及的功能模块。 例如 \"【应用市场】XXX信息显示不正确\" -->\n### 环境信息\n<!-- 问题发生的环境ip、操作系统版本、架构等 -->\n \n### 问题简述\n当前页面中，“上传patch文件”应当修改为“上传patch文件内容”或类似表述。\n同时当前说明为“仅离线安装时需要上传，在线安装无需上传”，应当添加明确说明，指出在线安装时上传无效。\n \n### 问题详情&复现步骤\n \n### 期望结果\n \n### 实际结果\n ",
+    "user": {
+      "html_url": "https://gitcode.com/ZifanMa",
+      "id": "68088b6535be640c5a4f6289",
+      "object_id": "68088b6535be640c5a4f6289",
+      "login": "ZifanMa",
+      "name": "mazifan"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+      "html_url": "https://gitcode.com/yangxt65535",
+      "id": "67568f648d47db4cdc2e3b49",
+      "object_id": "67568f648d47db4cdc2e3b49",
+      "login": "yangxt65535",
+      "name": "yangxt65535"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+        "html_url": "https://gitcode.com/yangxt65535",
+        "id": "67568f648d47db4cdc2e3b49",
+        "object_id": "67568f648d47db4cdc2e3b49",
+        "login": "yangxt65535",
+        "name": "yangxt65535"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-10-09T15:11:29+08:00",
+    "updated_at": "2025-10-23T10:48:50+08:00",
+    "finished_at": "2025-10-23T10:48:50+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 1,
+    "issue_type": "缺陷",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3325827,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/38",
+    "number": "38",
+    "state": "closed",
+    "title": "【需求】版本升级补丁",
+    "body": "### 注意事项\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“需求” -->\n<!-- “标题” 例如 \"【需求】XXXXX\" -->\n<!-- “里程碑” 有明确诉求时间的，请选择里程碑\" -->\n \n### 需求描述\n支持补丁升级能力\n \n### 需求价值：关键竞争力\n提供版本补丁升级能力\n \n### 需求类型：新增/增强/继承\n新增\n \n### 特性约束：兼容性要求或其他限制性约束或NA\n无\n \n### 交付个人或团队：如团队、SIG等\nsig-Installation",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/da/be/86d3a07b3edf5acfb6ed54f22aefca358f134a27cb2b892c42a4ca9ba60a112a.png",
+      "html_url": "https://gitcode.com/xuyouhong",
+      "id": "680842be577c40328d996a8a",
+      "object_id": "680842be577c40328d996a8a",
+      "login": "xuyouhong",
+      "name": "xuyouh"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+      "html_url": "https://gitcode.com/yangxt65535",
+      "id": "67568f648d47db4cdc2e3b49",
+      "object_id": "67568f648d47db4cdc2e3b49",
+      "login": "yangxt65535",
+      "name": "yangxt65535"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+        "html_url": "https://gitcode.com/yangxt65535",
+        "id": "67568f648d47db4cdc2e3b49",
+        "object_id": "67568f648d47db4cdc2e3b49",
+        "login": "yangxt65535",
+        "name": "yangxt65535"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-09-25T09:59:18+08:00",
+    "updated_at": "2025-12-12T15:29:40+08:00",
+    "finished_at": "2025-12-12T15:29:40+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      }
+    ],
+    "issue_state": "接纳",
+    "comments": 1,
+    "issue_type": "需求",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "接纳",
+      "serial": 0,
+      "id": 278
+    },
+    "issue_type_detail": {
+      "title": "需求",
+      "id": 219,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3275335,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/37",
+    "number": "37",
+    "state": "closed",
+    "title": "【需求】openFuyao社区升级k8s的1.33.1版本",
+    "body": "### 注意事项\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“需求” -->\n<!-- “标题” 例如 \"【需求】XXXXX\" -->\n<!-- “里程碑” 有明确诉求时间的，请选择里程碑\" -->\n \n### 需求描述\n目前使用的是k8s的1.28.8和1.29.1版本，升级到1.33.1版本。\n \n### 需求价值：关键竞争力\n跟随k8s社区升级1.33.1版本。\n \n### 需求类型：新增/增强/继承\n增强\n \n### 特性约束：兼容性要求或其他限制性约束或NA\n无\n \n### 交付个人或团队：如团队、SIG等\nsig-Installation",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/da/be/86d3a07b3edf5acfb6ed54f22aefca358f134a27cb2b892c42a4ca9ba60a112a.png",
+      "html_url": "https://gitcode.com/xuyouhong",
+      "id": "680842be577c40328d996a8a",
+      "object_id": "680842be577c40328d996a8a",
+      "login": "xuyouhong",
+      "name": "xuyouh"
+    },
+    "assignees": [],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-09-01T11:16:59+08:00",
+    "updated_at": "2025-12-12T15:51:04+08:00",
+    "finished_at": "2025-12-12T15:51:04+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      }
+    ],
+    "issue_state": "接纳",
+    "comments": 1,
+    "issue_type": "需求",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "接纳",
+      "serial": 0,
+      "id": 278
+    },
+    "issue_type_detail": {
+      "title": "需求",
+      "id": 219,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3241688,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/36",
+    "number": "36",
+    "state": "closed",
+    "title": "【需求】BKE安装方式支持扩展件按需选择部署",
+    "body": "### 注意事项\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“需求” -->\n<!-- “标题” 例如 \"【需求】XXXXX\" -->\n<!-- “里程碑” 有明确诉求时间的，请选择里程碑\" -->\n \n### 需求描述\n<!-- 背景&使用场景 -->\n支持AddOn扩展件按需选择安装\n \n### 需求价值：关键竞争力\n满足部分伙伴对于只安装k8s组件的需求\n \n### 需求类型：新增/增强/继承\n新增\n \n### 特性约束：兼容性要求或其他限制性约束或NA\n目前只支持openfuyao-system-controller组件的按需安装\n \n### 交付个人或团队：如团队、SIG等\nsig-Installation",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/da/be/86d3a07b3edf5acfb6ed54f22aefca358f134a27cb2b892c42a4ca9ba60a112a.png",
+      "html_url": "https://gitcode.com/xuyouhong",
+      "id": "680842be577c40328d996a8a",
+      "object_id": "680842be577c40328d996a8a",
+      "login": "xuyouhong",
+      "name": "xuyouh"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-08-11T10:29:05+08:00",
+    "updated_at": "2025-12-12T15:52:55+08:00",
+    "finished_at": "2025-12-12T15:52:55+08:00",
+    "labels": [
+      {
+        "id": 7985,
+        "name": "v25.09",
+        "color": "#2865E0",
+        "created_at": "2025-07-23T11:32:24+08:00",
+        "updated_at": "2025-08-11T10:29:05+08:00"
+      },
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      }
+    ],
+    "issue_state": "接纳",
+    "comments": 1,
+    "issue_type": "需求",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "接纳",
+      "serial": 0,
+      "id": 278
+    },
+    "issue_type_detail": {
+      "title": "需求",
+      "id": 219,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3234585,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/35",
+    "number": "35",
+    "state": "closed",
+    "title": "CVE-2025-32395",
+    "body": "\n一、漏洞信息\n漏洞编号：[CVE-2025-32395](https://nvd.nist.gov/vuln/detail/CVE-2025-32395)\n漏洞归属组件：vite, https://gitcode.com/openFuyao/installer-website\n漏洞归属的版本：4.5.5\nCVSS分值：\n&emsp;BaseScore： N/A None\n&emsp;Vector： N/A\n\n漏洞简述：\nVite is a frontend tooling framework for javascript. Prior to 6.2.6, 6.1.5, 6.0.15, 5.4.18, and 4.5.13, the contents of arbitrary files can be returned to the browser if the dev server is running on Node or Bun. HTTP 1.1 spec (RFC 9112) does not allow # in request-target. Although an attacker can send such a request. For those requests with an invalid request-line (it includes request-target), the spec recommends to reject them with 400 or 301. The same can be said for HTTP 2. On Node and Bun, those requests are not rejected internally and is passed to the user land. For those requests, the value of http.IncomingMessage.url contains #. Vite assumed req.url won_x27;t contain # when checking server.fs.deny, allowing those kinds of requests to bypass the check. Only apps explicitly exposing the Vite dev server to the network (using --host or server.host config option) and running the Vite dev server on runtimes that are not Deno (e.g. Node, Bun) are affected. This vulnerability is fixed in 6.2.6, 6.1.5, 6.0.15, 5.4.18, and 4.5.13.\n\n漏洞公开时间：2025-04-10 22:15:29\n漏洞创建时间：2025-08-04 14:10:10\n漏洞详情参考链接：\n[https://nvd.nist.gov/vuln/detail/CVE-2025-32395](https://nvd.nist.gov/vuln/detail/CVE-2025-32395)\n漏洞补丁信息：\n\n\n\n二、漏洞分析结构反馈\n影响性分析说明：\n受影响，更新组件版本解决\n\n漏洞评分(openFuyao评分):\n&emsp;BaseScore： 6.0\n&emsp;Vector： CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:P/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N\n\n受影响版本排查(受影响/不受影响)：\n1.master:受影响\n\n",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/fe/ed/51fee13db13fe71e8a5e077b14dbc7d5d4532ab1f69a826f0c97770055d9ea2c.png?time=1747810383101",
+      "html_url": "https://gitcode.com/openFuyao-bot",
+      "id": "67d12ee28f4e6b0c27cb7b4d",
+      "object_id": "67d12ee28f4e6b0c27cb7b4d",
+      "login": "openFuyao-bot",
+      "name": "openFuyao-bot"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+      "html_url": "https://gitcode.com/yangxt65535",
+      "id": "67568f648d47db4cdc2e3b49",
+      "object_id": "67568f648d47db4cdc2e3b49",
+      "login": "yangxt65535",
+      "name": "yangxt65535"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/ce/bc/347c03e19b48c08f90329fb9ab184a43d2080dff0aadfff9ed0df2651b5861dd.png?time=1739934106156",
+        "html_url": "https://gitcode.com/yangxt65535",
+        "id": "67568f648d47db4cdc2e3b49",
+        "object_id": "67568f648d47db4cdc2e3b49",
+        "login": "yangxt65535",
+        "name": "yangxt65535"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-08-04T14:10:11+08:00",
+    "updated_at": "2025-09-24T09:44:12+08:00",
+    "finished_at": "2025-09-24T09:44:12+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      },
+      {
+        "id": 1506,
+        "name": "CVE/FIXED",
+        "color": "#14ca07",
+        "created_at": "2025-05-19T22:10:43+08:00",
+        "updated_at": "2025-09-24T09:44:15+08:00"
+      }
+    ],
+    "issue_state": "已解决",
+    "comments": 4,
+    "issue_type": "CVE和安全问题",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "已解决",
+      "serial": 0,
+      "id": 284
+    },
+    "issue_type_detail": {
+      "title": "CVE和安全问题",
+      "id": 253,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3184843,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/34",
+    "number": "34",
+    "state": "closed",
+    "title": "【安全测试】log中疑似存在敏感词sessionid",
+    "body": "### 环境信息\n安全扫描环境\n \n### 问题简述\n log中疑似存在敏感词sessionid\n### 问题详情&复现步骤\n 发现敏感词sessionid=\n\n 匹配使用的正则或关键字：\nsessionid=\n位置：\n文件行数： /var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/451/fs/var/log/nginx/error.log:34374，匹配位置（从该行第1个字节开始数）：219\n上下文：\n34373: 2025/06/24 12:19:24 [debug] 8#0: *9 http header: \"Accept-Language: zh-CN,zh;q=0.9\"\n34374: ......\"Cookie: _gorilla_csrf=MTc1MDczMDQxNHxJa3hpWkdaRWVWVTRXbVpXU1VaM2QxQmxkREZKY2xkWFdUUnBVVFJMWW1wdGVFdG9jMHRxYlhoeFQyODlJZ289fCzGpMnzIukNlA1RK6g69h-JHJI97e8yXVWdhPDwwxAg; sessionID=e344fcd36e169c7c23b0704911489a19; wsID=419a6712-89b5-48a6-93aa-7ced91bf132a\"\n34375: 2025/06/24 12:19:24 [debug] 8#0: *9 http header: \"Priority: u=1, i\"\n\n### 期望结果\n \n### 实际结果\n ",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/cc/dd/374c0c92d4d4db63e8b9d557b5fa9d67b85e264102afee32e9639aa817dee529.png?time=1745479771102",
+      "html_url": "https://gitcode.com/zhangali2",
+      "id": "680627aa3532215af60b4f25",
+      "object_id": "680627aa3532215af60b4f25",
+      "login": "zhangali2",
+      "name": "zhangali"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/da/be/86d3a07b3edf5acfb6ed54f22aefca358f134a27cb2b892c42a4ca9ba60a112a.png",
+      "html_url": "https://gitcode.com/xuyouhong",
+      "id": "680842be577c40328d996a8a",
+      "object_id": "680842be577c40328d996a8a",
+      "login": "xuyouhong",
+      "name": "xuyouh"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/da/be/86d3a07b3edf5acfb6ed54f22aefca358f134a27cb2b892c42a4ca9ba60a112a.png",
+        "html_url": "https://gitcode.com/xuyouhong",
+        "id": "680842be577c40328d996a8a",
+        "object_id": "680842be577c40328d996a8a",
+        "login": "xuyouhong",
+        "name": "xuyouh"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-06-28T14:12:00+08:00",
+    "updated_at": "2025-07-08T10:01:45+08:00",
+    "finished_at": "2025-07-08T10:01:45+08:00",
+    "labels": [
+      {
+        "id": 527,
+        "name": "v25.06",
+        "color": "#2865E0",
+        "created_at": "2025-05-14T10:03:44+08:00",
+        "updated_at": "2025-06-28T14:12:00+08:00"
+      },
+      {
+        "id": 40,
+        "name": "安全测试",
+        "color": "#ec0019",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-12-08T15:54:18+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 2,
+    "issue_type": "缺陷",
+    "priority": 2,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "次要",
+      "id": 93
+    },
+    "milestone": {
+      "created_at": "2025-05-16T12:25:17+08:00",
+      "description": "",
+      "due_on": "2025-06-30",
+      "number": 15317,
+      "repository_id": 5216718,
+      "state": "active",
+      "title": "v25.06",
+      "updated_at": "2025-05-16T12:25:17+08:00",
+      "url": "https://gitcode.com/openFuyao/installer-website/milestones/5"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3178864,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/33",
+    "number": "33",
+    "state": "closed",
+    "title": "【安装部署-clusterAPI】创建集群时节点名称使用某些纯数字时(101)集群创建失败",
+    "body": "<!-- 注意事项： -->\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“缺陷” -->\n<!-- “标题”字段：请在中括号内描述涉及的功能模块。 例如 \"【应用市场】XXX信息显示不正确\" -->\n### 环境信息\n<!-- 问题发生的环境ip、操作系统版本、架构等 -->\n 192.168.201.55 /56\n### 问题简述\n 创建集群时节点名称使用某些纯数字时比如直接使用1，正常创建集群成功； 问题在于单纯的存数字，可能会使在读取yaml不同格式会有影响\n 使用101时，创建集群失败\n 失败openfuyao-system-controller日志：\n ![image.png](https://raw.gitcode.com/user-images/assets/5216718/b3bbeeb5-a9aa-4ea3-8005-d7053f0a0114/image.png 'image.png')\n ![image.png](https://raw.gitcode.com/user-images/assets/5216718/44a5f2c8-01b3-4a28-a498-92fb85c1b07e/image.png 'image.png')\n### 问题详情&复现步骤\n  创建集群时节点名称使用某些纯数字时比如直接使用1，正常创建集群成功；使用101时，创建集群失败，使用3位数字进行创建\n### 期望结果\n创建成功\n### 实际结果\n ",
+    "user": {
+      "html_url": "https://gitcode.com/lihu2177",
+      "id": "678f68763fcc424038107176",
+      "object_id": "678f68763fcc424038107176",
+      "login": "lihu2177",
+      "name": "liqiang"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-06-23T19:22:29+08:00",
+    "updated_at": "2025-06-25T10:34:17+08:00",
+    "finished_at": "2025-06-25T10:34:17+08:00",
+    "labels": [
+      {
+        "id": 527,
+        "name": "v25.06",
+        "color": "#2865E0",
+        "created_at": "2025-05-14T10:03:44+08:00",
+        "updated_at": "2025-06-28T14:12:00+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      },
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 1,
+    "issue_type": "缺陷",
+    "priority": 2,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "次要",
+      "id": 93
+    },
+    "milestone": {
+      "created_at": "2025-05-16T12:25:17+08:00",
+      "description": "",
+      "due_on": "2025-06-30",
+      "number": 15317,
+      "repository_id": 5216718,
+      "state": "active",
+      "title": "v25.06",
+      "updated_at": "2025-05-16T12:25:17+08:00",
+      "url": "https://gitcode.com/openFuyao/installer-website/milestones/5"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3168075,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/32",
+    "number": "32",
+    "state": "closed",
+    "title": "【安装部署-clusterAPI】引导节点页面自动刷新排序不固定，集群操作中数据位置经查变化",
+    "body": "<!-- 注意事项： -->\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“缺陷” -->\n<!-- “标题”字段：请在中括号内描述涉及的功能模块。 例如 \"【应用市场】XXX信息显示不正确\" -->\n### 环境信息\n<!-- 问题发生的环境ip、操作系统版本、架构等 -->\n 192.168.201.61\n### 问题简述\n引导节点页面自动刷新排序不固定，集群操作中数据位置经查变化\n![image.png](https://raw.gitcode.com/user-images/assets/5216718/33430db2-c1f4-441d-8f21-2e99e686404e/image.png 'image.png')\n### 问题详情&复现步骤\n 引导节点页面自动刷新排序不固定，集群操作中数据位置经查变化\n### 期望结果\n 建议已时间进行默认排序\n### 实际结果\n ",
+    "user": {
+      "html_url": "https://gitcode.com/lihu2177",
+      "id": "678f68763fcc424038107176",
+      "object_id": "678f68763fcc424038107176",
+      "login": "lihu2177",
+      "name": "liqiang"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-06-16T17:31:24+08:00",
+    "updated_at": "2025-06-19T10:40:50+08:00",
+    "finished_at": "2025-06-19T10:40:50+08:00",
+    "labels": [
+      {
+        "id": 527,
+        "name": "v25.06",
+        "color": "#2865E0",
+        "created_at": "2025-05-14T10:03:44+08:00",
+        "updated_at": "2025-06-28T14:12:00+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      },
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 1,
+    "issue_type": "缺陷",
+    "priority": 2,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "次要",
+      "id": 93
+    },
+    "milestone": {
+      "created_at": "2025-05-16T12:25:17+08:00",
+      "description": "",
+      "due_on": "2025-06-30",
+      "number": 15317,
+      "repository_id": 5216718,
+      "state": "active",
+      "title": "v25.06",
+      "updated_at": "2025-05-16T12:25:17+08:00",
+      "url": "https://gitcode.com/openFuyao/installer-website/milestones/5"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3165614,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/31",
+    "number": "31",
+    "state": "closed",
+    "title": "【安装部署-clusterAPI】业务集群中有个别集群故障（IP无法访问时）会导致引导节点页面刷新延时较大",
+    "body": "<!-- 注意事项： -->\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“缺陷” -->\n<!-- “标题”字段：请在中括号内描述涉及的功能模块。 例如 \"【应用市场】XXX信息显示不正确\" -->\n### 环境信息\n<!-- 问题发生的环境ip、操作系统版本、架构等 -->\n 192.168.201.60\n 192.168.201.55\n### 问题简述\n 业务集群中有个别集群故障时，引导节点页面刷新延时较大，当业务集群中某个集群故障时页面，刷新时长在3S左右，正常场景刷新时间都100多ms\n![image.png](https://raw.gitcode.com/user-images/assets/5216718/ca317b0f-e0ed-4da3-8750-5fdd5dead10f/image.png 'image.png')\n无故障集群时刷新时长：\n![image.png](https://raw.gitcode.com/user-images/assets/5216718/5b5e411c-49bc-465b-b831-b4f1a23a3737/image.png 'image.png')\n\n### 问题详情&复现步骤\n 安装多个集群，某个集群挂掉（IP无法访问）\n### 期望结果\n 页面刷新不受太多影响\n### 实际结果\n ",
+    "user": {
+      "html_url": "https://gitcode.com/lihu2177",
+      "id": "678f68763fcc424038107176",
+      "object_id": "678f68763fcc424038107176",
+      "login": "lihu2177",
+      "name": "liqiang"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-06-14T10:21:51+08:00",
+    "updated_at": "2025-06-24T16:51:18+08:00",
+    "finished_at": "2025-06-24T16:51:18+08:00",
+    "labels": [
+      {
+        "id": 527,
+        "name": "v25.06",
+        "color": "#2865E0",
+        "created_at": "2025-05-14T10:03:44+08:00",
+        "updated_at": "2025-06-28T14:12:00+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      },
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 2,
+    "issue_type": "缺陷",
+    "priority": 2,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "次要",
+      "id": 93
+    },
+    "milestone": {
+      "created_at": "2025-05-16T12:25:17+08:00",
+      "description": "",
+      "due_on": "2025-06-30",
+      "number": 15317,
+      "repository_id": 5216718,
+      "state": "active",
+      "title": "v25.06",
+      "updated_at": "2025-05-16T12:25:17+08:00",
+      "url": "https://gitcode.com/openFuyao/installer-website/milestones/5"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3161281,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/30",
+    "number": "30",
+    "state": "closed",
+    "title": "【安装部署-clusterAPI】引到节点和业务集群为同一节点时，会导致安装失败且引导节点容器被删除",
+    "body": "<!-- 注意事项： -->\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“缺陷” -->\n<!-- “标题”字段：请在中括号内描述涉及的功能模块。 例如 \"【应用市场】XXX信息显示不正确\" -->\n### 环境信息\n<!-- 问题发生的环境ip、操作系统版本、架构等 -->\n 192.168.201.55\n### 问题简述\n 引到节点和业务集群为同一节点时，会导致安装失败且引导节点容器被删除\n ![image.png](https://raw.gitcode.com/user-images/assets/5216718/00408537-438f-42ed-8da5-eee459803bda/image.png 'image.png')\n \n### 问题详情&复现步骤\n 引到节点和业务集群为同一节点\n### 期望结果\n 填写业务集群时，将引导节点进行限制\n### 实际结果\n ",
+    "user": {
+      "html_url": "https://gitcode.com/lihu2177",
+      "id": "678f68763fcc424038107176",
+      "object_id": "678f68763fcc424038107176",
+      "login": "lihu2177",
+      "name": "liqiang"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-06-10T17:38:14+08:00",
+    "updated_at": "2025-06-16T16:27:47+08:00",
+    "finished_at": "2025-06-12T20:25:03+08:00",
+    "labels": [
+      {
+        "id": 527,
+        "name": "v25.06",
+        "color": "#2865E0",
+        "created_at": "2025-05-14T10:03:44+08:00",
+        "updated_at": "2025-06-28T14:12:00+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      },
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 1,
+    "issue_type": "缺陷",
+    "priority": 3,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "主要",
+      "id": 94
+    },
+    "milestone": {
+      "created_at": "2025-05-16T12:25:17+08:00",
+      "description": "",
+      "due_on": "2025-06-30",
+      "number": 15317,
+      "repository_id": 5216718,
+      "state": "active",
+      "title": "v25.06",
+      "updated_at": "2025-05-16T12:25:17+08:00",
+      "url": "https://gitcode.com/openFuyao/installer-website/milestones/5"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3161018,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/29",
+    "number": "29",
+    "state": "closed",
+    "title": "【安装部署-clusterAPI】集群升级过程中也存在状态变化异常场景",
+    "body": "<!-- 注意事项： -->\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“缺陷” -->\n<!-- “标题”字段：请在中括号内描述涉及的功能模块。 例如 \"【应用市场】XXX信息显示不正确\" -->\n### 环境信息\n<!-- 问题发生的环境ip、操作系统版本、架构等 -->\n 192.168.201.55\n### 问题简述\n 集群升级中状态变化，集群升级过程中由升级中变化为异常，在变化为健康，存在短暂的异常过程\n ![image.png](https://raw.gitcode.com/user-images/assets/5216718/f41c0096-2883-4785-9941-4e5682ef7f61/image.png 'image.png')\n ![image.png](https://raw.gitcode.com/user-images/assets/5216718/c0cd7cb8-172b-4096-a1e0-be567f30c239/image.png 'image.png')\n### 问题详情&复现步骤\n 观察集群升级过程\n### 期望结果\n 期望状态从升级中直接变化为健康\n### 实际结果\n ",
+    "user": {
+      "html_url": "https://gitcode.com/lihu2177",
+      "id": "678f68763fcc424038107176",
+      "object_id": "678f68763fcc424038107176",
+      "login": "lihu2177",
+      "name": "liqiang"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/cd/ef/20380c6d791ef5546a4ac84bdf7c84dfc328ada3127b9df847495fca95162060.png",
+      "html_url": "https://gitcode.com/zqw1",
+      "id": "680755fc575e3f0891345e7e",
+      "object_id": "680755fc575e3f0891345e7e",
+      "login": "zqw1",
+      "name": "zhangqingwei "
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/cd/ef/20380c6d791ef5546a4ac84bdf7c84dfc328ada3127b9df847495fca95162060.png",
+        "html_url": "https://gitcode.com/zqw1",
+        "id": "680755fc575e3f0891345e7e",
+        "object_id": "680755fc575e3f0891345e7e",
+        "login": "zqw1",
+        "name": "zhangqingwei "
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-06-10T11:09:42+08:00",
+    "updated_at": "2025-06-14T10:12:27+08:00",
+    "finished_at": "2025-06-14T10:12:27+08:00",
+    "labels": [
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      },
+      {
+        "id": 527,
+        "name": "v25.06",
+        "color": "#2865E0",
+        "created_at": "2025-05-14T10:03:44+08:00",
+        "updated_at": "2025-06-28T14:12:00+08:00"
+      },
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      }
+    ],
+    "issue_state": "重复问题",
+    "comments": 2,
+    "issue_type": "缺陷",
+    "priority": 2,
+    "issue_state_detail": {
+      "title": "重复问题",
+      "serial": 0,
+      "id": 246
+    },
+    "issue_type_detail": {
+      "title": "缺陷",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "次要",
+      "id": 93
+    },
+    "milestone": {
+      "created_at": "2025-05-16T12:25:17+08:00",
+      "description": "",
+      "due_on": "2025-06-30",
+      "number": 15317,
+      "repository_id": 5216718,
+      "state": "active",
+      "title": "v25.06",
+      "updated_at": "2025-05-16T12:25:17+08:00",
+      "url": "https://gitcode.com/openFuyao/installer-website/milestones/5"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3160017,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/28",
+    "number": "28",
+    "state": "closed",
+    "title": "【安装部署-clusterAPI】第一次校验失败后，修改完成后再次校验成功，之前校验失败的IP还会继续被选中",
+    "body": "<!-- 注意事项： -->\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“缺陷” -->\n<!-- “标题”字段：请在中括号内描述涉及的功能模块。 例如 \"【应用市场】XXX信息显示不正确\" -->\n### 环境信息\n<!-- 问题发生的环境ip、操作系统版本、架构等 -->\n 192.168.201.55\n### 问题简述\n 第一次校验失败后，修改完成后再次校验成功，之前校验失败的IP还会继续被选中\n ![image.png](https://raw.gitcode.com/user-images/assets/5216718/ba17319e-b81a-4cf2-98f2-6af12987c1f7/image.png 'image.png')\n ![image.png](https://raw.gitcode.com/user-images/assets/5216718/4b04d351-7b28-4309-afcb-255bc18b7b2a/image.png 'image.png')\n \n \n \n扩容时也存在此中问题\n![image.png](https://raw.gitcode.com/user-images/assets/5216718/6d398623-142b-4b6f-aa8d-29ff9bf7ed56/image.png 'image.png')\n### 问题详情&复现步骤\n 第一次校验失败后，修改完成后再次校验成功\n### 期望结果\n 提示成功后不会在选中之前的问题IP\n### 实际结果\n ",
+    "user": {
+      "html_url": "https://gitcode.com/lihu2177",
+      "id": "678f68763fcc424038107176",
+      "object_id": "678f68763fcc424038107176",
+      "login": "lihu2177",
+      "name": "liqiang"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-06-09T17:48:05+08:00",
+    "updated_at": "2025-06-12T20:28:09+08:00",
+    "finished_at": "2025-06-12T20:28:09+08:00",
+    "labels": [
+      {
+        "id": 527,
+        "name": "v25.06",
+        "color": "#2865E0",
+        "created_at": "2025-05-14T10:03:44+08:00",
+        "updated_at": "2025-06-28T14:12:00+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      },
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 1,
+    "issue_type": "缺陷",
+    "priority": 2,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "次要",
+      "id": 93
+    },
+    "milestone": {
+      "created_at": "2025-05-16T12:25:17+08:00",
+      "description": "",
+      "due_on": "2025-06-30",
+      "number": 15317,
+      "repository_id": 5216718,
+      "state": "active",
+      "title": "v25.06",
+      "updated_at": "2025-05-16T12:25:17+08:00",
+      "url": "https://gitcode.com/openFuyao/installer-website/milestones/5"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3155437,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/27",
+    "number": "27",
+    "state": "closed",
+    "title": "【安装部署-clusterAPI】前置校验错误提示信息中，中英文结合很不协调",
+    "body": "<!-- 注意事项： -->\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“缺陷” -->\n<!-- “标题”字段：请在中括号内描述涉及的功能模块。 例如 \"【应用市场】XXX信息显示不正确\" -->\n### 环境信息\n<!-- 问题发生的环境ip、操作系统版本、架构等 -->\n 192.168.200.146\n### 问题简述\n 前置校验中，如果校验错误，提示信息中既有中文又有英文很不协调\n ![image.png](https://raw.gitcode.com/user-images/assets/5216718/08300acf-c044-4f25-a07d-0e518b281b69/image.png 'image.png')\n### 问题详情&复现步骤\n 前置校验错误提示\n### 期望结果\n 全中文(建议与此处其他提示信息一致）；或者全英文\n### 实际结果\n ",
+    "user": {
+      "html_url": "https://gitcode.com/lihu2177",
+      "id": "678f68763fcc424038107176",
+      "object_id": "678f68763fcc424038107176",
+      "login": "lihu2177",
+      "name": "liqiang"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-06-06T11:42:31+08:00",
+    "updated_at": "2025-06-10T10:46:30+08:00",
+    "finished_at": "2025-06-10T10:46:30+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      },
+      {
+        "id": 527,
+        "name": "v25.06",
+        "color": "#2865E0",
+        "created_at": "2025-05-14T10:03:44+08:00",
+        "updated_at": "2025-06-28T14:12:00+08:00"
+      }
+    ],
+    "issue_state": "非问题",
+    "comments": 2,
+    "issue_type": "缺陷",
+    "priority": 2,
+    "issue_state_detail": {
+      "title": "非问题",
+      "serial": 0,
+      "id": 244
+    },
+    "issue_type_detail": {
+      "title": "缺陷",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "次要",
+      "id": 93
+    },
+    "milestone": {
+      "created_at": "2025-05-16T12:25:17+08:00",
+      "description": "",
+      "due_on": "2025-06-30",
+      "number": 15317,
+      "repository_id": 5216718,
+      "state": "active",
+      "title": "v25.06",
+      "updated_at": "2025-05-16T12:25:17+08:00",
+      "url": "https://gitcode.com/openFuyao/installer-website/milestones/5"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3153616,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/26",
+    "number": "26",
+    "state": "closed",
+    "title": "【ClusterAPI】SCA扫描到疑似风险问题，请确认",
+    "body": "<!-- 注意事项： -->\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“缺陷” -->\n<!-- “标题”字段：请在中括号内描述涉及的功能模块。 例如 \"【应用市场】XXX信息显示不正确\" -->\n### 环境信息\n<!-- 问题发生的环境ip、操作系统版本、架构等 -->\n https://sca-prod.rnd.huawei.com/#/ingredientConfrim/enginnerAnalysisConfirm/sourceFile?scan_task_id=2f621ed16c6446ba9a83a313af35f7b2\n### 问题简述\n 待确认文件路径：/LICENSE\n### 问题详情&复现步骤\n \n### 期望结果\n \n### 实际结果\n ",
+    "user": {
+      "avatar_url": "",
+      "html_url": "https://gitcode.com/manggooo2",
+      "id": "68088a5a35be640c5a4f6198",
+      "object_id": "68088a5a35be640c5a4f6198",
+      "login": "manggooo2",
+      "name": "hubing"
+    },
+    "assignees": [],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-06-04T18:08:19+08:00",
+    "updated_at": "2025-06-24T09:27:14+08:00",
+    "finished_at": "2025-06-24T09:20:04+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-06-18T02:45:52+08:00"
+      },
+      {
+        "id": 527,
+        "name": "v25.06",
+        "color": "#2865E0",
+        "created_at": "2025-05-14T10:03:44+08:00",
+        "updated_at": "2025-06-28T14:12:00+08:00"
+      },
+      {
+        "id": 40,
+        "name": "安全测试",
+        "color": "#ec0019",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-12-08T15:54:18+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 3,
+    "issue_type": "缺陷",
+    "priority": 2,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "次要",
+      "id": 93
+    },
+    "milestone": {
+      "created_at": "2025-05-16T12:25:17+08:00",
+      "description": "",
+      "due_on": "2025-06-30",
+      "number": 15317,
+      "repository_id": 5216718,
+      "state": "active",
+      "title": "v25.06",
+      "updated_at": "2025-05-16T12:25:17+08:00",
+      "url": "https://gitcode.com/openFuyao/installer-website/milestones/5"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3058783,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/1",
+    "number": "1",
+    "state": "closed",
+    "title": "【集群生命周期管理】建议管理集群添加标识",
+    "body": "### 环境信息\n（在环境信息中明确问题发生的版本号或哪天的日构建版本）\n### 问题描述\n（如果是重复问题需要注明重复问题单号）\n管理集群与业务集群在同一列表中，且无标识\n### 重现步骤\n\n### 期望结果\n![输入图片说明](https://foruda.gitee.com/images/1744361531049718747/a7252f9f_11340536.png \"屏幕截图\")\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ab/eb/abeb7c9fe5849fd75757f126164deed23907085a0fc049abca759f693e9aca08.jpg",
+      "html_url": "https://gitcode.com/guanyu_zhu",
+      "id": "680627aa575e3f089133f38d",
+      "object_id": "680627aa575e3f089133f38d",
+      "login": "guanyu_zhu",
+      "name": "zhuguanyu"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-04-11T16:53:02+08:00",
+    "updated_at": "2025-04-17T16:17:58+08:00",
+    "finished_at": "2025-04-17T08:17:58+08:00",
+    "labels": [
+      {
+        "id": 42,
+        "name": "用户体验",
+        "color": "#fd6206",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-12-10T09:56:20+08:00"
+      },
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 0,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  },
+  {
+    "id": 3061604,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/3",
+    "number": "3",
+    "state": "closed",
+    "title": "【集群生命周期管理】集群详情暴露harbor仓库IP地址，存在安全风险",
+    "body": "### 环境信息\n192.168.100.16\n### 问题描述\n集群详情暴露harbor仓库IP地址，是共有harbor存在安全风险，建议整改\n![输入图片说明](https://foruda.gitee.com/images/1742952108699630975/106ae39c_8040887.png \"屏幕截图\")\n### 重现步骤\n集群详情信息\n### 期望结果\n建议不提供IP地址\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-26T09:22:36+08:00",
+    "updated_at": "2025-03-31T14:33:22+08:00",
+    "finished_at": "2025-03-31T06:33:22+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 40,
+        "name": "安全测试",
+        "color": "#ec0019",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-12-08T15:54:18+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 1,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  },
+  {
+    "id": 3061893,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/12",
+    "number": "12",
+    "state": "closed",
+    "title": "【集群生命周期管理】集群生命周期管理时间与openfuyao时间取值不同，影响体验感",
+    "body": "### 环境信息\n192.168.201.118\n### 问题描述\nopenfuyao整体使用的中国本地时间，集群生命周期管理目前时间需要+8小时才为本地时间，建议调整成一致\nopenfuyao：\n![输入图片说明](https://foruda.gitee.com/images/1742804374022438715/7770a5fc_8040887.png \"屏幕截图\")\n集群生命周期管理\n1.![输入图片说明](https://foruda.gitee.com/images/1742804489467730365/5266ff1c_8040887.png \"屏幕截图\")\n2.![输入图片说明](https://foruda.gitee.com/images/1742804454567559814/8d48c18f_8040887.png \"屏幕截图\")\n### 重现步骤\n\n### 期望结果\n期望整体保持一致\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/cd/ef/20380c6d791ef5546a4ac84bdf7c84dfc328ada3127b9df847495fca95162060.png",
+      "html_url": "https://gitcode.com/zqw1",
+      "id": "680755fc575e3f0891345e7e",
+      "object_id": "680755fc575e3f0891345e7e",
+      "login": "zqw1",
+      "name": "zhangqingwei "
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/cd/ef/20380c6d791ef5546a4ac84bdf7c84dfc328ada3127b9df847495fca95162060.png",
+        "html_url": "https://gitcode.com/zqw1",
+        "id": "680755fc575e3f0891345e7e",
+        "object_id": "680755fc575e3f0891345e7e",
+        "login": "zqw1",
+        "name": "zhangqingwei "
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-24T16:21:36+08:00",
+    "updated_at": "2025-04-03T14:59:20+08:00",
+    "finished_at": "2025-04-03T06:59:20+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 0,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  },
+  {
+    "id": 3061607,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/6",
+    "number": "6",
+    "state": "closed",
+    "title": "【集群生命周期管理】负载平衡IP地址未做IP格式校验",
+    "body": "### 环境信息\n192.168.201.118\n### 问题描述\n负载平衡IP地址未做IP格式校验\n![输入图片说明](https://foruda.gitee.com/images/1742626131851172221/ad830586_8040887.png \"屏幕截图\")\n### 重现步骤\n填写负载均衡IP\n### 期望结果\n建议增加负载均衡IP格式校验\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-22T14:49:34+08:00",
+    "updated_at": "2025-03-24T11:38:29+08:00",
+    "finished_at": "2025-03-24T03:38:29+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 0,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  },
+  {
+    "id": 3061991,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/20",
+    "number": "20",
+    "state": "closed",
+    "title": "【集群生命周期管理】当集群扩容时，节点或者IP与已有节点名称或IP有相同时提示信息不准确",
+    "body": "### 环境信息\n192.168.201.118\n### 问题描述\n当集群扩容时，节点或者IP与已有节点名称或IP有相同时提示信息不准确\n![输入图片说明](https://foruda.gitee.com/images/1742608518240146169/6dca94f6_8040887.png \"屏幕截图\")\n### 重现步骤\n使用同名或者已有IP进行扩容\n### 期望结果\n能提示准确信息，方便用户操作\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-22T09:56:19+08:00",
+    "updated_at": "2025-04-08T10:18:15+08:00",
+    "finished_at": "2025-04-08T02:18:15+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      },
+      {
+        "id": 46,
+        "name": "遗留问题",
+        "color": "#f1009a",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:18+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 3,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  },
+  {
+    "id": 3061894,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/13",
+    "number": "13",
+    "state": "closed",
+    "title": "【集群生命周期管理】创建集群点击确定按钮后跳转至日志页面，日志页面取消按钮无意义",
+    "body": "### 环境信息\n192.168.201.100\n### 问题描述\n创建集群点击确定按钮后跳转至日志页面，日志页面取消按钮无意义，取消之后安装部署已经在执行中，只是返回到创建页面\n![输入图片说明](https://foruda.gitee.com/images/1742376217451106540/f4b21f65_8040887.png \"屏幕截图\")\n点击取消后返回至创建页面\n![输入图片说明](https://foruda.gitee.com/images/1742376282222893652/dca22ff5_8040887.png \"屏幕截图\")\n实际安装部署已经在执行中\n![输入图片说明](https://foruda.gitee.com/images/1742376354019551586/e315a662_8040887.png \"屏幕截图\")\n### 重现步骤\n创建集群点击确定按钮后跳转至日志页面，在日志页面点击取消按钮\n### 期望结果\n建议使用返回或者取消取消按钮\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-19T17:27:31+08:00",
+    "updated_at": "2025-03-20T09:22:17+08:00",
+    "finished_at": "2025-03-20T01:22:17+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 0,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  },
+  {
+    "id": 3061608,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/7",
+    "number": "7",
+    "state": "closed",
+    "title": "【集群生命周期管理】集群升级时获取的K8S版本不准确",
+    "body": "### 环境信息\n192.168.201.113\n### 问题描述\n当集群升级时，点击完升级确认后，前台K8S版本就变成了要升级的目标版本，而后台版本还是旧版本\n![输入图片说明](https://foruda.gitee.com/images/1742348186307572977/dc543bd8_8040887.png \"屏幕截图\")\n![输入图片说明](https://foruda.gitee.com/images/1742348212024254298/80eca7ef_8040887.png \"屏幕截图\")\n### 重现步骤\n对集群进行升级\n### 期望结果\n前后台K8S版本一致\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-19T09:40:16+08:00",
+    "updated_at": "2025-04-01T17:34:51+08:00",
+    "finished_at": "2025-04-01T09:34:51+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 2,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  },
+  {
+    "id": 3061990,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/19",
+    "number": "19",
+    "state": "closed",
+    "title": "【集群生命周期管理】集群安装中，不可对该集群新增节点建议置灰按钮",
+    "body": "### 环境信息\n（在环境信息中明确问题发生的版本号或哪天的日构建版本）\n### 问题描述\n集群安装中或者升级中，不可对该集群新增节点建议置灰按钮，安装中升级按钮已置灰，建议新增节点也同样置灰\n![输入图片说明](https://foruda.gitee.com/images/1742289072921596463/83ec289a_8040887.png \"屏幕截图\")\n![输入图片说明](https://foruda.gitee.com/images/1742289118065693978/6881e548_8040887.png \"屏幕截图\")\n### 重现步骤\n集群安装中，点进集群详情中\n### 期望结果\n对于已安装中的集群，不能同时操作扩容\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-18T17:15:34+08:00",
+    "updated_at": "2025-03-19T20:02:24+08:00",
+    "finished_at": "2025-03-19T12:02:24+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 1,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  },
+  {
+    "id": 3062056,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/23",
+    "number": "23",
+    "state": "closed",
+    "title": "【集群生命周期管理】创建新集群时，由于前端端口号调整范围修改导致创建集群失败",
+    "body": "### 环境信息\n192.168.201.118\n### 问题描述\n创建新集群时，由于前端端口号调整范围修改导致创建集群失败，目前前端是数字格式，后端需要字符串格式，前端需转换格式\n![输入图片说明](https://foruda.gitee.com/images/1742279846922198230/e95f5859_8040887.png \"屏幕截图\")\n![输入图片说明](https://foruda.gitee.com/images/1742279961434506422/e32bb2e7_8040887.png \"屏幕截图\")\n\n### 重现步骤\n使用最新版本前端镜像创建集群\n### 期望结果\n正常创建\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-18T14:40:34+08:00",
+    "updated_at": "2025-03-18T15:06:53+08:00",
+    "finished_at": "2025-03-18T15:06:53+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 0,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  },
+  {
+    "id": 3061611,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/10",
+    "number": "10",
+    "state": "closed",
+    "title": "【集群生命周期管理】管理集群不支持新增节点功能需置灰",
+    "body": "### 环境信息\n192.168.100.16\n### 问题描述\n管理集群不支持升级，删除，扩容；升级和删除功能已置灰，新建节点同样也需置灰\n![输入图片说明](https://foruda.gitee.com/images/1742209755194505453/0c2b87a3_8040887.png \"屏幕截图\")\n\n### 重现步骤\n集群详情页面\n### 期望结果\n升级和删除功能已置灰，新建节点同样也需置灰\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-17T19:09:43+08:00",
+    "updated_at": "2025-03-18T15:08:58+08:00",
+    "finished_at": "2025-03-18T07:08:58+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 0,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  },
+  {
+    "id": 3062067,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/24",
+    "number": "24",
+    "state": "closed",
+    "title": "【集群生命周期管理】节点CPU架构标注错误",
+    "body": "### 环境信息\n192.168.201.100\n### 问题描述\n节点的架构类型标注错误，整个openfuyao系统中使用的都是ARM和X86\n![输入图片说明](https://foruda.gitee.com/images/1741849857791482203/3e7859d1_8040887.png \"屏幕截图\")\n### 重现步骤\n查看节点CPU架构类型\n### 期望结果\n正确标注\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-13T15:12:07+08:00",
+    "updated_at": "2025-03-19T09:58:27+08:00",
+    "finished_at": "2025-03-19T01:58:27+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 0,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  },
+  {
+    "id": 3061896,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/15",
+    "number": "15",
+    "state": "closed",
+    "title": "【集群生命周期管理】集群在安装中时，点击删除不可删除提示信息有删除中有误",
+    "body": "### 环境信息\n192.168.201.100\n### 问题描述\n创建集群创建完成后集群状态在安装中时，点击删除，马上进行删除中，实际并未执行删除\n![输入图片说明](https://foruda.gitee.com/images/1741778932815201997/7090e019_8040887.png \"屏幕截图\")\n![输入图片说明](https://foruda.gitee.com/images/1741779039561663706/81d1c396_8040887.png \"屏幕截图\")\n### 重现步骤\n对安装中的集群进行删除\n### 期望结果\n提示集群在安装中不可删除或者置灰删除\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-12T19:31:22+08:00",
+    "updated_at": "2025-03-20T11:19:32+08:00",
+    "finished_at": "2025-03-20T03:19:32+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 1,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  },
+  {
+    "id": 3062046,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/22",
+    "number": "22",
+    "state": "closed",
+    "title": "【集群生命周期管理】在集群详情页面点击导航栏集群生命周期管理无法返回主页面",
+    "body": "### 环境信息\n192.168.201.100\n### 问题描述\n在集群详情页面点击导航栏集群生命周期管理无法返回主页面\n![输入图片说明](https://foruda.gitee.com/images/1741772780462644359/b5cd6a93_8040887.png \"屏幕截图\")\n### 重现步骤\n在集群详情页面点击导航栏集群生命周期管理无法返回主页面\n### 期望结果\n和其导航按钮一致，点击集群生命周期管理能返回集群管理主页面\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-12T17:48:31+08:00",
+    "updated_at": "2025-03-19T09:17:21+08:00",
+    "finished_at": "2025-03-19T01:17:21+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 0,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  },
+  {
+    "id": 3061898,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/17",
+    "number": "17",
+    "state": "closed",
+    "title": "【集群生命周期管理】创建集群时确认遮挡了harbor信息",
+    "body": "### 环境信息\n192.168.201.100\n### 问题描述\n创建集群时确认遮挡了harbor信息\n![输入图片说明](https://foruda.gitee.com/images/1741772369057876458/3de5d69a_8040887.png \"屏幕截图\")\n### 重现步骤\n创建集群\n### 期望结果\n不遮挡\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-12T17:40:18+08:00",
+    "updated_at": "2025-03-17T19:59:35+08:00",
+    "finished_at": "2025-03-17T11:59:35+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 1,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  },
+  {
+    "id": 3061605,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/4",
+    "number": "4",
+    "state": "closed",
+    "title": "【集群生命周期管理】集群升级对于K8S已升级为1.29版本的集群再次升级1.29时建议增加判断",
+    "body": "### 环境信息\n192.168.201.100\n### 问题描述\n集群升级对于K8S已升级为1.29版本的集群再次升级1.29时建议增加判断，而不是直接跳转至集群页面\n![输入图片说明](https://foruda.gitee.com/images/1741762538825327390/74c423aa_8040887.png \"屏幕截图\")\n### 重现步骤\n已升级为1.29版本的集群再次升级\n### 期望结果\n提示同版本不可升级等提示语\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-12T14:54:55+08:00",
+    "updated_at": "2025-03-20T10:18:16+08:00",
+    "finished_at": "2025-03-20T02:18:16+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 1,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  },
+  {
+    "id": 3061992,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/21",
+    "number": "21",
+    "state": "closed",
+    "title": "【集群生命周期管理】页面填写顺序不同会清空已填写的负载均衡IP地址",
+    "body": "### 环境信息\n（在环境信息中明确问题发生的版本号或哪天的日构建版本）\n### 问题描述\n先填写完负载均衡IP地址后，再填写创建集群页面内其他地方信息会清空已填写的负载均衡IP地址\n![输入图片说明](https://foruda.gitee.com/images/1741750851074420108/27afc1c3_8040887.png \"屏幕截图\")\n### 重现步骤\n先填写完负载均衡IP地址后，再填写创建集群页面内其他地方信息\n### 期望结果\n不会清空已填写内容\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-12T11:44:35+08:00",
+    "updated_at": "2025-03-19T20:02:03+08:00",
+    "finished_at": "2025-03-19T12:02:03+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 0,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  },
+  {
+    "id": 3061606,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/5",
+    "number": "5",
+    "state": "closed",
+    "title": "【集群生命周期管理】新建集群未检查已有集群的名称，如果使用已有的集群名称创建集群日志跳转错误",
+    "body": "### 环境信息\n192.168.201.100\n### 问题描述\n新建集群未检查已有集群的名称，如果使用已有的集群名称创建集群日志跳转错误，会跳转到同名的集群日志里\n![输入图片说明](https://foruda.gitee.com/images/1741749017564893087/cad5b882_8040887.png \"屏幕截图\")\n![输入图片说明](https://foruda.gitee.com/images/1741749116939624462/3c4e35f4_8040887.png \"屏幕截图\")\n### 重现步骤\n创建新集群时使用已有集群的名称\n### 期望结果\n新增同名提示\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-12T11:12:55+08:00",
+    "updated_at": "2025-03-18T19:49:38+08:00",
+    "finished_at": "2025-03-18T11:49:38+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 0,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  },
+  {
+    "id": 3061895,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/14",
+    "number": "14",
+    "state": "closed",
+    "title": "【集群生命周期管理】集群生命周期管理页面其他列都能排序K8S版本一列不能排序建议修改",
+    "body": "### 环境信息\n192.168.201.100\n### 问题描述\n集群生命周期管理页面其他列都能排序K8S版本一列不能排序，K8S升级后就存在不同版本的K8S建议增加排序\n![输入图片说明](https://foruda.gitee.com/images/1741694516067599101/911aff19_8040887.png \"屏幕截图\")\n### 重现步骤\n集群管理页面\n### 期望结果\n建议增加K8S版本筛选排序\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-11T20:02:43+08:00",
+    "updated_at": "2025-03-18T19:49:01+08:00",
+    "finished_at": "2025-03-18T11:49:01+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 0,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  },
+  {
+    "id": 3061899,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/18",
+    "number": "18",
+    "state": "closed",
+    "title": "【集群生命周期管理】节点详情中节点类型不明确",
+    "body": "### 环境信息\n（在环境信息中明确问题发生的版本号或哪天的日构建版本）\n### 问题描述\n节点详情中，类型不明确，节点都为node，类型目前我们只区分了master和worker两种类型\n![输入图片说明](https://foruda.gitee.com/images/1741681394947351945/82f5f4a1_8040887.png \"屏幕截图\")![输入图片说明](https://foruda.gitee.com/images/1741681396030492249/516bb355_8040887.png \"屏幕截图\")\n### 重现步骤\n查看节点详情\n### 期望结果\n建议新增worker\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-11T16:27:53+08:00",
+    "updated_at": "2025-03-18T19:48:47+08:00",
+    "finished_at": "2025-03-18T11:48:47+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 1,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  },
+  {
+    "id": 3061897,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/16",
+    "number": "16",
+    "state": "closed",
+    "title": "【集群生命周期管理】创建集群与新增节点增加IP与端口说明或者限制",
+    "body": "### 环境信息\n192.168.201.100\n### 问题描述\nIP目前我们只支持IPV4 ，端口0-65535\n1.安装部署目前暂时只支持IPV4，建议新增说明或者限制\n2.端口号取值访问0-65535建议还是进行限制\n创建集群时\n![输入图片说明](https://foruda.gitee.com/images/1741675733263672926/3d538c8a_8040887.png \"屏幕截图\")\n新增节点\n![输入图片说明](https://foruda.gitee.com/images/1741675855075179074/3c5e9133_8040887.png \"屏幕截图\")\n### 重现步骤\n\n### 期望结果\n期望新增限制\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-11T14:51:39+08:00",
+    "updated_at": "2025-03-18T19:48:25+08:00",
+    "finished_at": "2025-03-18T11:48:25+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 0,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  },
+  {
+    "id": 3061609,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/9",
+    "number": "9",
+    "state": "closed",
+    "title": "【集群生命周期管理】新增集群与新增节点目前暂时只支持root用户需说明清楚",
+    "body": "### 环境信息\n192.168.201.100\n### 问题描述\n目前只支持root用户安装与扩容，需对用户有明确说明，现在描述不准确\n新增节点与新增集群都有同样的问题\n![输入图片说明](https://foruda.gitee.com/images/1741663608419039882/9be1142a_8040887.png \"屏幕截图\")\n\n\n### 重现步骤\n\n### 期望结果\n描述与实际一致\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-11T11:27:43+08:00",
+    "updated_at": "2025-03-18T15:09:30+08:00",
+    "finished_at": "2025-03-18T07:09:30+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 0,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  },
+  {
+    "id": 3061892,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/11",
+    "number": "11",
+    "state": "closed",
+    "title": "【集群生命周期管理】新增节点端口与IP顺序不一致",
+    "body": "### 环境信息\n192.168.201.100\n### 问题描述\n正常顺序是IP 端口，此次把端口放在IP前面了，与设计也不符合\n![输入图片说明](https://foruda.gitee.com/images/1741662836768129498/591fca23_8040887.png \"屏幕截图\")\n### 重现步骤\n\n### 期望结果\n先端口再IP\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-11T11:15:23+08:00",
+    "updated_at": "2025-03-18T19:48:15+08:00",
+    "finished_at": "2025-03-18T11:48:15+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 0,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  },
+  {
+    "id": 3061603,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/2",
+    "number": "2",
+    "state": "closed",
+    "title": "【集群生命周期管理】集群状态问题合集",
+    "body": "### 环境信息\n192.168.201.100\n### 问题描述\n集群状态问题规整\n1. 集群在扩容或者缩容失败后，集群的状态应该是正常的，有问题的应该是节点\n![输入图片说明](https://foruda.gitee.com/images/1741660700916080285/10bd8c29_8040887.png \"屏幕截图\")\n\n节点状态\n![输入图片说明](https://foruda.gitee.com/images/1741661113616844411/563cbd26_8040887.png \"屏幕截图\")\n\n2.对集群新增节点，状态显示安装中\n![输入图片说明](https://foruda.gitee.com/images/1742606759488476819/85e7a960_8040887.png \"屏幕截图\")\n![输入图片说明](https://foruda.gitee.com/images/1742606767846315761/9c88374a_8040887.png \"屏幕截图\")\n\n3.在整个集群安装过程中可能会经历安装中，健康，异常等多种状态，即便是集群状态变成健康了，openFuyao也不一定正常（部分openFuyao组件没安装完成，或者pod镜像还未下载完成），集群状态来回反复\n3.1缺少最终状态判断管理：\n在集群新建，缩容，升级等场景中，状态从安装中或者扩缩容中，变成健康状态，之后可以还会异常或者扩缩容失败，或者状态健康\n没有明确的扩缩容升级等操作完成的提示，例如集群安装成功，扩缩容成功，升级成功等\n3.2集群失败状态管理，尤其是扩容或者缩容失败，扩容失败的节点状态处理与缩容失败的节点状态处理\n\n4.离线安装时发现无状态场景\n![输入图片说明](https://foruda.gitee.com/images/1742614338600417553/db43d727_8040887.png \"屏幕截图\")\n![输入图片说明](https://foruda.gitee.com/images/1742614215472693585/a075b3b7_8040887.png \"屏幕截图\")\n\n5.失败状态\n![输入图片说明](https://foruda.gitee.com/images/1742807165438747005/ac030c89_8040887.png \"屏幕截图\")\n\n6.删除失败\n![输入图片说明](https://foruda.gitee.com/images/1742891790633440069/4abec514_8040887.png \"屏幕截图\")\n![输入图片说明](https://foruda.gitee.com/images/1742891821559659379/c300f260_8040887.png \"屏幕截图\")\n\n7.管理集群纳管失败，引导节点看状态正常\n![输入图片说明](https://foruda.gitee.com/images/1742906439620566382/c59c9956_8040887.png \"屏幕截图\") \n![输入图片说明](https://foruda.gitee.com/images/1742906313464459971/6f21e495_8040887.png \"屏幕截图\")\n![输入图片说明](https://foruda.gitee.com/images/1742906354824524087/f3b914cd_8040887.png \"屏幕截图\")\n8.集群状态显示异常时，可能出现无法从页面删除场景\nhttps://e.gitee.com/OSDT/projects/560940/bugs/table?issue=IBSNR9\n### 重现步骤\n对集群进行扩缩容，且在失败场景下\n### 期望结果\n扩缩容失败应该是某个节点状态不正常，集群状态正常（可增加扩容或者缩容失败提示）\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/ad/fb/ad3fb1a7d1e0264bbecdd3de4c5b3d31e298130aa73e77ffd035dd4ff8834bef.jpg",
+      "html_url": "https://gitcode.com/kevin-zhang2",
+      "id": "680627b4804ab85502708d3a",
+      "object_id": "680627b4804ab85502708d3a",
+      "login": "kevin-zhang2",
+      "name": "kevin-zhang2"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/ad/fb/ad3fb1a7d1e0264bbecdd3de4c5b3d31e298130aa73e77ffd035dd4ff8834bef.jpg",
+        "html_url": "https://gitcode.com/kevin-zhang2",
+        "id": "680627b4804ab85502708d3a",
+        "object_id": "680627b4804ab85502708d3a",
+        "login": "kevin-zhang2",
+        "name": "kevin-zhang2"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-11T10:46:49+08:00",
+    "updated_at": "2025-06-28T18:39:11+08:00",
+    "finished_at": "2025-06-28T18:39:11+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      },
+      {
+        "id": 46,
+        "name": "遗留问题",
+        "color": "#f1009a",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:18+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 4,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3062120,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/25",
+    "number": "25",
+    "state": "closed",
+    "title": "【集群生命周期管理】集群详情信息数据不正确",
+    "body": "### 环境信息\n182.168.201.100\n### 问题描述\n1.集群详情信息数据不正确\n![输入图片说明](https://foruda.gitee.com/images/1741599006080714348/e9139299_8040887.png \"屏幕截图\")\n2.高可用集群退出登录，清空历史数据，在登录后高可用会变成非高可用\n![输入图片说明](https://foruda.gitee.com/images/1743580864542817665/c69ee24a_8040887.png \"屏幕截图\")\n### 重现步骤\n查看集群详情\n### 期望结果\n获取准确信息\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-10T17:31:42+08:00",
+    "updated_at": "2025-04-08T10:56:26+08:00",
+    "finished_at": "2025-04-08T02:56:26+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 2,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  },
+  {
+    "id": 3061610,
+    "html_url": "https://gitcode.com/openFuyao/installer-website/issues/8",
+    "number": "8",
+    "state": "closed",
+    "title": "【集群生命周期管理】节点详细中无法实现排序",
+    "body": "### 环境信息\n192.168.201.100\n### 问题描述\n节点详细中无法实现排序功能\n![输入图片说明](https://foruda.gitee.com/images/1741596708817857501/7086ca67_8040887.png \"屏幕截图\")\n### 重现步骤\n节点详情中点击排序\n### 期望结果\n排序正常\n### 实际结果",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/ea/ff/e284a2f8f8bc9d9da6b12e1a285aade878e213dedcb22655e5205d1602e8bcd0.jpg",
+      "html_url": "https://gitcode.com/liqiang202001",
+      "id": "680627b2577c40328d98c555",
+      "object_id": "680627b2577c40328d98c555",
+      "login": "liqiang202001",
+      "name": "liqiang202001"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+      "html_url": "https://gitcode.com/hanjialiangi",
+      "id": "67ce4a4e11e5a15ac2e7ea16",
+      "object_id": "67ce4a4e11e5a15ac2e7ea16",
+      "login": "hanjialiangi",
+      "name": "韩佳良"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/fc/cf/50f9c145340c1188f42587f633a416aa105851ca5628aef7eb9e0796d794f90b.png?time=1745479812362",
+        "html_url": "https://gitcode.com/hanjialiangi",
+        "id": "67ce4a4e11e5a15ac2e7ea16",
+        "object_id": "67ce4a4e11e5a15ac2e7ea16",
+        "login": "hanjialiangi",
+        "name": "韩佳良"
+      }
+    ],
+    "repository": {
+      "id": 5216718,
+      "full_name": "openFuyao/installer-website",
+      "path": "installer-website",
+      "name": "installer-website",
+      "description": "集群生命周期管理前端服务",
+      "created_at": "2025-04-21T15:00:09+08:00",
+      "updated_at": "2026-01-07T14:56:00+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-03-10T16:58:40+08:00",
+    "updated_at": "2025-03-18T19:47:55+08:00",
+    "finished_at": "2025-03-18T11:47:55+08:00",
+    "labels": [
+      {
+        "id": 37,
+        "name": "v25.03",
+        "color": "#ae6337",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-04-22T14:26:17+08:00"
+      },
+      {
+        "id": 48,
+        "name": "集成测试",
+        "color": "#6a06d1",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-06-23T19:22:29+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 0,
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0
+    },
+    "visibility_reason": "other"
+  }
+]

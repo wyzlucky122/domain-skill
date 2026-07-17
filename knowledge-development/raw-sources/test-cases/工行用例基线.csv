@@ -1,0 +1,1308 @@
+﻿序号,里程碑,工行需求类别,4.25新加梳理项,用例名称*,维护人,用例类型,优先级,前置条件,备注,步骤描述,预期结果,对应自动化测试sheet中用例序号,功能模块*,类别,自动化实现,工行0423手动执行责任人,工行0423测试验证结果,
+1,v25.12,BKE支持addon 组件卸载能力,,支持用户对节点打标签能力-bkeCluster CR添加自定义标签,翁昊晚,功能测试,P0,引导节点已创建,,"1、在引导节点打开/bke/cluster/1master1node-node.yaml(bkeNode)
+2、在对应的node的spec的label中添加自定义标签键值对
+3、部署1master1node集群
+4、查看对应node是否存在自定义标签",node中存在自定义标签，自定义标签添加成功,56,安装部署,,y,,y,
+2,v25.12,BKE支持addon 组件卸载能力,,支持用户对节点打标签能力-支持节点打多标签,翁昊晚,功能测试,P0,引导节点已创建,,"1、在引导节点打开/bke/cluster/1master1node-node.yaml(bkeNode)
+2、在对应的node的spec的label中添加多个自定义标签键值对
+3、部署1master1node集群
+4、查看对应node是否存在自定义标签",node中存在多个自定义标签，自定义标签添加成功,57,安装部署,,y,,y,
+3,v25.12,BKE支持addon 组件卸载能力,,部署addon时支持节点标签的亲和部署-node、addon均添加相同标签,翁昊晚,功能测试,P0,引导节点已创建,,"1、在引导节点打开/bke/cluster/下的bkeCluster和bkeNode
+2、在对应的node的label中添加自定义标签键值对
+3、在对应addon的param中添加node中相同的自定义标签键值对
+4、部署1master1node集群
+5、查看addon部署情况",addon正确部署至同标签节点,58,安装部署,,y,,y,
+4,v25.12,BKE支持addon 组件卸载能力,,部署addon时支持节点标签的亲和部署-addon未添加标签（key value相同）,翁昊晚,功能测试,P1,引导节点已创建,,"1、在引导节点打开bke/cluster/1master1node-node.yaml(bkeNode)
+2、不指定任何标签在addon上
+3、部署1master1node集群
+4、查看addon部署情况",所有node中均部署所有addon,59,安装部署,,y,,y,
+5,v25.12,BKE支持addon 组件卸载能力,,部署addon时支持节点标签的亲和部署-addon添加错误或不存在标签,翁昊晚,功能测试,P2,引导节点已创建,,"1、在引导节点打开/bke/cluster/下的bkeCluster和bkeNode
+2、在对应的node的label中添加自定义标签键值对
+3、在对应addon的param中添加node中错误或不存在的自定义标签键值对
+4、部署1master1node集群
+5、查看addon部署情况",所有node均不部署错误标签addon,,安装部署,部署addon,,张宇航,y,
+6,v25.12,BKE支持addon 组件卸载能力,,部署addon时支持节点标签的亲和部署-addon添加与node不同的标签,翁昊晚,功能测试,P1,引导节点已创建,,"1、在引导节点打开/bke/cluster/下的bkeCluster和bkeNode
+2、在对应的node的label中添加自定义标签键值对
+3、在对应addon的param中添加node中不同的自定义标签键值对
+4、部署集群
+5、查看addon部署情况",addon不会部署至不同标签的node,60,安装部署,,y,,y,
+7,v25.12,BKE支持addon 组件卸载能力,,部署addon时支持节点标签的亲和部署-多标签支持,翁昊晚,功能测试,P0,引导节点已创建,,"1、在引导节点打开/bke/cluster/下的bkeCluster和bkeNode
+2、在对应的node的label中添加多个自定义标签键值对
+3、在对应addon的param中添加node中相同的多个自定义标签键值对
+4、部署1master1node集群
+5、查看addon部署情况",addon正确部署至同标签节点,61,安装部署,,y,,y,
+8,v25.12,BKE支持addon 组件卸载能力,,支持用户对节点打标签能力-在bke cluster中使用非法字符定义node key value,翁昊晚,功能测试,P1,引导节点已创建,,"1、在引导节点打开/bke/cluster/下的bkeCluster
+2、在对应的node的label中添加自定义标签键值对，并且键值对中加入非法字符
+3、部署1master1node集群
+4、查看对应node是否存在自定义标签",node中不存在包含非法字符的自定义标签,62,安装部署,,y,,y,
+9,v25.12,BKE支持二进制自定义配置部署,,支持二进制配置扩展和自定义-自定义正确kubelet参数,翁昊晚,功能测试,P0,,,"1、在myKubeletConfig中自定义正确的kubelet参数项
+2、部署集群
+3、查看节点中kubelet参数项是否与自定义的kubelet参数项一致",节点kubelet参数项与自定义参数项一致,,安装部署,二进制配置扩展和自定义（kubelet）,y,,y,
+10,v25.12,BKE支持二进制自定义配置部署,,支持二进制配置扩展和自定义-自定义正确containerd参数,翁昊晚,功能测试,P0,,,"1、在myKubeletConfig中自定义正确的containerd参数项
+2、部署集群
+3、查看节点中containerd参数项是否与自定义的containerd参数项一致",节点containerd参数项与自定义参数项一致,,安装部署,二进制配置扩展和自定义（kubelet）,y,,y,
+11,v25.12,BKE支持二进制自定义配置部署,,支持二进制配置扩展和自定义-自定义错误kubelet参数,翁昊晚,功能测试,P1,,,"1、通过kubectl get kct -A获取kct详情，执行kubectl edit kct -n <NAMESPACE> <NAME>，然后自定义错误的kubelet参数项（删除关键字段）
+2、部署集群",集群部署前期阶段报错，集群部署失败,,安装部署,二进制配置扩展和自定义（kubelet）,y,张宇航,y,
+12,v25.12,BKE支持二进制自定义配置部署,,支持二进制配置扩展和自定义-自定义错误containerd参数,翁昊晚,功能测试,P1,,,"1、通过kubectl get cct -A获取cct详情，执行kubectl edit cct -n <NAMESPACE> <NAME>，然后自定义错误的containerd参数项
+2、部署集群",集群部署前期阶段报错，集群部署失败,,安装部署,二进制配置扩展和自定义（kubelet）,y,张宇航,y,
+13,,BKE支持二进制自定义配置部署,,支持二进制配置扩展和自定义,翁昊晚,功能测试,P1,,,"1、在myKubeletConfig中自定义正确的kubelet参数项，参数项含有脚本，需要在节点正确执行，进行动态传值
+2、部署集群
+3、查看节点中kubelet参数项是否与自定义的kubelet参数项一致",参数项中的参数能正确渲染出来,,安装部署,二进制配置扩展和自定义（kubelet）,,,,
+14,v25.12,BKE支持二进制自定义配置部署,y,支持二进制配置扩展和自定义-自定义kubelet参数为空,翁昊晚,功能测试,P2,,,"1、在myKubeletConfig不定义kubelet参数
+2、部署集群
+3、查看节点中kubelet参数项是否与自定义的kubelet参数项一致",报错,,安装部署,二进制配置扩展和自定义（kubelet）,,,,
+15,v25.12,BKE支持二进制自定义配置部署,y,支持二进制配置扩展和自定义-自定义containerd参数为空,翁昊晚,功能测试,P2,,,"1、在myKubeletConfig不定义containerd参数
+2、部署集群
+3、查看节点中containerd参数项是否与自定义的containerd参数项一致",报错,,安装部署,二进制配置扩展和自定义（kubelet）,,,,
+16,v25.12,BKE支持addon 组件卸载能力,,addon组件部署能力增强-addon顺序安装,翁昊晚,功能测试,P0,,,"1、在引导节点打开bke cluster（kubectl edit bc -n <NAMESPACE> <NAME>）
+2、依照顺序在addons中添加组件内容，并将block设置为true
+3、部署集群
+4、查看集群节点上每个addon的部署创建时间和running时间",addons顺序中靠前的组件pod先被创建，且在组件安装完毕即pod均running后再进行下一个组件安装,,安装部署,部署addon,y,张宇航,y,
+17,v25.12,BKE支持addon 组件卸载能力,,addon组件部署能力增强-通过bke cluster删除组件,翁昊晚,功能测试,P0,存在已部署成功的集群且集群安装有可以卸载的addon组件（如redis）,,"1、在引导节点打开bke cluster（kubectl edit bc -n <NAMESPACE> <NAME>）
+2、删除addons中对应的组件字段
+3、在集群节点查看组件情况",集群节点组件pod均删除，组件已卸载,,安装部署,部署addon,y,张宇航,y,
+18,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 47,集群状态验证-业务集群安装部署成功,李强,功能测试,P0,,集群状态,"1.通过管理集群安装业务集群
+2.当安装过程中
+3.当所有pod状态为running时","1.ok
+2.集群状态始终为安装中-异常，通过bc查看CLUSTER STATUS还在安装过程中，集群状态为Unhealthy
+3.集群状态变成健康状态，通过bc查看CLUSTER STATUS为Ready，集群状态为healthy，还需要查看bn是否正常",,25.06版本/clusterAPI,集群状态,,张宇航,,
+19,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 48,集群状态验证-业务集群安装部署成功（引导节点和业务节点同一节点）,李强,功能测试,p2,共部署,集群状态,"1.通过管理集群安装业务集群
+2.当安装过程中
+3.当所有pod状态为running时（结果待验证）","1.ok
+2.集群状态始终为安装中-异常，通过bc查看CLUSTER STATUS还在安装过程中，集群状态为Unhealthy
+3.集群状态变成健康状态，通过bc查看CLUSTER STATUS为Ready，集群状态为healthy，还需要查看bn是否正常",,25.06版本/clusterAPI,集群状态,,张宇航,,
+20,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 50,集群状态验证-业务集群安装部署失败（pod状态异常或其他原因）,李强,功能测试,p1,,集群状态,"1.通过管理集群安装业务集群
+2.当安装过程中
+3.当pod状态异常有异常时（重试次数或者等待时长超时）","1.ok
+2.集群状态始终为安装中
+3.集群状态变成安装失败，通过bc和bn查看对应的状态",,25.06版本/clusterAPI,集群状态,,张宇航,,
+21,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 51,集群状态验证-业务集群安装部署失败pod状态异常修复,李强,功能测试,p1,,集群状态,"1.通过管理集群安装业务集群
+2.由于pod状态导致安装失败
+3.通过修复使pod状态正常","1.ok
+2.安装失败
+3.集群状态变成健康，通过bc和bn查看对应的状态",,25.06版本/clusterAPI,集群状态,,张宇航,,
+22,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 52,集群状态验证-业务集群扩容成功,李强,功能测试,P0,,集群状态,"1.对业务集群进行扩容
+2.当扩容过程中
+3.当所有pod状态为running时","1.ok
+2.集群状态始终为扩容中
+3.集群状态变成健康状态，通过bc和bn查看对应的状态",,25.06版本/clusterAPI,集群状态,,张宇航,,
+23,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 53,集群状态验证-业务集群扩容失败（pod状态异常或其他原因）,李强,功能测试,p1,,集群状态,"1.对业务集群进行扩容
+2.当扩容过程中
+3.当pod状态异常或其他原因扩容失败","1.ok
+2.集群状态始终为扩容中
+3.集群状态变成健康状态，通过bc和bn查看对应的状态",,25.06版本/clusterAPI,集群状态,,张宇航,,
+24,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 54,集群状态验证-业务集群扩容失败状态变化（删除失败节点）,李强,功能测试,p2,,集群状态,"1.对业务集群进行扩容
+2.当某节点扩容失败导致集群状态为扩容失败
+3.我们对扩容失败的节点进行缩容","1.ok
+2.扩容失败
+3.缩容成功，集群状态变为健康，通过bc和bn查看对应的状态",,25.06版本/clusterAPI,集群状态,,张宇航,,
+25,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 55,集群状态验证-业务集群缩容成功,李强,功能测试,P0,,集群状态,"1.对业务集群进行缩容
+2.当缩容过程中
+3.当所有pod状态为running时","1.ok
+2.集群状态始终为缩容中
+3.集群状态变成健康，通过bc和bn查看对应的状态",,25.06版本/clusterAPI,集群状态,,张宇航,,
+26,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 56,集群状态验证-业务集群缩容失败（pod状态异常或其他原因）,李强,功能测试,p1,,集群状态,"1.对业务集群进行缩容
+2.当缩容过程中
+3.当pod状态异常或其他原因导致缩容失败","1.ok
+2.集群状态始终为缩容中
+3.集群状态变成缩容失败，通过bc和bn查看对应的状态",,25.06版本/clusterAPI,集群状态,,张宇航,,
+27,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 59,集群状态验证-业务集群删除成功,李强,功能测试,P0,,集群状态,"1.对业务集群进行删除
+2.当删除过程中
+3.删除成功","1.ok
+2.集群状态始终为删除中
+3.集群消失，通过bc和bn查看对应的状态",,25.06版本/clusterAPI,集群状态,,张宇航,,
+28,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 60,集群状态验证-业务集群删除失败（pod状态异常或其他原因）,李强,功能测试,p1,,集群状态,"1.对业务集群进行删除
+2.当删除过程中
+3.当pod状态异常或其他原因导致删除失败","1.ok
+2.集群状态始终为删除中
+3.集群状态变成删除失败，通过bc和bn查看对应的状态",,25.06版本/clusterAPI,集群状态,,张宇航,,
+29,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 61,集群状态验证-业务集群状态异常（application）,李强,功能测试,P0,,集群状态,"1.对状态健康的业务集群，检查的核心组件操作使其pod状态异常
+2.当pod状态正常后","1.集群状态异常，通过bc和bn查看对应的状态
+2.集群状态变为健康，通过bc和bn查看对应的状态",,25.06版本/clusterAPI,集群状态,,张宇航,,
+30,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 62,集群状态验证-业务集群状态异常（monitoring）,李强,功能测试,p2,,集群状态,"1.对状态健康的业务集群，检查的核心组件操作使其pod状态异常
+2.当pod状态正常后","1.集群状态异常，通过bc和bn查看对应的状态
+2.集群状态变为健康，通过bc和bn查看对应的状态",,25.06版本/clusterAPI,集群状态,,张宇航,,
+31,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 63,集群状态验证-业务集群状态异常（oauth）,李强,功能测试,p2,,集群状态,"1.对状态健康的业务集群，检查的核心组件操作使其pod状态异常
+2.当pod状态正常后","1.集群状态异常，通过bc和bn查看对应的状态
+2.集群状态变为健康，通过bc和bn查看对应的状态",,25.06版本/clusterAPI,集群状态,,张宇航,,
+32,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 64,集群状态验证-业务集群状态异常（user-management）,李强,功能测试,p2,,集群状态,"1.对状态健康的业务集群，检查的核心组件操作使其pod状态异常
+2.当pod状态正常后","1.集群状态异常，通过bc和bn查看对应的状态
+2.集群状态变为健康，通过bc和bn查看对应的状态",,25.06版本/clusterAPI,集群状态,,张宇航,,
+33,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 65,集群状态验证-业务集群状态异常（console-service),李强,功能测试,p2,,集群状态,"1.对状态健康的业务集群，检查的核心组件操作使其pod状态异常
+2.当pod状态正常后","1.集群状态异常，通过bc和bn查看对应的状态
+2.集群状态变为健康，通过bc和bn查看对应的状态",,25.06版本/clusterAPI,集群状态,,张宇航,,
+34,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 66,集群状态验证-业务集群状态异常（console-website）,李强,功能测试,p2,,集群状态,"1.对状态健康的业务集群，检查的核心组件操作使其pod状态异常
+2.当pod状态正常后","1.集群状态异常，通过bc和bn查看对应的状态
+2.集群状态变为健康，通过bc和bn查看对应的状态",,25.06版本/clusterAPI,集群状态,,张宇航,,
+35,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 67,集群状态验证-业务集群状态异常（service),李强,功能测试,p2,,集群状态,"1.对状态健康的业务集群，检查的核心组件操作使其pod状态异常
+2.当pod状态正常后","1.集群状态异常，通过bc和bn查看对应的状态
+2.集群状态变为健康，通过bc和bn查看对应的状态",,25.06版本/clusterAPI,集群状态,,张宇航,,
+36,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 68,集群状态验证-业务集群状态异常（marketplace）,李强,功能测试,p2,,集群状态,"1.对状态健康的业务集群，检查的核心组件操作使其pod状态异常
+2.当pod状态正常后","1.集群状态异常，通过bc和bn查看对应的状态
+2.集群状态变为健康，通过bc和bn查看对应的状态",,25.06版本/clusterAPI,集群状态,,张宇航,,
+37,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 69,集群状态验证-业务集群状态异常（local harbor),李强,功能测试,p2,,集群状态,"1.对状态健康的业务集群，检查的核心组件操作使其pod状态异常
+2.当pod状态正常后","1.集群状态异常，通过bc和bn查看对应的状态
+2.集群状态变为健康，通过bc和bn查看对应的状态",,25.06版本/clusterAPI,集群状态,,张宇航,,
+38,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 70,集群状态验证-业务集群状态异常（plugin）,李强,功能测试,p2,,集群状态,"1.对状态健康的业务集群，检查的核心组件操作使其pod状态异常
+2.当pod状态正常后","1.集群状态异常，通过bc和bn查看对应的状态
+2.集群状态变为健康，通过bc和bn查看对应的状态",,25.06版本/clusterAPI,集群状态,,张宇航,,
+39,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 71,集群状态验证-业务集群状态异常（web-terminal）,李强,功能测试,p2,,集群状态,"1.对状态健康的业务集群，检查的核心组件操作使其pod状态异常
+2.当pod状态正常后","1.集群状态异常，通过bc和bn查看对应的状态
+2.集群状态变为健康，通过bc和bn查看对应的状态",,25.06版本/clusterAPI,集群状态,,张宇航,,
+40,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 74,集群状态验证-扩展组件对集群状态不影响,李强,功能测试,p2,,集群状态,"1.对状态健康的业务集群安装扩展组件
+2.扩展组件安装状态异常","1.ok
+2.集群状态始终为健康不受影响，通过bc和bn查看对应的状态",,25.06版本/clusterAPI,集群状态,,张宇航,,
+41,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 75,集群状态验证-管理集群纳管失败,李强,功能测试,p1,,集群状态,1.当管理集群纳管失败时,1.管理集群显示纳管失败，通过bc和bn查看对应的状态,,25.06版本/clusterAPI,集群状态,,张宇航,,
+42,v25.06,BKE安装部署支持异常处理,y 须统一在工行场景执行 76,集群状态验证-管理集群纳管失败修复,李强,功能测试,p1,,集群状态,"1.当管理集群纳管失败时
+2.按照提供的修复流程可进行修复","1.ok
+2.当修复成功时，集群显示健康，通过bc和bn查看对应的状态",,25.06版本/clusterAPI,集群状态,,张宇航,,
+54,v25.12,热补丁升级,y,多 Master（3 节点）高可用管理集群基础版本升级到补丁版本,徐超,功能测试,P0,"1.高可用管理集群包含 3 个 Master 节点（已安装 openFuyaoVersion: v25.12）
+2.准备版本yaml，需要升级openfuyao，kubernetes，etcd，containerd",参考后端升级文档https://gitcode.com/openFuyao/sig-installation/blob/master/docs/zh/upgrade_guide/upgrade_guide.md,"1.管理集群后端升级到v25.12.1版本
+2.观察 Phase 状态和事件
+3.观察bc和bn状态","1.观察 bke-controller-manager Deployment 滚动更新过程
+最终所有 Pod 镜像为v25.12.1中新版本镜像
+2.查看 Phase 状态转换和事件日志
+3.确认所有 Pod 更新完成后，Deployment Available，Phase 继续执行
+4.确认集群bc，bn状态均为healthy",,,版本升级,,,,
+54,v25.12,热补丁升级,y,多 Master（3 节点）高可用管理集群+3m2n业务集群基础版本升级到补丁版本,徐超,功能测试,P0,"1.高可用管理集群包含 3 个 Master 节点
+2.创建业务集群3m2n
+3.准备版本yaml，需要升级openfuyao，kubernetes，etcd，containerd",参考后端升级文档https://gitcode.com/openFuyao/sig-installation/blob/master/docs/zh/upgrade_guide/upgrade_guide.md,"1.业务集群后端升级到v25.12.1版本
+2.观察 Phase 状态和事件
+3.观察bc和bn状态","1.观察 bke-controller-manager Deployment 滚动更新过程
+最终所有 Pod 镜像为v25.12.1中新版本镜像
+2.查看 Phase 状态转换和事件日志
+3.确认所有 Pod 更新完成后，Deployment Available，Phase 继续执行
+4.确认集群bc，bn状态均为healthy",,,版本升级,,,,
+55,v25.12,热补丁升级,y,多 Master（3 节点）高可用管理集群 镜像拉取失败场景,徐超,功能测试,P2,"1.管理集群已安装
+2.ConfigMap 中配置的目标镜像不存在或网络不可达",参考后端升级文档https://gitcode.com/openFuyao/sig-installation/blob/master/docs/zh/upgrade_guide/upgrade_guide.md,"1.管理集群后端升级到v25.12.1版本
+2.观察 Phase 状态和事件
+3.观察bc和bn状态","1. EnsureProviderSelfUpgrade 进入 Running 状态
+2. 新 Pod 无法启动，状态为 ImagePullBackOff
+3. 旧 Pod 继续运行
+4. BKECluster 正常",,,版本升级,,,,
+56,v25.12,热补丁升级,y,ConfigMap 缺失或解析失败,徐超,功能测试,P2,"1. 管理集群Master 节点（openFuyaoVersion: v25.12）
+2. ConfigMap bke-config 缺失 patchFile.v25.12.1 key，或路径指向的文件格式错误",参考后端升级文档https://gitcode.com/openFuyao/sig-installation/blob/master/docs/zh/upgrade_guide/upgrade_guide.md,"1.后端指令升级到v25.12.1版本
+2.观察 Phase 状态和事件
+3.观察bc和bn状态","1.EnsureProviderSelfUpgrade 的 NeedExecute 返回 false（日志：""无法解析 provider 目标镜像，跳过自升级, err: patchFile patchFile.v25.12.1 not found in config""）
+2.Deployment 镜像未变化，仍为旧版本
+3.无 ProviderSelfUpgradeFailed 事件，Phase 被跳过
+4.后续 Phase 正常执行",,,版本升级,,,,
+62,v25.12,"镜像仓库接入/仓库自定义配置-支持内网在线安装
+",,bke自定义仓库配置-初始化引导节点使用自定义镜像仓、二进制仓,翁昊晚,功能测试,P0,1、CA证书已导入到指定路径,"初始化引导节点指令示例：
+bke init   --installConsole=false   --otherRepo 192.168.100.17:443/openfuyao   --otherSource http://192.168.100.48:8080   --imageRepoCAFile /root/harbor-ca.crt   --domain my.harbor.com  --imageRepoPort 443","1、下载bke
+2、使用bke init初始化引导节点，添加自定义镜像仓库、二进制仓库、CA证书等参数
+3、观察引导节点初始化情况，查看指定域名是否配置于/etc/hosts中
+",引导节点初始化成功，域名已配置，describe pod显示镜像来自自定义仓库,,bke安装部署,自定义仓库配置,,,y,
+63,v25.12,"镜像仓库接入/仓库自定义配置-支持内网在线安装
+",,bke自定义仓库配置-证书通过bke分发各集群节点,翁昊晚,功能测试,P1,"1、CA证书已导入到指定路径
+2、引导节点已创建并指定CA认证
+",,"1、在引导节点通过bkeCluster创建集群
+2、在集群节点查看指定位置CA证书是否存在
+",CA证书在集群节点的指定位置存在,,bke安装部署,自定义仓库配置,,,,工行行内有自己的认证体系，理论上该条不属于基线
+64,v25.12,"镜像仓库接入/仓库自定义配置-支持内网在线安装
+",,bke自定义仓库配置-通过bkeCluster自定义集群镜像仓,翁昊晚,功能测试,P0,"1、CA证书已导入到指定路径
+2、引导节点已创建并指定CA认证
+",,"1、在bkeCluster中自定义镜像仓库配置
+2、在cct中配置自定义镜像仓库所需配置项
+3、在集群节点拉取自定义镜像仓库中的镜像并查看拉取日志
+",镜像拉取成功，describe pod显示镜像来自自定义仓库,,bke安装部署,自定义仓库配置,,,,工行行内有自己的认证体系，理论上该条不属于基线
+65,v25.12,Numa亲和支持k8s认证体系,,bke自定义仓库配置-通过bkeCluster addon部署NUMA亲和调度组件支持自定义chart仓,翁昊晚,功能测试,P0,"1、CA证书已导入到指定路径
+2、引导节点已创建并指定CA认证
+",,"1、在bkeCluster addon中添加NUMA亲和调度组件的配置项，其中chart仓库指定自定义chart仓库
+2、查看集群节点NUMA亲和调度组件是否部署成功
+",NUMA亲和调度组件在集群节点部署成功,68,bke安装部署,自定义仓库配置,y,,y,
+66,v25.12,"镜像仓库接入/仓库自定义配置-支持内网在线安装
+",,bke自定义仓库配置-通过bkeCluster自定义集群二进制仓,翁昊晚,功能测试,P0,"1、引导节点已创建
+",,"1、在bkeCluster中自定义二进制仓库配置
+2、在集群节点拉取自定义二进制仓库中的二进制文件
+",二进制文件拉取成功,,bke安装部署,自定义仓库配置,,,,工行行内有自己的认证体系，理论上该条不属于基线
+67,v25.12,"镜像仓库接入/仓库自定义配置-支持内网在线安装
+",,bke自定义仓库配置-通过bkeCluster自定义集群镜像仓-使用不同CA,翁昊晚,功能测试,P2,"1、CA证书已导入到指定路径
+2、引导节点已创建并指定CA认证
+",,"1、在bkeCluster中自定义镜像仓库配置
+2、在cct中配置自定义镜像仓库所需配置项，其中CA认证路径与引导节点指定CA路径不同
+3、在集群节点拉取自定义镜像仓库中的镜像并查看拉取日志
+",镜像无法拉取，集群创建失败,,bke安装部署,自定义仓库配置,,,,工行行内有自己的认证体系，理论上该条不属于基线
+,v25.12,"镜像仓库接入/仓库自定义配置-支持内网在线安装
+",,bke自定义仓库配置-通过bkeCluster自定义集群镜像仓-使用错误的镜像路径,翁昊晚,功能测试,P2,1、引导节点已创建,,"1、在bkeCluster中自定义镜像仓库配置,其中imageRepo的配置项中配置错误的路径
+2、在cct中配置自定义镜像仓库所需配置项
+3、在集群节点拉取自定义镜像仓库中的镜像并查看拉取日志",镜像无法拉取，集群创建失败,,,,,,y,
+68,v25.12,"镜像仓库接入/仓库自定义配置-支持内网在线安装
+",,bke自定义仓库配置-x86环境,翁昊晚,功能测试,P1,机器为x86环境,,"1、执行上述一系列自定义仓库操作
+2、查看引导节点、集群状态",引导节点创建成功、集群健康，自定义仓库相关操作正常执行,,bke安装部署,自定义仓库配置,,,y,
+69,v25.12,"镜像仓库接入/仓库自定义配置-支持内网在线安装
+",,bke自定义仓库配置-arm环境,翁昊晚,功能测试,P1,机器为arm环境,,"1、执行上述一系列自定义仓库操作
+2、查看引导节点、集群状态",引导节点创建成功、集群健康，自定义仓库相关操作正常执行,,bke安装部署,自定义仓库配置,,,,工行机器架构为x86，非基线
+,v25.12,"镜像仓库接入/仓库自定义配置-支持内网在线安装
+",,bke自定义仓库配置-使用自定义仓库创建3m2n高可用集群,翁昊晚,功能测试,P1,1、引导节点已创建,,"1、创建3m2n高可用集群
+2、查看集群状态
+3、查看集群中工作负载的镜像是否来自自定义仓库",集群创建成功，状态健康，集群中工作负载的镜像均来自自定义仓库,,bke安装部署,自定义仓库配置,,,y,
+,v25.12,"镜像仓库接入/仓库自定义配置-支持内网在线安装
+",,bke自定义仓库配置-通过管理集群创建业务集群,翁昊晚,功能测试,P1,1、管理集群已创建,,"1、通过管理集群创建业务集群
+2、查看集群状态
+3、查看业务集群中工作负载的镜像是否来自自定义仓库",集群创建成功，状态健康，集群中工作负载的镜像均来自自定义仓库,,bke安装部署,自定义仓库配置,,,y,
+82,v25.12,BKE安装部署支持异常处理,,bke异常处理-worker节点bkeagent推送异常（通过引导节点创建集群）,翁昊晚,功能测试,P0,引导节点已创建,通过配置错误的worker节点用户名、密码触发,"1、编辑bkeCluster文件，在worker节点中填写错误的用户名、密码
+2、通过bkeCluster创建集群，观察集群创建情况
+",集群创建成功未被阻塞，异常节点被跳过，日志中记录异常信息,92,bke安装部署,异常场景处理,y,,y,
+83,v25.12,BKE安装部署支持异常处理,,bke异常处理-worker节点环境检测异常（通过引导节点创建集群）,翁昊晚,功能测试,P2,引导节点已创建,节点断网,"1、在触发worker节点环境检测异常的情况下创建集群（1M1N）
+2、观察集群创建情况",集群创建成功未被阻塞，异常节点被跳过，日志中记录异常信息,,bke安装部署,异常处理,y,,y,
+84,v25.12,BKE安装部署支持异常处理,,bke异常处理-worker节点加入集群异常（通过引导节点创建集群）,翁昊晚,功能测试,P0,引导节点已创建,通过在worker节点加入集群时卸载worker节点的bke相关内容触发/节点断网,"1、在触发worker节点加入集群异常的情况下创建集群
+2、观察集群创建情况",集群创建成功未被阻塞，异常节点被跳过，日志中记录异常信息,,bke安装部署,异常场景处理,y,,y,
+85,v25.12,BKE安装部署支持异常处理,,bke异常处理-worker节点bkeagent推送异常（通过管理集群创建业务集群）,翁昊晚,功能测试,P0,管理集群已创建,通过配置错误的worker节点用户名、密码触发,"1、编辑bkeCluster文件，在worker节点中填写错误的用户名、密码
+2、通过bkeCluster创建集群，观察集群创建情况
+",93,94,bke安装部署,异常场景处理,y,,y,
+86,v25.12,BKE安装部署支持异常处理,,bke异常处理-worker节点环境检测异常（通过管理集群创建集群）,翁昊晚,功能测试,P2,管理集群已创建,节点断网,"1、在触发worker节点环境检测异常的情况下创建集群（1M1N）
+2、观察集群创建情况",集群创建成功未被阻塞，异常节点被跳过，日志中记录异常信息,,bke安装部署,异常处理,y,,y,
+87,v25.12,BKE安装部署支持异常处理,,bke异常处理-worker节点加入集群异常（通过管理集群创建业务集群）,翁昊晚,功能测试,P0,管理集群已创建,通过在worker节点加入集群时卸载worker节点的bke相关内容触发/节点断网,"1、在触发worker节点加入集群异常的情况下创建集群
+2、观察集群创建情况",集群创建成功未被阻塞，异常节点被跳过，日志中记录异常信息,95,bke安装部署,异常场景处理,y,,y,
+88,v25.12,BKE安装部署支持异常处理,,bke异常处理-worker节点bkeagent推送异常（集群扩容）,翁昊晚,功能测试,P2,管理集群已创建（1master）,通过配置错误的worker节点用户名、密码触发,"1、编辑已部署的bc，扩容并填写错误的用户名、密码
+2、通过bkeCluster创建集群，观察集群创建情况",新增worker节点异常，日志中有记录,,bke安装部署,异常处理,y,,y,
+89,v25.12,BKE安装部署支持异常处理,,bke异常处理-worker节点环境检测异常（集群扩容）,翁昊晚,功能测试,P2,管理集群已创建（1master）,节点断网,"1、编辑已部署的bc，在触发worker节点环境检测异常的情况下扩容
+2、通过bkeCluster创建集群，观察集群创建情况",新增worker节点异常，日志中有记录,,bke安装部署,异常处理,y,,y,
+90,v25.12,BKE安装部署支持异常处理,,bke异常处理-worker节点加入集群异常（集群扩容）,翁昊晚,功能测试,P2,管理集群已创建（1master）,节点断网（/etc/resolve.conf）,"1、编辑已部署的bc，在触发worker节点加入集群异常的情况下扩容
+2、通过bkeCluster创建集群，观察集群创建情况",新增worker节点异常，日志中有记录,,bke安装部署,异常处理,y,,y,
+91,v25.12,BKE安装部署支持异常处理,,bke异常处理-异常work节点删除,翁昊晚,功能测试,P1,含有异常worker节点的集群已创建,,"1、在bc中删除异常worker节点
+2、观察集群情况",异常worker节点被删除，集群正常,96,bke安装部署,异常场景处理,y,,y,
+92,v25.12,BKE安装部署支持异常处理,,bke异常处理-master节点bkeagent推送异常,翁昊晚,功能测试,P1,引导节点/管理集群已创建,通过配置错误的worker节点用户名、密码触发,"1、编辑bkeCluster文件，在master节点中填写错误的用户名、密码
+2、通过bkeCluster创建集群，观察集群创建情况
+",集群创建被阻塞,97,bke安装部署,异常场景处理,y,,y,
+93,v25.12,BKE安装部署支持异常处理,,bke异常处理-master节点环境检测异常,翁昊晚,功能测试,P1,引导节点/管理集群已创建,节点断网,"1、在触发master节点环境检测异常的情况下创建集群
+2、观察集群创建情况",集群创建被阻塞,98,bke安装部署,异常场景处理,y,,y,
+94,v25.12,BKE安装部署支持异常处理,,bke异常处理-master节点加入集群异常,翁昊晚,功能测试,P1,引导节点/管理集群已创建,节点断网,"1、在触发master节点加入集群异常的情况下创建集群
+2、观察集群创建情况",集群创建被阻塞,99,bke安装部署,异常场景处理,y,,y,
+95,v25.12,BKE安装部署支持异常处理,y,,,,,,,,,,bke安装部署,异常处理,y,,y,
+96,v25.12,BKE安装部署支持异常处理,,bke异常处理-单worker错误节点验证（通过引导节点）,翁昊晚,功能测试,P2,引导节点已创建,,"1、通过bkeCluster创建集群，其中包含1个错误的worker节点
+2、观察集群创建情况",集群创建成功未被阻塞，单个异常节点被跳过，日志中记录异常信息,,bke安装部署,异常处理,y,,y,
+97,v25.12,BKE安装部署支持异常处理,,bke异常处理-单worker错误节点验证（通过管理集群）,翁昊晚,功能测试,P2,管理集群已创建,,"1、通过bkeCluster创建集群，其中包含1个错误的worker节点
+2、观察集群创建情况",集群创建成功未被阻塞，单个异常节点被跳过，日志中记录异常信息,,bke安装部署,异常处理,y,,y,
+98,v25.12,BKE安装部署支持异常处理,,bke异常处理-多worker错误节点验证（通过引导节点）,翁昊晚,功能测试,P2,引导节点已创建,,"1、通过bkeCluster创建集群，其中包含多个错误的worker节点
+2、观察集群创建情况",集群创建成功未被阻塞，多个异常节点被跳过，日志中记录异常信息,,bke安装部署,异常处理,y,,y,
+99,v25.12,BKE安装部署支持异常处理,,bke异常处理-多worker错误节点验证（通过管理集群）,翁昊晚,功能测试,P2,管理集群已创建,,"1、通过bkeCluster创建集群，其中包含多个错误的worker节点
+2、观察集群创建情况",集群创建成功未被阻塞，多个异常节点被跳过，日志中记录异常信息,,bke安装部署,异常处理,y,,y,
+100,v25.12,BKE安装部署支持异常处理,,bke异常处理-架构验证arm,翁昊晚,功能测试,P2,,,在架构为arm的机器上验证异常处理功能,异常处理功能正常,,bke安装部署,异常处理,y,,y,
+101,v25.12,BKE安装部署支持异常处理,,bke异常处理-架构验证x86,翁昊晚,功能测试,P2,,,在架构为x86的机器上验证异常处理功能,异常处理功能正常,,bke安装部署,异常处理,y,,y,
+119,v25.12,BKE支持证书配置,,集群f5LocalBalanceIP检查,徐超,功能测试,P1,"1.安装引导节点
+2.创建自定义证书
+3.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+4.将证书请求csr配置文件和签发策略json放在指定路径下/etc/openFuayo/certs/cert_config/
+5.使用独立节点配置负载均衡器
+6.bc.yaml配置负载均衡器ip
+7.创建1M1N集群
+8.arm架构",使用指南：https://gitcode.com/openFuyao/sig-installation/blob/master/docs/zh/user_guide/cluster_installation_deployment/using_custom_cluster_certificates.md,"1.检查管理集群组件证书信息
+2.检查业务集群组件证书信息",1.组件证书信息包含配置的ip,,【安装部署】,证书签发,,翁昊晚,y,
+120,v25.12,BKE支持证书配置,,管理集群负载均衡器配置,徐超,功能测试,P0,"1.安装引导节点
+2.创建自定义证书
+3.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+4.将证书请求csr配置文件和签发策略json放在指定路径下/etc/openFuayo/certs/cert_config/
+5.使用独立节点配置负载均衡器
+6.bc.yaml配置负载均衡器ip
+7.创建3M1N集群
+8.arm架构",使用指南：https://gitcode.com/openFuyao/sig-installation/blob/master/docs/zh/user_guide/cluster_installation_deployment/using_custom_cluster_certificates.md,"1.创建负载均衡器，并设置管理集群3个master的ip
+2.创建3M1N管理集群","1.组件证书信息包含负载均衡器的ip
+2.管理集群node节点可以正常向apiserver发起请求
+3.管理集群正常运行",,【安装部署】,证书签发,,翁昊晚,y,
+121,v25.12,BKE支持证书配置,,业务集群负载均衡器配置,徐超,功能测试,P0,"1.安装引导节点
+2.创建自定义证书
+3.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+4.将证书请求csr配置文件和签发策略json放在指定路径下/etc/openFuayo/certs/cert_config/
+5.使用独立节点配置负载均衡器
+6.bc.yaml配置负载均衡器ip
+7.创建3M1N集群
+8.arm架构",使用指南：https://gitcode.com/openFuyao/sig-installation/blob/master/docs/zh/user_guide/cluster_installation_deployment/using_custom_cluster_certificates.md,"1.创建管理集群
+2.创建负载均衡器，并设置业务集群3个master的ip
+3.创建3M1N业务集群","1.组件证书信息包含负载均衡器的ip
+2.业务集群node节点可以正常向apiserver发起请求
+3.业务集群正常运行",,【安装部署】,证书签发,,翁昊晚,y,
+122,v25.12,BKE支持证书配置,,"高可用管理集群验证组件证书由导入的全局CA证书，并使用证书链和证书配置正确签发
+3Matser1Worker",徐超,集群测试,P0,"1.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+2.将证书请求csr配置文件和签发策略json放在指定路径下/etc/openFuayo/certs/cert_config/
+3.安装引导节点
+4.创建1Matser1Worker管理集群
+5.arm架构 kylin v10
+",使用指南：https://gitcode.com/openFuyao/sig-installation/blob/master/docs/zh/user_guide/cluster_installation_deployment/using_custom_cluster_certificates.md,"1.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+2.将证书配置放在指定路径下/etc/openFuayo/certs/cert_config/
+3.安装引导节点
+4.安装管理集群","1./etc/kubernetes/pki/ca-chain.crt存在,且该证书链由ca.crt证书和用户导入的证书链所构成
+2./etc/kubernetes/manifests/kube-apiserver.yaml中的--client-ca-file挂载证书链，即挂载路径为/etc/kubernetes/pki/ca-chain.crt
+3.各组件是证书的CN,O,C,ST,OU,hosts，过期时间符合签发策略
+4.管理集群特别是apiserver正常工作
+5.所有master均进行以上检查",103,【安装部署】,,,张宇航,y,
+123,v25.12,BKE支持证书配置,,"高可用业务集群验证组件证书由导入的全局CA证书，并使用证书链和证书配置正确签发
+3Matser1Worker",徐超,集群测试,P0,"1.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+2.将证书请求csr配置文件和签发策略json放在指定路径下/etc/openFuayo/certs/cert_config/
+3.安装引导节点
+4.创建管理集群
+5.创建3Master1Worker的业务集群
+6.arm架构 kylin v10
+",使用指南：https://gitcode.com/openFuyao/sig-installation/blob/master/docs/zh/user_guide/cluster_installation_deployment/using_custom_cluster_certificates.md,"1.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+2.将证书配置放在指定路径下/etc/openFuayo/certs/cert_config/
+3.安装引导节点
+4.安装管理集群
+5.安装业务集群
+6.检查各组件证书配置信息","1./etc/kubernetes/pki/ca-chain.crt存在,且该证书链由ca.crt证书和用户导入的证书链所构成
+2./etc/kubernetes/manifests/kube-apiserver.yaml中的--client-ca-file挂载证书链，即挂载路径为/etc/kubernetes/pki/ca-chain.crt
+3.各组件是证书的CN,O,C,ST,OU,hosts，过期时间符合签发策略
+4.业务集群特别是apiserver正常工作
+5.所有master均进行以上检查",104,【安装部署】,,,张宇航,y,
+124,v25.12,BKE支持证书配置,,"高可用管理集群验证controller-manager，scheduler，kubelet和kubeproxy组件证书挂载自己的kubeconfig
+3Matser1Worker",徐超,集群测试,P0,"1.将证书链，全局CA证书和私钥放在指定路径下
+2.将证书请求csr配置文件和签发策略json放在指定路径下
+3.安装引导节点
+4.创建3Matser1Worker管理集群
+5.arm架构 kylin v10
+",使用指南：https://gitcode.com/openFuyao/sig-installation/blob/master/docs/zh/user_guide/cluster_installation_deployment/using_custom_cluster_certificates.md,"1.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+2.将证书配置放在指定路径下/etc/openFuayo/certs/cert_config/
+3.安装引导节点
+4.安装管理集群","1./etc/kubernetes/manifests/kube-controller-manager.yaml中的--authorization-kubeconfig，--authentication--kubeconfig和--kubeconfig挂载controller-manager.conf
+2./etc/kubernetes/manifests/kube-scheduler.yaml中的--authorization-kubeconfig，--authentication--kubeconfig和--kubeconfig挂载scheduler.conf
+3.kubelet的--kubeconfig挂载kubelet.conf
+4.kube-proxy的--kubeocnfig挂载kube-proxy.conf
+4.管理集群能正常拉起并正常工作
+5.所有master节点均进行以上检查，worker节点只检查kubelet和kubeproxy",105,【安装部署】,,,张宇航,y,
+125,v25.12,BKE支持证书配置,,"高可用业务集群验证controller-manager，scheduler，kubelet和kubeproxy组件证书挂载自己的kubeconfig
+3Matser1Worker",徐超,集群测试,P0,"1.将证书链，全局CA证书和私钥放在指定路径下
+2.将证书请求csr配置文件和签发策略json放在指定路径下
+3.安装引导节点
+4.创建管理集群
+5.创建3Master1Worker的业务集群
+6.arm架构 kylin v10
+",使用指南：https://gitcode.com/openFuyao/sig-installation/blob/master/docs/zh/user_guide/cluster_installation_deployment/using_custom_cluster_certificates.md,"1.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+2.将证书配置放在指定路径下/etc/openFuayo/certs/cert_config/
+3.安装引导节点
+4.安装管理集群
+5.安装业务集群","1./etc/kubernetes/manifests/kube-controller-manager.yaml中的--authorization-kubeconfig，--authentication--kubeconfig和--kubeconfig挂载controller-manager.conf
+2./etc/kubernetes/manifests/kube-scheduler.yaml中的--authorization-kubeconfig，--authentication--kubeconfig和--kubeconfig挂载scheduler.conf
+3.kubelet的--kubeconfig挂载kubelet.conf
+4.kube-proxy的--kubeocnfig挂载kube-proxy.conf
+4.业务集群能正常拉起并正常工作
+5.所有master节点均进行以上检查，worker节点只检查kubelet和kubeproxy",106,【安装部署】,,,张宇航,y,
+126,v25.12,BKE支持证书配置,,"高可用管理集群验证apiserver挂载证书链检查
+3Matser1Worker",徐超,集群测试,P0,"1.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+2.安装引导节点
+3.创建3Matser1Worker管理集群
+4.arm架构 kylin v10
+",,"1.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+2.将证书配置放在指定路径下/etc/openFuayo/certs/cert_config/
+3.安装引导节点
+4.安装管理集群","1./etc/kubernetes/pki/ca-chain.crt存在,且该证书链由ca.crt证书和用户导入的证书链所构成
+2./etc/kubernetes/manifests/kube-apiserver.yaml中的--client-ca-file挂载证书链，即挂载路径为/etc/kubernetes/pki/ca-chain.crt
+3.管理集群特别是apiserver正常工作
+4.所有master均进行以上检查",107,【安装部署】,,,张宇航,y,
+127,v25.12,BKE支持证书配置,,"高可用业务集群验证apiserver挂载证书链检查
+3Matser1Worker",徐超,集群测试,P0,"1.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+2.安装引导节点
+3.创建管理集群
+4.创建3Master1Worker的业务集群
+5.arm架构 kylin v10
+",,"1.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+2.将证书配置放在指定路径下/etc/openFuayo/certs/cert_config/
+3.安装引导节点
+4.安装管理集群
+5.安装业务集群","1./etc/kubernetes/pki/ca-chain.crt存在,且该证书链由ca.crt证书和用户导入的证书链所构成
+2./etc/kubernetes/manifests/kube-apiserver.yaml中的--client-ca-file挂载证书链，即挂载路径为/etc/kubernetes/pki/ca-chain.crt
+3.管理集群特别是apiserver正常工作
+4.所有master均进行以上检查",108,【安装部署】,,,张宇航,y,
+128,v25.12,BKE支持证书配置,,"高可用管理集群不使用自定义证书签发集群组件证书
+3Matser1Worker",徐超,集群测试,P0,"1.安装引导节点
+2.创建3Matser1Worker管理集群
+3.arm架构 kylin v10
+",,"1.安装引导节点
+2.安装管理集群
+","1./etc/kubernetes/manifests/kube-controller-manager.yaml中的--authorization-kubeconfig，--authentication--kubeconfig和--kubeconfig挂载controller-manager.conf
+2./etc/kubernetes/manifests/kube-scheduler.yaml中的--authorization-kubeconfig，--authentication--kubeconfig和--kubeconfig挂载scheduler.conf
+3.kubelet的--kubeconfig挂载kubelet.conf
+4.kube-proxy的--kubeocnfig挂载kube-proxy.conf
+5./etc/kubernetes/manifests/kube-apiserver.yaml中的--client-ca-file挂载/etc/kubernetes/pki/ca.crt
+6.管理集群正常工作",109,【安装部署】,,,张宇航,y,
+129,v25.12,BKE支持证书配置,,"高可用业务集群不使用自定义证书签发集群组件证书
+3Matser1Worker",徐超,集群测试,P0,"1.安装引导节点
+2.创建管理集群
+3.创建3Master1Worker的业务集群
+4.arm架构 kylin v10
+",,"1.安装引导节点
+2.安装管理集群
+3.安装业务集群","1./etc/kubernetes/manifests/kube-controller-manager.yaml中的--authorization-kubeconfig，--authentication--kubeconfig和--kubeconfig挂载controller-manager.conf
+2./etc/kubernetes/manifests/kube-scheduler.yaml中的--authorization-kubeconfig，--authentication--kubeconfig和--kubeconfig挂载scheduler.conf
+3.kubelet的--kubeconfig挂载kubelet.conf
+4.kube-proxy的--kubeocnfig挂载kube-proxy.conf
+5./etc/kubernetes/manifests/kube-apiserver.yaml中的--client-ca-file挂载/etc/kubernetes/pki/ca.crt
+6.业务集群正常工作",110,【安装部署】,,,张宇航,y,
+130,v25.12,BKE支持证书配置,,"管理集群验证组件证书由导入的全局CA证书正确签发
+1Matser1Worker",徐超,集群测试,P2,"1.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+2.将证书请求csr配置文件和签发策略json放在指定路径下/etc/openFuayo/certs/cert_config/
+3.安装引导节点
+4.创建1Matser1Worker管理集群
+5.arm架构 kylin v10
+",,"1.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+2.将证书配置放在指定路径下/etc/openFuayo/certs/cert_config/
+3.安装引导节点
+4.安装管理集群","1./etc/kubernetes/pki/ca-chain.crt存在,且该证书链由ca.crt证书和用户导入的证书链所构成
+2./etc/kubernetes/manifests/kube-apiserver.yaml中的--client-ca-file挂载证书链，即挂载路径为/etc/kubernetes/pki/ca-chain.crt
+3.各组件是证书的CN,O,C,ST,OU,hosts，过期时间符合预期
+4.管理集群特别是apiserver正常工作
+5.所有master均进行以上检查",,【安装部署】,自定义证书导入,y,,y,
+131,v25.12,BKE支持证书配置,,"业务集群验证组件证书由导入的全局CA证书正确签发
+1Matser1Worker",徐超,集群测试,P2,"1.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+2.将证书请求csr配置文件和签发策略json放在指定路径下/etc/openFuayo/certs/cert_config/
+3.安装引导节点
+4.创建管理集群
+5.创建1Master1Worker的业务集群
+6.arm架构 kylin v10
+",,"1.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+2.将证书配置放在指定路径下/etc/openFuayo/certs/cert_config/
+3.安装引导节点
+4.安装管理集群
+5.安装业务集群","1./etc/kubernetes/pki/ca-chain.crt存在,且该证书链由ca.crt证书和用户导入的证书链所构成
+2./etc/kubernetes/manifests/kube-apiserver.yaml中的--client-ca-file挂载证书链，即挂载路径为/etc/kubernetes/pki/ca-chain.crt
+3.各组件是证书的CN,O,C,ST,OU,hosts，过期时间符合签发策略
+4.业务集群特别是apiserver正常工作
+5.所有master均进行以上检查",,【安装部署】,自定义证书导入,y,,y,
+132,v25.12,BKE支持证书配置,,"管理集群验证controller-manager，scheduler，kubelet和kubeproxy组件证书挂载自己的kubeconfig
+1Matser1Worker",徐超,集群测试,P2,"
+1..安装引导节点
+2.创建1Matser1Worker管理集群
+3.arm架构 kylin v10
+",,"
+1.安装引导节点
+2.安装管理集群
+3.检查controller-manager，scheduler，kubelet和kubeproxy配置文件是否挂在正确的kubeconfig或者证书","1./etc/kubernetes/manifests/kube-controller-manager.yaml中的--authorization-kubeconfig，--authentication--kubeconfig和--kubeconfig挂载controller-manager.conf
+2./etc/kubernetes/manifests/kube-scheduler.yaml中的--authorization-kubeconfig，--authentication--kubeconfig和--kubeconfig挂载scheduler.conf
+3.kubelet的--kubeconfig挂载kubelet.conf
+4.kube-proxy的--kubeocnfig挂载kube-proxy.conf
+5.管理集群能正常拉起并正常工作
+6.所有master节点均进行以上检查，worker节点只检查kubelet和kubeproxy",,【安装部署】,自定义证书导入,y,,y,
+133,v25.12,BKE支持证书配置,,"业务集群验证controller-manager，scheduler，kubelet和kubeproxy组件证书挂载自己的kubeconfig
+1Matser1Worker",徐超,集群测试,P2,"1.安装引导节点
+2.创建管理集群
+3.创建1Master1Worker的业务集群
+4.arm架构 kylin v10
+",,"
+1.安装引导节点
+2.安装管理集群
+3.安装业务集群
+4.检查controller-manager，scheduler，kubelet和kubeproxy配置文件是否挂在正确的kubeconfig或者证书","1./etc/kubernetes/manifests/kube-controller-manager.yaml中的--authorization-kubeconfig，--authentication--kubeconfig和--kubeconfig挂载controller-manager.conf
+2./etc/kubernetes/manifests/kube-scheduler.yaml中的--authorization-kubeconfig，--authentication--kubeconfig和--kubeconfig挂载scheduler.conf
+3.kubelet的--kubeconfig挂载kubelet.conf
+4.kube-proxy的--kubeocnfig挂载kube-proxy.conf
+5.业务集群能正常拉起并正常工作
+6.所有master节点均进行以上检查，worker节点只检查kubelet和kubeproxy",,【安装部署】,自定义证书导入,y,,y,
+134,v25.12,BKE支持证书配置,,"管理集群验证apiserver挂载证书链检查
+1Matser1Worker",徐超,集群测试,P2,"1.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+2.安装引导节点
+3.创建1Matser1Worker管理集群
+4.arm架构 kylin v10
+",,"1.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+2.安装引导节点
+3.安装管理集群","1./etc/kubernetes/pki/ca-chain.crt存在,且该证书链由ca.crt证书和用户导入的证书链所构成
+2./etc/kubernetes/manifests/kube-apiserver.yaml中的--client-ca-file挂载证书链，即挂载路径为/etc/kubernetes/pki/ca-chain.crt
+3.管理集群特别是apiserver正常工作
+4.所有master均进行以上检查",,【安装部署】,自定义证书导入,y,,y,
+135,v25.12,BKE支持证书配置,,"业务集群验证apiserver挂载证书链检查
+1Matser1Worker",徐超,集群测试,P2,"1.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+2.安装引导节点
+3.创建管理集群
+4.创建1Master1Worker的业务集群
+5.arm架构 kylin v10
+",,"1.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+2.安装引导节点
+3.安装管理集群
+4.安装业务集群","1./etc/kubernetes/pki/ca-chain.crt存在,且该证书链由ca.crt证书和用户导入的证书链所构成
+2./etc/kubernetes/manifests/kube-apiserver.yaml中的--client-ca-file挂载证书链，即挂载路径为/etc/kubernetes/pki/ca-chain.crt
+3.管理集群特别是apiserver正常工作
+4.所有master均进行以上检查",,【安装部署】,自定义证书导入,y,,y,
+136,v25.12,BKE支持证书配置,,高可用兼容性测试,徐超,集群测试,P2,"1.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+2.将证书请求csr配置文件和签发策略json放在指定路径下/etc/openFuayo/certs/cert_config/
+3.安装引导节点
+4.创建管理集群
+5.创建3Master1Worker的业务集群
+6.amd架构 kylin v10
+",,"1.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+2.将证书配置放在指定路径下/etc/openFuayo/certs/cert_config/
+3.安装引导节点
+4.安装管理集群","1./etc/kubernetes/pki/ca-chain.crt存在,且该证书链由ca.crt证书和用户导入的证书链所构成
+2./etc/kubernetes/manifests/kube-apiserver.yaml中的--client-ca-file挂载证书链，即挂载路径为/etc/kubernetes/pki/ca-chain.crt
+3.各组件是证书的CN,O,C,ST,OU,hosts，过期时间符合签发策略
+4.集群pod正常且证书链正常
+5.所有master均进行以上检查",,【安装部署】,自定义证书导入,y,,y,
+137,v25.12,BKE支持证书配置,,1M1N兼容性测试,徐超,集群测试,P2,"1.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+2.将证书请求csr配置文件和签发策略json放在指定路径下/etc/openFuayo/certs/cert_config/
+3.安装引导节点
+4.创建管理集群
+5.创建1Master1Worker的业务集群
+6.amd架构 kylin v10
+",,"1.将证书链，全局CA证书和私钥放在指定路径下/etc/openFuayo/certs/
+2.将证书配置放在指定路径下/etc/openFuayo/certs/cert_config/
+3.安装引导节点
+4.安装管理集群","1./etc/kubernetes/pki/ca-chain.crt存在,且该证书链由ca.crt证书和用户导入的证书链所构成
+2./etc/kubernetes/manifests/kube-apiserver.yaml中的--client-ca-file挂载证书链，即挂载路径为/etc/kubernetes/pki/ca-chain.crt
+3.各组件是证书的CN,O,C,ST,OU,hosts，过期时间符合签发策略
+4.集群pod正常且证书链正常
+5.所有master均进行以上检查",,【安装部署】,自定义证书导入,y,,y,
+138,v26.03,,,默认镜像源安装业务集群,,集成测试,P0,无,"1、在线安装
+2、openFuyao管理面安装","1、引导节点初始化，预期结果1
+2、安装1m业务集群，预期结果2","1、引导节点初始化成功，使用的镜像来自多镜像源（cr和oepkg）
+2、业务集群安装成功，使用的镜像来自多镜像源（cr和oepkg）",,bke安装部署,多镜像源,y,,y,
+139,v26.03,,,默认镜像源安装业务集群,,集成测试,P0,无,"1、在线安装
+2、引导节点后端安装","1、引导节点初始化，预期结果1
+2、安装1m业务集群，预期结果2","1、引导节点初始化成功，使用的镜像来自多镜像源（cr和oepkg）
+2、业务集群安装成功，使用的镜像来自多镜像源（cr和oepkg）",,bke安装部署,多镜像源,y,,y,
+140,v26.03,,,,,集成测试,P0,自定义镜像源,"1、在线安装
+2、自定义镜像源无法通过openFuyao前端进行安装","1、引导节点初始化，预期结果1
+2、安装业务集群，预期结果2","1、引导节点初始化成功，使用的镜像来自自定义镜像源
+2、业务集群安装成功，使用的镜像来自自定义镜像源",,bke安装部署,多镜像源,未实现,,,
+141,v26.03,,y,,,集成测试,P0,无,"1、离线安装
+2、openFuyao管理面安装","1、引导节点初始化，预期结果1
+2、安装业务集群，预期结果2","1、引导节点初始化成功，使用的镜像来自本地镜像源
+2、业务集群安装成功，使用的镜像来自本地镜像源",,bke安装部署,多镜像源,y,,,
+142,v26.03,,y,,,集成测试,P0,无,"1、离线安装
+2、引导节点后端安装","1、引导节点初始化，预期结果1
+2、安装业务集群，预期结果2","1、引导节点初始化成功，使用的镜像来自本地镜像源
+2、业务集群安装成功，使用的镜像来自本地镜像源",,bke安装部署,多镜像源,y,,,
+143,v26.03,,,,,集成测试,P0,无,在线安装,"1、引导节点初始化，预期结果1
+2、安装1m管理集群，预期结果2
+3、管理集群上安装1m业务集群，预期结果3","1、引导节点初始化成功，使用的镜像来自多镜像源（cr和oepkg）
+2、管理集群安装成功，使用的镜像来自多镜像源（cr和oepkg）
+3、业务集群安装成功，使用的镜像来自多镜像源（cr和oepkg）",,bke安装部署,多镜像源,y,,y,
+144,v26.03,,,,,集成测试,P0,自定义镜像源,"1、在线安装
+2、自定义镜像源无法通过openFuyao前端进行安装","1、引导节点初始化，预期结果1
+2、安装1m管理集群，预期结果2
+3、管理集群上安装1m业务集群，预期结果3","1、引导节点初始化成功，使用的镜像来自自定义镜像源
+2、管理集群安装成功，使用的镜像来自自定义镜像源
+3、业务集群安装成功，使用的镜像来自自定义镜像源",,bke安装部署,多镜像源,未实现,,y,
+145,v26.03,,y,,,集成测试,P0,无,离线安装,"1、引导节点初始化，预期结果1
+2、安装管理集群，预期结果2
+3、管理集群上安装业务集群，预期结果3","1、引导节点初始化成功，使用的镜像来自本地镜像源
+2、管理集群安装成功，使用的镜像来自本地镜像源
+3、业务集群安装成功，使用的镜像来自本地镜像源",,bke安装部署,多镜像源,,,,
+146,v26.03,,,,,集成测试,P1,无,在线安装,"1、引导节点初始化，预期结果1
+2、安装高可用业务集群，预期结果2","1、引导节点初始化成功，使用的镜像来自多镜像源（cr和oepkg）
+2、业务集群安装成功，使用的镜像来自多镜像源（cr和oepkg）",,bke安装部署,多镜像源,y,,y,
+147,v26.03,,,,,集成测试,P1,自定义镜像源,"1、在线安装
+2、自定义镜像源无法通过openFuyao前端进行安装","1、引导节点初始化，初始化命令指定--otherRepo参数为自定义镜像仓库，预期结果1
+2、安装高可用业务集群，预期结果2","1、引导节点初始化成功，使用的镜像来自自定义镜像源
+2、业务集群安装成功，使用的镜像来自自定义镜像源",,bke安装部署,多镜像源,未实现,,y,
+148,v26.03,,y,,,集成测试,P1,无,离线安装,"1、引导节点初始化，预期结果1
+2、安装高可用业务集群，预期结果2","1、引导节点初始化成功，使用的镜像来自本地镜像源
+2、业务集群安装成功，使用的镜像来自本地镜像源",,bke安装部署,多镜像源,,,,
+149,,支持节点前置后置操作(shell),,单master在线安装1个脚本1个全局参数,,功能测试,P0,"1、引导节点已部署
+    2、用户已创建user-system命名空间
+    3、用户上传正确的脚本内容和配置文件
+",,"1.用户创建出脚本配置文件和配置文件
+    2.创建业务集群","1、日志中有后置处理的日志
+    2、/etc/bkeagent/scripts中有对应的脚本
+    3、后置脚本在节点上正确执行",,安装部署,后置处理,y,,y,
+150,,支持节点前置后置操作(shell),,单master在线安装多个脚本1个全局参数,,功能测试,P0,"1、引导节点已部署
+    2、用户已创建user-system命名空间
+    3、用户上传正确的脚本内容和配置文件
+",,"1.用户创建出脚本配置文件和配置文件
+    2.创建业务集群","1、日志中有后置处理的日志
+    2、/etc/bkeagent/scripts中有对应的脚本
+    3、后置脚本在节点上正确执行",,安装部署,后置处理,y,,y,
+151,,支持节点前置后置操作(shell),,多master在线安装1个脚本 1个全局参数,,功能测试,P0,"1、引导节点已部署
+    2、用户已创建user-system命名空间
+    3、用户上传正确的脚本内容和配置文件
+",,"1.用户创建出脚本配置文件和配置文件
+    2.创建3master业务集群","1、日志中有后置处理的日志
+    2、/etc/bkeagent/scripts中有对应的脚本
+    3、后置脚本在节点上正确执行",,安装部署,后置处理,y,,y,
+152,,支持节点前置后置操作(shell),,多master在线安装多个脚本1个全局参数,,功能测试,P0,"1、引导节点已部署
+    2、用户已创建user-system命名空间
+    3、用户上传正确的脚本内容和配置文件
+",,"1.用户创建出脚本配置文件和配置文件
+    2.创建3master业务集群","1、日志中有后置处理的日志
+    2、/etc/bkeagent/scripts中有对应的脚本
+    3、后置脚本在节点上正确执行",,安装部署,后置处理,y,,y,
+153,,支持节点前置后置操作(shell),,"单master在线安装1脚本1全局参数，
+    参数校验失败",,功能测试,p1,"1、引导节点已部署
+    2、用户已创建user-system命名空间
+    3、用户上传正确的脚本内容和配置文件
+",,"1.修改为错误的参数配置（白名单功能）
+    2.创建业务集群",脚本无法正常执行，参数校验不通过,,安装部署,后置处理,y,,y,
+154,,支持节点前置后置操作(shell),,"单master在线安装1脚本1全局参数，
+    脚本安装失败不阻塞集群整体安装",,功能测试,p1,"1、引导节点已部署
+    2、用户已创建user-system命名空间
+    3、用户上传正确的脚本内容和配置文件
+",,"1.脚本中上传不同架构的安装包或其他错误安装包（比如说版本找不到）
+    2.创建业务集群",集群正常创建出来，脚本安装失败,,安装部署,后置处理,y,,y,
+155,,支持节点前置后置操作(shell),,"多集群在线安装1脚本1全局参数，
+    脚本安装失败不阻塞集群整体安装",,功能测试,p1,"1、引导节点已部署
+    2、用户已创建user-system命名空间
+    3、用户上传正确的脚本内容和配置文件
+",,"1.脚本中上传不同架构的安装包或其他错误安装包，保证有的节点可正常安装，有的节点安装失败
+    2.创建3master管理集群",集群正常创建出来，脚本安装失败,,安装部署,后置处理,y,,y,
+156,,支持节点前置后置操作(shell),,管理集群多master在线安装多个脚本创建业务集群,,功能测试,p2,"1、引导节点、管理集群已部署
+    2、用户已创建user-system命名空间
+    3、用户上传正确的脚本内容和配置文件
+",,"1.用户创建出脚本配置文件和配置文件
+    2.创建3master业务集群","1、日志中有后置处理的日志
+    2、/etc/bkeagent/scripts中有对应的脚本
+    3、后置脚本在节点上正确执行",,安装部署,后置处理,y,罗龙,y,
+157,,支持节点前置后置操作(shell),,扩容时执行后置脚本安装,,功能测试,p1,"1、引导节点已部署
+    2、用户已创建user-system命名空间
+    3、用户上传正确的脚本内容和配置文件
+    4、已安装执行了脚本的业务集群",,"1.执行扩容
+    2.检查脚本是否可以正常安装","扩容节点：
+    1、日志中有后置处理的日志
+    2、/etc/bkeagent/scripts中有对应的脚本
+    3、后置脚本在节点上正确执行",,安装部署,后置处理,y,罗龙,y,
+158,,openFuyao集成组件提供Health接口,,,,,P0,在线安装,,"1、bke init初始化引导节点，预期结果1
+2、安装1master业务集群，预期结果2和3","1、引导节点初始化成功，bke-controller-manager使用的是HTTP探针
+2、bkeagent的状态正常，默认使用58080健康监听端口
+3、bkeagent-deployer的状态正常，默认使用HTTPS协议监听8443端口",,健康检查,健康检测机制优化,y,,y,
+159,,openFuyao集成组件提供Health接口,,,,,P0,在线安装,,"1、bke init初始化引导节点，预期结果1
+2、修改bkeagent的健康监听端口然后安装1master业务集群1，预期结果2
+3、修改/etc/openFuyao/addons/manifests/kubernetes/bkeagent-deployer/latest目录下的部署文件，让bkeagent-deployer使用自定义端端口并部署1master业务集群2，预期结果3","1、引导节点初始化成功，bke-controller-manager使用的是HTTP探针
+2、bkeagent的状态正常，使用自定义的健康监听端口
+3、bkeagent-deployer的状态正常，使用自定义的端口且是HTTPS协议",,健康检查,健康检测机制优化,y,罗龙,y,
+160,,openFuyao集成组件提供Health接口,,,,,P1,在线安装,,"1、bke init初始化引导节点，预期结果1
+2、安装1master管理集群，预期结果2、3和4
+3、管理集群安装1master业务集群，预期结果5和6","1、引导节点初始化成功，bke-controller-manager使用的是HTTP探针
+2、bkeagent的状态正常，默认使用58080健康监听端口
+3、bkeagent-deployer的状态正常，默认使用HTTPS协议监听8443端口
+4、bke-controller-manager使用HTTPS协议监听9444端口
+5、bkeagent的状态正常，默认使用58080健康监听端口
+6、bkeagent-deployer的状态正常，默认使用HTTPS协议监听8443端口",,健康检查,健康检测机制优化,y,罗龙,y,
+161,,openFuyao集成组件提供Health接口,,,,,P1,在线安装,,"1、bke init初始化引导节点，预期结果1
+2、修改bkeagent的健康监听端口然后安装1master管理集群1，预期结果2
+3、修改/etc/openFuyao/addons/manifests/kubernetes/bkeagent-deployer/latest目录下的部署文件，让bkeagent-deployer使用自定义端口并部署1master管理集群2，预期结果3
+4、修改/etc/openFuyao/addons/manifests/kubernetes/cluster-api/v1.4.3目录下的部署文件，让bke-controller-manager使用自定义端端口并部署1master管理集群3，预期结果4","1、引导节点初始化成功，bke-controller-manager使用的是HTTP探针
+2、bkeagent的状态正常，使用自定义健康监听端口
+3、bkeagent-deployer的状态正常，使用自定义的端口且是HTTPS协议
+4、bke-controller-manager的状态正常，使用自定义的端口且是HTTPS协议",,健康检查,健康检测机制优化,y,罗龙,y,
+162,,openFuyao集成组件提供Health接口,y,,,,P0,在线安装,,"1、bke init初始化引导节点，预期结果1
+2、安装1master业务集群，预期结果2和3","1、引导节点初始化成功，bke-controller-manager使用的是HTTP探针
+2、bkeagent的状态正常，默认使用58080健康监听端口
+3、bkeagent-deployer的状态正常，默认使用HTTPS协议监听8443端口",,健康检查,健康检测机制优化,y,,,
+163,,openFuyao集成组件提供Health接口,y,,,,P0,在线安装,,"1、bke init初始化引导节点，预期结果1
+2、kubectl edit修改cluster-system/bke-config的agentHealthPort字段，然后安装业务集群，预期结果2","1、引导节点初始化成功，bke-controller-manager使用的是HTTP探针
+2、bkeagent的状态正常，使用自定义健康监听端口",,健康检查,健康检测机制优化,y,,,
+164,,openFuyao集成组件提供Health接口,,,,,P0,在线安装,,"1、bke init初始化引导节点，预期结果1
+2、安装1master管理集群1，预期结果2、3、4和5
+3、安装3master1work管理集群2，预期结果2、3、4和5
+注意：k8s组件的模拟查询见3.3.4章节-类似不用处理","1、引导节点初始化成功，bke-controller-manager使用的是HTTP探针
+2、kube-scheduler监听10259端口
+3、kube-controller-manager监听10257端口
+4、kube-apiserver监听6443端口
+5、etcd监听2379端口",,健康检查,健康检测机制优化,步骤3未实现,罗龙,y,
+165,,openFuyao集成组件提供Health接口,,,,,P1,引导节点就绪,,"1、nc -l 58080 &开启端口占用
+2、使用默认配置端口拉业务集群1
+3、pkill -f ""nc -l 58080""，拉起业务集群2","1、ss -tlnp | grep 58080查询58080端口被nc占用
+2、集群拉取失败，bkeagent启动失败，端口被占用
+3、集群拉取成功",,健康检查,健康检测机制优化,y,,y,
+166,,支持节点前置后置操作(shell),,单master在线安装1个脚本1个全局参数,,功能测试,P0,"1、引导节点已部署
+2、用户已创建user-system命名空间
+3、用户上传正确的脚本内容和配置文件",,"1.用户创建出脚本配置文件和配置文件
+    2.创建业务集群","1、日志中有前置处理的日志
+    2、/etc/bkeagent/scripts中有对应的脚本
+    3、前置脚本在节点上正确执行",,安装部署,前置处理,y,,y,
+167,,支持节点前置后置操作(shell),,单master在线安装多个脚本1个全局参数,,功能测试,P0,"1、引导节点已部署
+    2、用户已创建user-system命名空间
+    3、用户上传正确的脚本内容和配置文件
+",,"1.用户创建出脚本配置文件和配置文件
+    2.创建业务集群","1、日志中有前置处理的日志
+    2、/etc/bkeagent/scripts中有对应的脚本
+    3、前置脚本在节点上正确执行",,安装部署,前置处理,y,,y,
+168,,支持节点前置后置操作(shell),,多master在线安装1个脚本 1个全局参数,,功能测试,P0,"1、引导节点已部署
+    2、用户已创建user-system命名空间
+    3、用户上传正确的脚本内容和配置文件
+",,"1.用户创建出脚本配置文件和配置文件
+    2.创建3master业务集群","1、日志中有前置处理的日志
+    2、/etc/bkeagent/scripts中有对应的脚本
+    3、前置脚本在节点上正确执行",,安装部署,前置处理,y,,y,
+169,,支持节点前置后置操作(shell),,多master在线安装多个脚本1个全局参数,,功能测试,P0,"1、引导节点已部署
+2、用户已创建user-system命名空间
+3、用户上传正确的脚本内容和配置文件
+",,"1.用户创建出脚本配置文件和配置文件
+    2.创建3master业务集群","1、日志中有前置处理的日志
+    2、/etc/bkeagent/scripts中有对应的脚本
+    3、前置脚本在节点上正确执行",,安装部署,前置处理,y,罗龙,y,
+170,,支持节点前置后置操作(shell),,单master在线安装1脚本1全局参数，参数校验失败,,功能测试,P1,"1、引导节点已部署
+2、用户已创建user-system命名空间
+3、用户上传正确的脚本内容和配置文件
+",,"1.修改为错误的参数配置（白名单功能）
+    2.创建业务集群",脚本无法正常执行，参数校验不通过,,安装部署,前置处理,y,,y,
+171,,支持节点前置后置操作(shell),,单master在线安装1脚本1全局参数，脚本安装失败不阻塞集群整体安装,,功能测试,P1,"1、引导节点已部署
+2、用户已创建user-system命名空间
+3、用户上传正确的脚本内容和配置文件
+",,"1.脚本中上传不同架构的安装包或其他错误安装包（比如说版本找不到）
+    2.创建业务集群",集群正常创建出来，脚本安装失败,,安装部署,前置处理,y,,y,
+172,,支持节点前置后置操作(shell),,"多集群在线安装1脚本1全局参数，
+脚本安装失败不阻塞集群整体安装",,功能测试,P1,"1、引导节点已部署
+    2、用户已创建user-system命名空间
+    3、用户上传正确的脚本内容和配置文件
+",,"1.脚本中上传不同架构的安装包或其他错误安装包，保证有的节点可正常安装，有的节点安装失败
+    2.创建3master管理集群",集群正常创建出来，脚本安装失败,,安装部署,前置处理,y,,y,
+173,,支持节点前置后置操作(shell),,管理集群多master在线安装多个脚本创建业务集群,,功能测试,P2,"1、引导节点、管理集群已部署
+    2、用户已创建user-system命名空间
+    3、用户上传正确的脚本内容和配置文件
+",,"1.用户创建出脚本配置文件和配置文件
+    2.创建3master业务集群","1、日志中有前置处理的日志
+    2、/etc/bkeagent/scripts中有对应的脚本
+    3、前置脚本在节点上正确执行",,安装部署,前置处理,y,,y,
+175,,支持节点前置后置操作(shell),,扩容时执行前置脚本安装,,功能测试,P1,"1、引导节点已部署
+    2、用户已创建user-system命名空间
+    3、用户上传正确的脚本内容和配置文件
+    4、已安装执行了脚本的业务集群",,"1.执行扩容
+    2.检查脚本是否可以正常安装","扩容节点：
+    1、日志中有前置处理的日志
+    2、/etc/bkeagent/scripts中有对应的脚本
+    3、前置脚本在节点上正确执行",,安装部署,前置处理,y,罗龙,y,
+176,,镜像仓库接入,y,,,,P0,,,"1、bke init携带参数--installConsole和--imageFilePath
+2、bke init携带参数--otherRepo和--imageFilePath
+3、--imageFilePath参数校验","1、installConsole设置为true，无法安装，设置为false，可进行安装
+2、otherRepo为空，无法安装，不为空，可进行安装
+3、路径不对或者文件后缀不为tgz/tar.gz，无法安装",,自定义镜像仓库,引导节点初始化流程优化,,,,
+178,,镜像仓库接入,y,,,,P1,,,bke init直接安装，不使用最小集安装,安装成功，镜像来自远程仓库,,自定义镜像仓库,引导节点初始化流程优化,,,,
+179,v25.12,安装部署基本能力验证,,高可用扩缩容测试,,模块级测试,P0,"1.引导节点已部署
+2.准备负载均衡vip ",,"1.修改3master-cluster.yaml配置高可用集群，需要添加负载均衡配置vip 
+2.执行安装
+3.安装成功扩容一个node节点
+4.扩容后缩容该节点","1.配置文件正确
+2.安装成功
+3.扩容成功
+4.缩容成功",,【安装部署】,安装部署基本能力验证,,张宇航,y,
+180,,安装部署基本能力验证,,集群状态验证-管理集群安装部署成功,徐超,集成测试,P0,,集群状态,"1.通过引导节点安装1m管理集群
+2.当安装过程中
+3.当所有pod状态为running时","1.ok
+2.集群状态始终为安装中-异常，通过bc查看CLUSTER STATUS还在安装过程中，集群状态为Unhealthy
+3.集群状态变成健康状态，通过bc查看CLUSTER STATUS为Ready，集群状态为healthy，还需要查看bn是否正常",,26.06版本/clusterAPI,安装部署基本能力验证,,张宇航,,
+181,v26.06,安装部署基本能力验证,,集群状态验证-管理集群安装部署成功（引导节点和管理节点同一节点）,徐超,集成测试,p2,共部署,集群状态,"1.通过引导节点安装1m管理集群
+2.当安装过程中
+3.当所有pod状态为running时（结果待验证）","1.ok
+2.集群状态始终为安装中-异常，通过bc查看CLUSTER STATUS还在安装过程中，集群状态为Unhealthy
+3.集群状态变成健康状态，通过bc查看CLUSTER STATUS为Ready，集群状态为healthy，还需要查看bn是否正常",,26.06版本/clusterAPI,安装部署基本能力验证,,张宇航,,
+182,v26.06,安装部署基本能力验证,,集群状态验证-管理集群安装部署失败（pod状态异常或其他原因）,徐超,集成测试,p1,,集群状态,"1.通过引导节点安装1m管理集群
+2.当安装过程中
+3.当pod状态异常有异常时（重试次数或者等待时长超时）","1.ok
+2.集群状态始终为安装中
+3.集群状态变成安装失败，通过bc和bn查看对应的状态",,26.06版本/clusterAPI,安装部署基本能力验证,,张宇航,,
+183,v26.06,安装部署基本能力验证,,集群状态验证-管理集群扩容成功,徐超,集成测试,P0,,集群状态,"1.对管理集群进行扩容1w
+2.当扩容过程中
+3.当所有pod状态为running时","1.ok
+2.集群状态始终为扩容中
+3.集群状态变成健康状态，通过bc和bn查看对应的状态",,26.06版本/clusterAPI,安装部署基本能力验证,,张宇航,,
+184,v26.06,安装部署基本能力验证,,集群状态验证-管理集群扩容失败（pod状态异常或其他原因）,徐超,集成测试,p1,,集群状态,"1.对管理集群进行扩容1w
+2.当扩容过程中
+3.当pod状态异常或其他原因扩容失败","1.ok
+2.集群状态始终为扩容中
+3.集群状态变成健康状态，通过bc和bn查看对应的状态",,26.06版本/clusterAPI,安装部署基本能力验证,,张宇航,,
+185,v26.06,安装部署基本能力验证,,集群状态验证-管理集群扩容失败状态变化（删除失败节点）,徐超,集成测试,p2,,集群状态,"1.对管理集群进行扩容1w
+2.当某节点扩容失败导致集群状态为扩容失败
+3.我们对扩容失败的节点进行缩容","1.ok
+2.扩容失败
+3.缩容成功，集群状态变为健康，通过bc和bn查看对应的状态",,26.06版本/clusterAPI,安装部署基本能力验证,,张宇航,,
+186,v26.06,安装部署基本能力验证,,集群状态验证-管理集群缩容成功,徐超,集成测试,P0,,集群状态,"1.对管理集群进行缩容
+2.当缩容过程中
+3.当所有pod状态为running时","1.ok
+2.集群状态始终为缩容中
+3.集群状态变成健康，通过bc和bn查看对应的状态",,26.06版本/clusterAPI,安装部署基本能力验证,,张宇航,,
+187,v26.06,安装部署基本能力验证,,集群状态验证-管理集群缩容失败（pod状态异常或其他原因）,徐超,集成测试,p1,,集群状态,"1.对管理集群进行缩容
+2.当缩容过程中
+3.当pod状态异常或其他原因导致缩容失败","1.ok
+2.集群状态始终为缩容中
+3.集群状态变成缩容失败，通过bc和bn查看对应的状态",,26.06版本/clusterAPI,安装部署基本能力验证,,张宇航,,
+188,v26.06,安装部署基本能力验证,,集群状态验证-管理集群删除成功,徐超,集成测试,P0,,集群状态,"1.对管理集群进行删除
+2.当删除过程中
+3.删除成功","1.ok
+2.集群状态始终为删除中
+3.集群消失，通过bc和bn查看对应的状态",,26.06版本/clusterAPI,安装部署基本能力验证,,张宇航,,
+189,v26.06,安装部署基本能力验证,,集群状态验证-管理集群删除失败（pod状态异常或其他原因）,徐超,集成测试,p1,,集群状态,"1.对管理集群进行删除
+2.当删除过程中
+3.当pod状态异常或其他原因导致删除失败","1.ok
+2.集群状态始终为删除中
+3.集群状态变成删除失败，通过bc和bn查看对应的状态",,26.06版本/clusterAPI,安装部署基本能力验证,,张宇航,,
+190,v26.06,安装部署基本能力验证,,引导节点安装1m1n管理集群,徐超,集成测试,P0,准备虚拟机即可,,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f ","1.安装成功
+2.确认bc状态和bn状态均为healthy",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+191,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-非高可用,徐超,集成测试,P0,准备虚拟机即可,,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f ","1.安装成功
+2.确认bc状态和bn状态均为healthy",,安装部署基本功能,安装部署基本能力验证,,张宇航,,
+192,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-高可用,徐超,集成测试,P0,准备虚拟机即可,,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f ","1.安装成功
+2.确认bc状态和bn状态均为healthy",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+193,v26.06,安装部署基本能力验证,,引导节点安装1m1n业务集群,徐超,集成测试,P0,准备虚拟机即可,,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f ","1.安装成功
+2.确认bc状态和bn状态均为healthy",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+194,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-非高可用,徐超,集成测试,P0,准备虚拟机即可,,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f ","1.安装成功
+2.确认bc状态和bn状态均为healthy",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+195,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-高可用,徐超,集成测试,P0,准备虚拟机即可,,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f ","1.安装成功
+2.确认bc状态和bn状态均为healthy",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+196,v26.06,安装部署基本能力验证,,管理节点安装1m1n业务集群,徐超,集成测试,P0,准备虚拟机即可,,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f ","1.安装成功
+2.确认bc状态和bn状态均为healthy",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+197,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-非高可用,徐超,集成测试,P0,准备虚拟机即可,,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f ","1.安装成功
+2.确认bc状态和bn状态均为healthy",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+198,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-高可用,徐超,集成测试,P0,准备虚拟机即可,,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f ","1.安装成功
+2.确认bc状态和bn状态均为healthy",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+199,v26.06,安装部署基本能力验证,,1m1n管理集群-扩容1w,徐超,集成测试,P0,引导节点安装1m1n管理集群,扩容,"1.准备bc和bn文件
+2.执行扩容指令-kubectl apply -f ","1.扩容成功
+2.确认bc状态和bn状态均为healthy",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+200,v26.06,安装部署基本能力验证,,3m2n管理集群-非高可用-扩容1w,徐超,集成测试,P0,引导节点安装3m2n管理集群-非高可用,扩容,"1.准备bc和bn文件
+2.执行扩容指令-kubectl apply -f ","1.扩容成功
+2.确认bc状态和bn状态均为healthy",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+201,v26.06,安装部署基本能力验证,,3m2n管理集群-高可用-扩容1w,徐超,集成测试,P0,引导节点安装3m2n管理集群-高可用,扩容,"1.准备bc和bn文件
+2.执行扩容指令-kubectl apply -f ","1.扩容成功
+2.确认bc状态和bn状态均为healthy",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+202,v26.06,安装部署基本能力验证,,1m1n业务集群-扩容1w,徐超,集成测试,P0,管理节点安装1m1n业务集群,扩容,"1.准备bc和bn文件
+2.执行扩容指令-kubectl apply -f ","1.扩容成功
+2.确认bc状态和bn状态均为healthy",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+203,v26.06,安装部署基本能力验证,,3m2n业务集群-非高可用-扩容1w,徐超,集成测试,P0,管理节点安装3m2n业务集群-非高可用,扩容,"1.准备bc和bn文件
+2.执行扩容指令-kubectl apply -f ","1.扩容成功
+2.确认bc状态和bn状态均为healthy",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+204,v26.06,安装部署基本能力验证,,3m2n业务集群-高可用-扩容1w,徐超,集成测试,P0,管理节点安装3m2n业务集群-高可用,扩容,"1.准备bc和bn文件
+2.执行扩容指令-kubectl apply -f ","1.扩容成功
+2.确认bc状态和bn状态均为healthy",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+205,v26.06,安装部署基本能力验证,,1m1n管理集群-缩容1w,徐超,集成测试,P0,引导节点安装1m1n管理集群,缩容,"1.准备缩容的bn文件
+2.执行缩容指令-kubectl delete bn -n ","1.缩容成功
+2.确认bc状态和bn状态均为healthy",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+206,v26.06,安装部署基本能力验证,,3m2n管理集群-非高可用-缩容1w,徐超,集成测试,P0,引导节点安装3m2n管理集群-非高可用,缩容,"1.准备缩容的bn文件
+2.执行缩容指令-kubectl delete bn -n ","1.缩容成功
+2.确认bc状态和bn状态均为healthy",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+207,v26.06,安装部署基本能力验证,,3m2n管理集群-高可用-缩容1w,徐超,集成测试,P0,引导节点安装3m2n管理集群-高可用,缩容,"1.准备缩容的bn文件
+2.执行缩容指令-kubectl delete bn -n ","1.缩容成功
+2.确认bc状态和bn状态均为healthy",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+208,v26.06,安装部署基本能力验证,,1m1n业务集群-缩容1w,徐超,集成测试,P0,管理节点安装1m1n业务集群,缩容,"1.准备缩容的bn文件
+2.执行缩容指令-kubectl delete bn -n ","1.缩容成功
+2.确认bc状态和bn状态均为healthy",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+209,v26.06,安装部署基本能力验证,,3m2n业务集群-非高可用-缩容1w,徐超,集成测试,P0,管理节点安装3m2n业务集群-非高可用,缩容,"1.准备缩容的bn文件
+2.执行缩容指令-kubectl delete bn -n ","1.缩容成功
+2.确认bc状态和bn状态均为healthy",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+210,v26.06,安装部署基本能力验证,,3m2n业务集群-高可用-缩容1w,徐超,集成测试,P0,管理节点安装3m2n业务集群-高可用,缩容,"1.准备缩容的bn文件
+2.执行缩容指令-kubectl delete bn -n ","1.缩容成功
+2.确认bc状态和bn状态均为healthy",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+211,v26.06,安装部署基本能力验证,,1m1n管理集群-版本升级,徐超,集成测试,P0,引导节点安装1m1n管理集群,升级,,,,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+212,v26.06,安装部署基本能力验证,,3m2n管理集群-非高可用-版本升级,徐超,集成测试,P0,引导节点安装3m2n管理集群-非高可用,升级,,,,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+213,v26.06,安装部署基本能力验证,,3m2n管理集群-高可用-版本升级,徐超,集成测试,P0,引导节点安装3m2n管理集群-高可用,升级,,,,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+214,v26.06,安装部署基本能力验证,,引导节点-1m1n业务集群-版本升级,徐超,集成测试,P0,引导节点安装1m1n业务集群,升级,,,,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+215,v26.06,安装部署基本能力验证,,引导节点-3m2n业务集群-非高可用-版本升级,徐超,集成测试,P0,引导节点安装3m2n业务集群-非高可用,升级,,,,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+216,v26.06,安装部署基本能力验证,,引导节点-3m2n业务集群-高可用-版本升级,徐超,集成测试,P0,引导节点安装3m2n业务集群-高可用,升级,,,,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+217,v26.06,安装部署基本能力验证,,管理节点-1m1n业务集群-版本升级,徐超,集成测试,P0,管理节点安装1m1n业务集群,升级,,,,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+218,v26.06,安装部署基本能力验证,,管理节点-3m2n业务集群-非高可用-版本升级,徐超,集成测试,P0,管理节点安装3m2n业务集群-非高可用,升级,,,,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+219,v26.06,安装部署基本能力验证,,管理节点-3m2n业务集群-高可用-版本升级,徐超,集成测试,P0,管理节点安装3m2n业务集群-高可用,升级,,,,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+220,v26.06,安装部署基本能力验证,,引导节点安装1m1n管理集群-卸载,徐超,集成测试,P0,引导节点安装1m1n管理集群,卸载,1.执行卸载指令kubectl delete bc -n,"1.卸载成功
+2.无bc和bn资源残留",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+221,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-非高可用-卸载,徐超,集成测试,P0,引导节点安装3m2n管理集群-非高可用,卸载,1.执行卸载指令kubectl delete bc -n,"1.卸载成功
+2.无bc和bn资源残留",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+222,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-高可用-卸载,徐超,集成测试,P0,引导节点安装3m2n管理集群-高可用,卸载,1.执行卸载指令kubectl delete bc -n,"1.卸载成功
+2.无bc和bn资源残留",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+223,v26.06,安装部署基本能力验证,,引导节点安装1m1n业务集群-卸载,徐超,集成测试,P0,引导节点安装1m1n业务集群,卸载,1.执行卸载指令kubectl delete bc -n,"1.卸载成功
+2.无bc和bn资源残留",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+224,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-非高可用-卸载,徐超,集成测试,P0,引导节点安装3m2n业务集群-非高可用,卸载,1.执行卸载指令kubectl delete bc -n,"1.卸载成功
+2.无bc和bn资源残留",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+225,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-高可用-卸载,徐超,集成测试,P0,引导节点安装3m2n业务集群-高可用,卸载,1.执行卸载指令kubectl delete bc -n,"1.卸载成功
+2.无bc和bn资源残留",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+226,v26.06,安装部署基本能力验证,,管理节点安装1m1n业务集群-卸载,徐超,集成测试,P0,管理节点安装1m1n业务集群,卸载,1.执行卸载指令kubectl delete bc -n,"1.卸载成功
+2.无bc和bn资源残留",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+227,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-非高可用-卸载,徐超,集成测试,P0,管理节点安装3m2n业务集群-非高可用,卸载,1.执行卸载指令kubectl delete bc -n,"1.卸载成功
+2.无bc和bn资源残留",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+228,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-高可用-卸载,徐超,集成测试,P0,管理节点安装3m2n业务集群-高可用,卸载,1.执行卸载指令kubectl delete bc -n,"1.卸载成功
+2.无bc和bn资源残留",,安装部署基本功能验证,安装部署基本能力验证,,张宇航,,
+229,v26.06,安装部署基本能力验证,,引导节点安装1m1n管理集群-1worker异常-扩容1w,徐超,集成测试,p2,"1.引导节点安装1m1n管理集群
+2.1worker异常","异常-扩容
+先考虑用下电或停kubelet服务的形式","1.准备bc和bn文件
+2.执行扩容指令-kubectl apply -f ","1.扩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+230,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-非高可用-1worker异常-扩容1w,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-非高可用
+2.1worker异常",异常-扩容,"1.准备bc和bn文件
+2.执行扩容指令-kubectl apply -f ","1.扩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+231,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-高可用-1worker异常-扩容1w,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-高可用
+2.1worker异常",异常-扩容,"1.准备bc和bn文件
+2.执行扩容指令-kubectl apply -f ","1.扩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+232,v26.06,安装部署基本能力验证,,引导节点安装1m1n业务集群-1worker异常-扩容1w,徐超,集成测试,p2,"1.引导节点安装1m1n业务集群
+2.1worker异常",异常-扩容,"1.准备bc和bn文件
+2.执行扩容指令-kubectl apply -f ","1.扩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+233,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-非高可用-1worker异常-扩容1w,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-非高可用
+2.1worker异常",异常-扩容,"1.准备bc和bn文件
+2.执行扩容指令-kubectl apply -f ","1.扩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+234,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-高可用-1worker异常-扩容1w,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-高可用
+2.1worker异常",异常-扩容,"1.准备bc和bn文件
+2.执行扩容指令-kubectl apply -f ","1.扩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+235,v26.06,安装部署基本能力验证,,管理节点安装1m1n业务集群-1worker异常-扩容1w,徐超,集成测试,p2,"1.管理节点安装1m1n业务集群
+2.1worker异常",异常-扩容,"1.准备bc和bn文件
+2.执行扩容指令-kubectl apply -f ","1.扩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+236,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-非高可用-1worker异常-扩容1w,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-非高可用
+2.1worker异常",异常-扩容,"1.准备bc和bn文件
+2.执行扩容指令-kubectl apply -f ","1.扩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+237,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-高可用-1worker异常-扩容1w,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-高可用
+2.1worker异常",异常-扩容,"1.准备bc和bn文件
+2.执行扩容指令-kubectl apply -f ","1.扩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+238,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-非高可用-1master异常-扩容1w,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-非高可用
+2.1master异常",异常-扩容,"1.准备bc和bn文件
+2.执行扩容指令-kubectl apply -f ","1.扩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+239,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-高可用-1master异常-扩容1w,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-高可用
+2.1master异常",异常-扩容,"1.准备bc和bn文件
+2.执行扩容指令-kubectl apply -f ","1.扩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+240,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-非高可用-1master异常-扩容1w,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-非高可
+2.1master异常",异常-扩容,"1.准备bc和bn文件
+2.执行扩容指令-kubectl apply -f ","1.扩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+241,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-高可用-1master异常-扩容1w,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-高可用
+2.1master异常",异常-扩容,"1.准备bc和bn文件
+2.执行扩容指令-kubectl apply -f ","1.扩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+242,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-非高可用-1master异常-扩容1w,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-非高可用
+2.1master异常",异常-扩容,"1.准备bc和bn文件
+2.执行扩容指令-kubectl apply -f ","1.扩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+243,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-高可用-1master异常-扩容1w,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-高可
+2.1master异常",异常-扩容,"1.准备bc和bn文件
+2.执行扩容指令-kubectl apply -f ","1.扩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+244,v26.06,安装部署基本能力验证,,引导节点安装1m1n管理集群-1worker异常-缩容1w,徐超,集成测试,p2,"1.引导节点安装1m1n管理集群
+2.1worker异常
+3.扩容1worker",异常-缩容,"1.准备缩容的正常worker
+2.执行缩容指令-kubectl delete bn -n ","1.缩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+245,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-非高可用-1worker异常-缩容1w,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-非高可用
+2.1worker异常
+3.扩容1worker",异常-缩容,"1.准备缩容的正常worker
+2.执行缩容指令-kubectl delete bn -n ","1.缩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+246,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-高可用-1worker异常-缩容1w,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-高可用
+2.1worker异常
+3.扩容1worker",异常-缩容,"1.准备缩容的正常worker
+2.执行缩容指令-kubectl delete bn -n ","1.缩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+247,v26.06,安装部署基本能力验证,,引导节点安装1m1n业务集群-1worker异常-缩容1w,徐超,集成测试,p2,"1.引导节点安装1m1n业务集群
+2.1worker异常
+3.扩容1worker",异常-缩容,"1.准备缩容的正常worker
+2.执行缩容指令-kubectl delete bn -n ","1.缩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+248,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-非高可用-1worker异常-缩容1w,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-非高可用
+2.1worker异常
+3.扩容1worker",异常-缩容,"1.准备缩容的正常worker
+2.执行缩容指令-kubectl delete bn -n ","1.缩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+249,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-高可用-1worker异常-缩容1w,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-高可用
+2.1worker异常
+3.扩容1worker",异常-缩容,"1.准备缩容的正常worker
+2.执行缩容指令-kubectl delete bn -n ","1.缩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+250,v26.06,安装部署基本能力验证,,管理节点安装1m1n业务集群-1worker异常-缩容1w,徐超,集成测试,p2,"1.管理节点安装1m1n业务集群
+2.1worker异常
+3.扩容1worker",异常-缩容,"1.准备缩容的正常worker
+2.执行缩容指令-kubectl delete bn -n ","1.缩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+251,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-非高可用-1worker异常-缩容1w,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-非高可用
+2.1worker异常
+3.扩容1worker",异常-缩容,"1.准备缩容的正常worker
+2.执行缩容指令-kubectl delete bn -n ","1.缩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+252,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-高可用-1worker异常-缩容1w,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-高可用
+2.1worker异常
+3.扩容1worker",异常-缩容,"1.准备缩容的正常worker
+2.执行缩容指令-kubectl delete bn -n ","1.缩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+253,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-非高可用-1master异常-缩容1w,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-非高可用
+2.1master异常
+3.扩容1worker",异常-缩容,"1.准备缩容的正常worker
+2.执行缩容指令-kubectl delete bn -n ","1.缩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+254,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-高可用-1master异常-缩容1w,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-高可用
+2.1master异常
+3.扩容1worker",异常-缩容,"1.准备缩容的正常worker
+2.执行缩容指令-kubectl delete bn -n ","1.缩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+255,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-非高可用-1master异常-缩容1w,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-非高可
+2.1master异常
+3.扩容1worker",异常-缩容,"1.准备缩容的正常worker
+2.执行缩容指令-kubectl delete bn -n ","1.缩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+256,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-高可用-1master异常-缩容1w,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-高可用
+2.1master异常
+3.扩容1worker",异常-缩容,"1.准备缩容的正常worker
+2.执行缩容指令-kubectl delete bn -n ","1.缩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+257,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-非高可用-1master异常-缩容1w,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-非高可用
+2.1master异常
+3.扩容1worker",异常-缩容,"1.准备缩容的正常worker
+2.执行缩容指令-kubectl delete bn -n ","1.缩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+258,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-高可用-1master异常-缩容1w,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-高可
+2.1master异常
+3.扩容1worker",异常-缩容,"1.准备缩容的正常worker
+2.执行缩容指令-kubectl delete bn -n ","1.缩容成功
+2.确认bc状态和异常节点bn状态为unhealthy，其他bn状态为healthy",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+259,v26.06,安装部署基本能力验证,,引导节点安装1m1n管理集群-1worker异常-版本升级,徐超,集成测试,p2,"1.引导节点安装1m1n管理集群
+2.1worker异常",异常-升级,,,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+260,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-非高可用-1worker异常-版本升级,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-非高可用
+2.1worker异常",异常-升级,,,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+261,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-高可用-1worker异常-版本升级,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-高可用
+2.1worker异常",异常-升级,,,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+262,v26.06,安装部署基本能力验证,,引导节点安装1m1n业务集群-1worker异常-版本升级,徐超,集成测试,p2,"1.引导节点安装1m1n业务集群
+2.1worker异常",异常-升级,,,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+263,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-非高可用-1worker异常-版本升级,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-非高可用
+2.1worker异常",异常-升级,,,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+264,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-高可用-1worker异常-版本升级,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-高可用
+2.1worker异常",异常-升级,,,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+265,v26.06,安装部署基本能力验证,,管理节点安装1m1n业务集群-1worker异常-版本升级,徐超,集成测试,p2,"1.管理节点安装1m1n业务集群
+2.1worker异常",异常-升级,,,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+266,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-非高可用-1worker异常-版本升级,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-非高可用
+2.1worker异常",异常-升级,,,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+267,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-高可用-1worker异常-版本升级,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-高可用
+2.1worker异常",异常-升级,,,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+268,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-非高可用-1master异常-版本升级,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-非高可用
+2.1master异常",异常-升级,,,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+269,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-高可用-1master异常-版本升级,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-高可用
+2.1master异常",异常-升级,,,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+270,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-非高可用-1master异常-版本升级,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-非高可
+2.1master异常",异常-升级,,,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+271,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-高可用-1master异常-版本升级,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-高可用
+2.1master异常",异常-升级,,,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+272,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-非高可用-1master异常-版本升级,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-非高可用
+2.1master异常",异常-升级,,,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+273,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-高可用-1master异常-版本升级,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-高可
+2.1master异常",异常-升级,,,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+274,v26.06,安装部署基本能力验证,,引导节点安装1m1n管理集群-1worker异常-创建1m管理-删除1m管理,徐超,集成测试,p2,"1.引导节点安装1m1n管理集群
+2.1worker异常",异常-创建-卸载集群,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f 
+3.执行卸载指令kubectl delete bc -n","1.安装成功，确认bc状态和bn状态均为healthy
+2.卸载成功，确认卸载集群的bc和bn无残留",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+275,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-非高可用-1worker异常-创建1m管理-删除1m管理,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-非高可用
+2.1worker异常",异常-创建-卸载集群,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f 
+3.执行卸载指令kubectl delete bc -n","1.安装成功，确认bc状态和bn状态均为healthy
+2.卸载成功，确认卸载集群的bc和bn无残留",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+276,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-高可用-1worker异常-创建1m管理-删除1m管理,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-高可用
+2.1worker异常",异常-创建-卸载集群,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f 
+3.执行卸载指令kubectl delete bc -n","1.安装成功，确认bc状态和bn状态均为healthy
+2.卸载成功，确认卸载集群的bc和bn无残留",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+277,v26.06,安装部署基本能力验证,,引导节点安装1m1n业务集群-1worker异常-创建1m业务-删除1m业务,徐超,集成测试,p2,"1.引导节点安装1m1n业务集群
+2.1worker异常",异常-创建-卸载集群,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f 
+3.执行卸载指令kubectl delete bc -n","1.安装成功，确认bc状态和bn状态均为healthy
+2.卸载成功，确认卸载集群的bc和bn无残留",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+278,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-非高可用-1worker异常-创建1m业务-删除1m业务,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-非高可用
+2.1worker异常",异常-创建-卸载集群,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f 
+3.执行卸载指令kubectl delete bc -n","1.安装成功，确认bc状态和bn状态均为healthy
+2.卸载成功，确认卸载集群的bc和bn无残留",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+279,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-高可用-1worker异常-创建1m业务-删除1m业务,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-高可用
+2.1worker异常",异常-创建-卸载集群,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f 
+3.执行卸载指令kubectl delete bc -n","1.安装成功，确认bc状态和bn状态均为healthy
+2.卸载成功，确认卸载集群的bc和bn无残留",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+280,v26.06,安装部署基本能力验证,,管理节点安装1m1n业务集群-1worker异常-创建1m业务-删除1m业务,徐超,集成测试,p2,"1.管理节点安装1m1n业务集群
+2.1worker异常",异常-创建-卸载集群,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f 
+3.执行卸载指令kubectl delete bc -n","1.安装成功，确认bc状态和bn状态均为healthy
+2.卸载成功，确认卸载集群的bc和bn无残留",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+281,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-非高可用-1worker异常-创建1m业务-删除1m业务,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-非高可用
+2.1worker异常",异常-创建-卸载集群,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f 
+3.执行卸载指令kubectl delete bc -n","1.安装成功，确认bc状态和bn状态均为healthy
+2.卸载成功，确认卸载集群的bc和bn无残留",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+282,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-高可用-1worker异常-创建1m业务-删除1m业务,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-高可用
+2.1worker异常",异常-创建-卸载集群,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f 
+3.执行卸载指令kubectl delete bc -n","1.安装成功，确认bc状态和bn状态均为healthy
+2.卸载成功，确认卸载集群的bc和bn无残留",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+283,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-非高可用-1master异常-创建1m管理-删除1m管理,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-非高可用
+2.1master异常",异常-创建-卸载集群,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f 
+3.执行卸载指令kubectl delete bc -n","1.安装成功，确认bc状态和bn状态均为healthy
+2.卸载成功，确认卸载集群的bc和bn无残留",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+284,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-高可用-1master异常-创建1m管理-删除1m管理,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-高可用
+2.1master异常",异常-创建-卸载集群,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f 
+3.执行卸载指令kubectl delete bc -n","1.安装成功，确认bc状态和bn状态均为healthy
+2.卸载成功，确认卸载集群的bc和bn无残留",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+285,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-非高可用-1master异常-创建1m业务-删除1m业务,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-非高可
+2.1master异常",异常-创建-卸载集群,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f 
+3.执行卸载指令kubectl delete bc -n","1.安装成功，确认bc状态和bn状态均为healthy
+2.卸载成功，确认卸载集群的bc和bn无残留",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+286,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-高可用-1master异常-创建1m业务-删除1m业务,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-高可用
+2.1master异常",异常-创建-卸载集群,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f 
+3.执行卸载指令kubectl delete bc -n","1.安装成功，确认bc状态和bn状态均为healthy
+2.卸载成功，确认卸载集群的bc和bn无残留",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+287,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-非高可用-1master异常-创建1m业务-删除1m业务,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-非高可用
+2.1master异常",异常-创建-卸载集群,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f 
+3.执行卸载指令kubectl delete bc -n","1.安装成功，确认bc状态和bn状态均为healthy
+2.卸载成功，确认卸载集群的bc和bn无残留",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+288,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-高可用-1master异常-创建1m业务-删除1m业务,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-高可
+2.1master异常",异常-创建-卸载集群,"1.准备bc和bn文件
+2.执行安装指令-kubectl apply -f 
+3.执行卸载指令kubectl delete bc -n","1.安装成功，确认bc状态和bn状态均为healthy
+2.卸载成功，确认卸载集群的bc和bn无残留",,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+289,v26.06,安装部署基本能力验证,,引导节点安装1m1n管理集群-1worker异常-删除异常节点,徐超,集成测试,p2,"1.引导节点安装1m1n管理集群
+2.1worker异常",异常-删除,1.执行缩容指令kubectl delete bn -n,1.缩容正常，bc和bn均为healthy。且bn信息中无前置中的异常节点,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+290,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-非高可用-1worker异常-删除异常节点,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-非高可用
+2.1worker异常",异常-删除,1.执行缩容指令kubectl delete bn -n,1.缩容正常，bc和bn均为healthy。且bn信息中无前置中的异常节点,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+291,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-高可用-1worker异常-删除异常节点,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-高可用
+2.1worker异常",异常-删除,1.执行缩容指令kubectl delete bn -n,1.缩容正常，bc和bn均为healthy。且bn信息中无前置中的异常节点,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+292,v26.06,安装部署基本能力验证,,引导节点安装1m1n业务集群-1worker异常-删除异常节点,徐超,集成测试,p2,"1.引导节点安装1m1n业务集群
+2.1worker异常",异常-删除,1.执行缩容指令kubectl delete bn -n,1.缩容正常，bc和bn均为healthy。且bn信息中无前置中的异常节点,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+293,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-非高可用-1worker异常-删除异常节点,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-非高可用
+2.1worker异常",异常-删除,1.执行缩容指令kubectl delete bn -n,1.缩容正常，bc和bn均为healthy。且bn信息中无前置中的异常节点,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+294,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-高可用-1worker异常-删除异常节点,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-高可用
+2.1worker异常",异常-删除,1.执行缩容指令kubectl delete bn -n,1.缩容正常，bc和bn均为healthy。且bn信息中无前置中的异常节点,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+295,v26.06,安装部署基本能力验证,,管理节点安装1m1n业务集群-1worker异常-删除异常节点,徐超,集成测试,p2,"1.管理节点安装1m1n业务集群
+2.1worker异常",异常-删除,1.执行缩容指令kubectl delete bn -n,1.缩容正常，bc和bn均为healthy。且bn信息中无前置中的异常节点,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+296,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-非高可用-1worker异常-删除异常节点,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-非高可用
+2.1worker异常",异常-删除,1.执行缩容指令kubectl delete bn -n,1.缩容正常，bc和bn均为healthy。且bn信息中无前置中的异常节点,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+297,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-高可用-1worker异常-删除异常节点,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-高可用
+2.1worker异常",异常-删除,1.执行缩容指令kubectl delete bn -n,1.缩容正常，bc和bn均为healthy。且bn信息中无前置中的异常节点,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+298,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-非高可用-1master异常-删除异常节点,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-非高可用
+2.1master异常",异常-删除,1.执行缩容指令kubectl delete bn -n,1.缩容正常，bc和bn均为healthy。且bn信息中无前置中的异常节点,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+299,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-高可用-1master异常-删除异常节点,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-高可用
+2.1master异常",异常-删除,1.执行缩容指令kubectl delete bn -n,1.缩容正常，bc和bn均为healthy。且bn信息中无前置中的异常节点,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+300,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-非高可用-1master异常-删除异常节点,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-非高可
+2.1master异常",异常-删除,1.执行缩容指令kubectl delete bn -n,1.缩容正常，bc和bn均为healthy。且bn信息中无前置中的异常节点,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+301,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-高可用-1master异常-删除异常节点,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-高可用
+2.1master异常",异常-删除,1.执行缩容指令kubectl delete bn -n,1.缩容正常，bc和bn均为healthy。且bn信息中无前置中的异常节点,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+302,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-非高可用-1master异常-删除异常节点,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-非高可用
+2.1master异常",异常-删除,1.执行缩容指令kubectl delete bn -n,1.缩容正常，bc和bn均为healthy。且bn信息中无前置中的异常节点,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+303,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-高可用-1master异常-删除异常节点,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-高可
+2.1master异常",异常-删除,1.执行缩容指令kubectl delete bn -n,1.缩容正常，bc和bn均为healthy。且bn信息中无前置中的异常节点,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+304,v26.06,安装部署基本能力验证,,引导节点安装1m1n管理集群-1worker异常-修复异常节点,徐超,集成测试,p2,"1.引导节点安装1m1n管理集群
+2.1worker异常",异常-恢复,1.执行异常节点的修复（重启机器或恢复kubelet服务）,1.bc和bn均为healthy。,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+305,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-非高可用-1worker异常-修复异常节点,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-非高可用
+2.1worker异常",异常-恢复,1.执行异常节点的修复（重启机器或恢复kubelet服务）,1.bc和bn均为healthy。,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+306,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-高可用-1worker异常-修复异常节点,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-高可用
+2.1worker异常",异常-恢复,1.执行异常节点的修复（重启机器或恢复kubelet服务）,1.bc和bn均为healthy。,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+307,v26.06,安装部署基本能力验证,,引导节点安装1m1n业务集群-1worker异常-修复异常节点,徐超,集成测试,p2,"1.引导节点安装1m1n业务集群
+2.1worker异常",异常-恢复,1.执行异常节点的修复（重启机器或恢复kubelet服务）,1.bc和bn均为healthy。,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+308,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-非高可用-1worker异常-修复异常节点,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-非高可用
+2.1worker异常",异常-恢复,1.执行异常节点的修复（重启机器或恢复kubelet服务）,1.bc和bn均为healthy。,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+309,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-高可用-1worker异常-修复异常节点,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-高可用
+2.1worker异常",异常-恢复,1.执行异常节点的修复（重启机器或恢复kubelet服务）,1.bc和bn均为healthy。,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+310,v26.06,安装部署基本能力验证,,管理节点安装1m1n业务集群-1worker异常-修复异常节点,徐超,集成测试,p2,"1.管理节点安装1m1n业务集群
+2.1worker异常",异常-恢复,1.执行异常节点的修复（重启机器或恢复kubelet服务）,1.bc和bn均为healthy。,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+311,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-非高可用-1worker异常-修复异常节点,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-非高可用
+2.1worker异常",异常-恢复,1.执行异常节点的修复（重启机器或恢复kubelet服务）,1.bc和bn均为healthy。,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+312,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-高可用-1worker异常-修复异常节点,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-高可用
+2.1worker异常",异常-恢复,1.执行异常节点的修复（重启机器或恢复kubelet服务）,1.bc和bn均为healthy。,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+313,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-非高可用-1master异常-修复异常节点,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-非高可用
+2.1master异常",异常-恢复,1.执行异常节点的修复（重启机器或恢复kubelet服务）,1.bc和bn均为healthy。,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+314,v26.06,安装部署基本能力验证,,引导节点安装3m2n管理集群-高可用-1master异常-修复异常节点,徐超,集成测试,p2,"1.引导节点安装3m2n管理集群-高可用
+2.1master异常",异常-恢复,1.执行异常节点的修复（重启机器或恢复kubelet服务）,1.bc和bn均为healthy。,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+315,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-非高可用-1master异常-修复异常节点,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-非高可
+2.1master异常",异常-恢复,1.执行异常节点的修复（重启机器或恢复kubelet服务）,1.bc和bn均为healthy。,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+316,v26.06,安装部署基本能力验证,,引导节点安装3m2n业务集群-高可用-1master异常-修复异常节点,徐超,集成测试,p2,"1.引导节点安装3m2n业务集群-高可用
+2.1master异常",异常-恢复,1.执行异常节点的修复（重启机器或恢复kubelet服务）,1.bc和bn均为healthy。,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+317,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-非高可用-1master异常-修复异常节点,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-非高可用
+2.1master异常",异常-恢复,1.执行异常节点的修复（重启机器或恢复kubelet服务）,1.bc和bn均为healthy。,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+318,v26.06,安装部署基本能力验证,,管理节点安装3m2n业务集群-高可用-1master异常-修复异常节点,徐超,集成测试,p2,"1.管理节点安装3m2n业务集群-高可
+2.1master异常",异常-恢复,1.执行异常节点的修复（重启机器或恢复kubelet服务）,1.bc和bn均为healthy。,,安装部署异常场景验证,安装部署基本能力验证,,张宇航,,
+319,v26.06,安装部署基本能力验证,,前置后置脚本+引导节点安装1m1n管理集群,徐超,集成测试,p1,"1.准备脚本
+2.引导节点",前后置脚本,"1.按照指导文档应用前后置脚本和配置
+2.准备bc文件
+3.执行安装指令bke cluster create -f xx -n xx","1.集群创建成功，检查bc和bn状态为healthy
+2.检查bkeagent.log是否有前后置脚本执行成功的日志或根据脚本逻辑确认是否执行均可",,安装部署前后置脚本功能验证,安装部署基本能力验证,,张宇航,,
+320,v26.06,安装部署基本能力验证,,前置后置脚本+引导节点安装3m2n管理集群-非高可用,徐超,集成测试,p1,"1.准备脚本
+2.引导节点",前后置脚本,"1.按照指导文档准备前后置脚本和配置
+2.准备bc文件
+3.执行安装指令bke cluster create -f xx -n xx","1.集群创建成功，检查bc和bn状态为healthy
+2.检查bkeagent.log是否有前后置脚本执行成功的日志或根据脚本逻辑确认是否执行均可",,安装部署前后置脚本功能验证,安装部署基本能力验证,,张宇航,,
+321,v26.06,安装部署基本能力验证,,前置后置脚本+引导节点安装3m2n管理集群-高可用,徐超,集成测试,p1,"1.准备脚本
+2.引导节点",前后置脚本,"1.按照指导文档准备前后置脚本和配置
+2.准备bc文件
+3.执行安装指令bke cluster create -f xx -n xx","1.集群创建成功，检查bc和bn状态为healthy
+2.检查bkeagent.log是否有前后置脚本执行成功的日志或根据脚本逻辑确认是否执行均可",,安装部署前后置脚本功能验证,安装部署基本能力验证,,张宇航,,
+322,v26.06,安装部署基本能力验证,,前置后置脚本+引导节点安装1m1n业务集群,徐超,集成测试,p1,"1.准备脚本
+2.引导节点",前后置脚本,"1.按照指导文档准备前后置脚本和配置
+2.准备bc文件
+3.执行安装指令bke cluster create -f xx -n xx","1.集群创建成功，检查bc和bn状态为healthy
+2.检查bkeagent.log是否有前后置脚本执行成功的日志或根据脚本逻辑确认是否执行均可",,安装部署前后置脚本功能验证,安装部署基本能力验证,,张宇航,,
+323,v26.06,安装部署基本能力验证,,前置后置脚本+引导节点安装3m2n业务集群-非高可用,徐超,集成测试,p1,"1.准备脚本
+2.引导节点",前后置脚本,"1.按照指导文档准备前后置脚本和配置
+2.准备bc文件
+3.执行安装指令bke cluster create -f xx -n xx","1.集群创建成功，检查bc和bn状态为healthy
+2.检查bkeagent.log是否有前后置脚本执行成功的日志或根据脚本逻辑确认是否执行均可",,安装部署前后置脚本功能验证,安装部署基本能力验证,,张宇航,,
+324,v26.06,安装部署基本能力验证,,前置后置脚本+引导节点安装3m2n业务集群-高可用,徐超,集成测试,p1,"1.准备脚本
+2.引导节点",前后置脚本,"1.按照指导文档准备前后置脚本和配置
+2.准备bc文件
+3.执行安装指令bke cluster create -f xx -n xx","1.集群创建成功，检查bc和bn状态为healthy
+2.检查bkeagent.log是否有前后置脚本执行成功的日志或根据脚本逻辑确认是否执行均可",,安装部署前后置脚本功能验证,安装部署基本能力验证,,张宇航,,
+325,v26.06,安装部署基本能力验证,,前置后置脚本+管理节点安装1m1n业务集群,徐超,集成测试,p1,"1.准备脚本
+2.管理节点",前后置脚本,"1.按照指导文档准备前后置脚本和配置
+2.准备bc文件
+3.执行安装指令bke cluster create -f xx -n xx","1.集群创建成功，检查bc和bn状态为healthy
+2.检查bkeagent.log是否有前后置脚本执行成功的日志或根据脚本逻辑确认是否执行均可",,安装部署前后置脚本功能验证,安装部署基本能力验证,,张宇航,,
+326,v26.06,安装部署基本能力验证,,前置后置脚本+管理节点安装3m2n业务集群-非高可用,徐超,集成测试,p1,"1.准备脚本
+2.管理节点",前后置脚本,"1.按照指导文档准备前后置脚本和配置
+2.准备bc文件
+3.执行安装指令bke cluster create -f xx -n xx","1.集群创建成功，检查bc和bn状态为healthy
+2.检查bkeagent.log是否有前后置脚本执行成功的日志或根据脚本逻辑确认是否执行均可",,安装部署前后置脚本功能验证,安装部署基本能力验证,,张宇航,,
+327,v26.06,安装部署基本能力验证,,前置后置脚本+管理节点安装3m2n业务集群-高可用,徐超,集成测试,p1,"1.准备脚本
+2.管理节点",前后置脚本,"1.按照指导文档准备前后置脚本和配置
+2.准备bc文件
+3.执行安装指令bke cluster create -f xx -n xx","1.集群创建成功，检查bc和bn状态为healthy
+2.检查bkeagent.log是否有前后置脚本执行成功的日志或根据脚本逻辑确认是否执行均可",,安装部署前后置脚本功能验证,安装部署基本能力验证,,张宇航,,
+328,v26.06,,,纳管失败-重新纳管,,,P0,"1.准备3m高可用管理集群
+2.准备独立的业务集群节点",,,,,,,,,,
+329,v26.06,,,etc/hosts文件检查,,,P0,1.准备引导节点,,"1.检查集群节点的etc/hosts文件
+2.创建集群
+3.再次检查集群节点的etc/hosts文件","1.无
+2.创建成功
+3.未对原始文件内容做修改，只做了额外的添加",,,,,徐超,y,
+330,v26.06,核心组件异常场景,,kubeapi废弃参数检查,,,P0,1.准备3m高可用管理集群,,"1.执行kubectl logs -n xxx xxx
+2.检查日志中是否含有“has been deprecated” 或 “unknown flag”","1.执行成功
+2.不包含关键字",,,,,徐超,y,
+331,v26.06,核心组件异常场景,,尝试http访问apiserver端口,,,P0,1.准备3m高可用管理集群,,"1.执行curl -v http://节点ip：6443（apiserver默认端口）
+2.检查返回结果返回错误响应，提示需要使用https","1.执行成功
+2.返回400，并提示“Client send an HTTP request to an HTTPS server”",,,,,徐超,y,
+332,v26.06,安全检查,,检查yaml及配置文件是否存在明文密码,,,P0,1.准备3m高可用管理集群,,"1.下载扫描工具kubescape
+2.执行kubescape scan
+3.检查执行结果","1.下载成功
+2.执行成功
+3.Application credentials in configuration files  0",,,,,徐超,y,
+333,v26.06,证书异常场景,,无apiserver-csr.json验证,,,P0,"1.准备引导节点
+2.准备证书配置（参考用户指南）",,"1.删除apiserver-csr.json
+2.创建业务集群",使用默认配置，集群可以成功创建,,,,,翁昊晚,y,
+334,v26.06,证书异常场景,,证书过期测试,,,P0,"1.准备引导节点
+2.准备证书配置（参考用户指南）",,"1.修改系统时间至证书到期日之后
+2.测试组件通信","tls: failed to verify certificate: x509: certificate has expired or is not yet valid
+证书已过期，无法访问集群",,,,,翁昊晚,y,
+335,v26.06,证书异常场景,,使用不匹配的tls.key/tls.crt,,,P0,"1.准备引导节点
+2.准备证书配置（参考用户指南）",,"1.修改apiserver.key导致不匹配
+2.连接集群",对集群没有任何影响,,,,,翁昊晚,y,
+336,v26.06,k8s组件基础能力验证,,同节点pod间通信,,,P0,"1.准备3m高可用管理集群
+2.创建测试命名空间
+3.master1创建测试pod
+4.master2创建测试pod",,1.执行kubectl exec -n network-test $(kubectl pod -n network-test -l app=test-pod -o name | cut -d/ -f 2) -- ping -c 3 pod_ip,1.3个包全部成功,,,,,徐超,y,
+337,v26.06,k8s组件基础能力验证,,跨节点pod间通信,,,P0,"1.准备3m高可用管理集群
+2.创建测试命名空间
+3.master1创建测试pod
+4.master2创建测试pod",,1.从master1上的pod ping master2上的pod,1.ping包全部成功,,,,,徐超,y,
+338,v26.06,k8s组件基础能力验证,,pod和node间通信,,,P0,"1.准备3m高可用管理集群
+2.创建测试命名空间
+3.master1创建测试pod
+4.master2创建测试pod",,1.进入pod执行ping nodeip,1.ping包全部成功,,,,,徐超,y,
+339,v26.06,k8s组件基础能力验证,,DNS解析测试,,,P0,"1.准备3m高可用管理集群
+2.创建测试命名空间
+3.创建测试nginx的Deployment和Service",,"1.进入nginx测试pod
+2.执行nslookup kubernetes.default.svc.cluster.local
+3.执行nslookup nginx-svc.network-test.svc.cluster.local","1.进入成功
+2.正确返回ip地址
+3.正确返回IP地址",,,,,徐超,y,
+340,v26.06,k8s组件基础能力验证,,Pod-clusterip service通信,,,P0,"1.准备3m高可用管理集群
+2.创建测试命名空间
+3.创建测试nginx的Deployment和Service",,"1.进入nginx测试pod
+2.执行wget -q -O- http://nginx-svc.network-test.svc.cluster.local | head -5
+3.执行wget -q -O- http://$SVC_IP | head -5","1.进入成功
+2.返回 Nginx 欢迎页 HTML（包含 ""Welcome to nginx""）
+3.返回 Nginx 欢迎页 HTML（包含 ""Welcome to nginx""）",,,,,徐超,y,
+341,v26.06,k8s组件基础能力验证,,service端点检查,,,P0,"1.准备3m高可用管理集群
+2.创建测试命名空间
+3.创建测试nginx的Deployment和Service",,"1.执行kubectl get endpoints -n network-test nginx-svc
+2.执行iptables -t nat -L KUBE-SERVICES -n | grep nginx-svc","1.Endpoints 显示 2 个 Pod IP
+2.iptables/ipvs 有对应的转发规则",,,,,徐超,y,

@@ -1,0 +1,57 @@
+apiVersion: knowledge.openfuyao.io/v1alpha1
+kind: DomainKnowledgePack
+metadata:
+  name: openfuyao-install-deploy
+  version: 0.1.0
+  status: draft
+domain:
+  id: install-deploy
+  displayName: openFuyao 安装部署
+content:
+  failureModes:
+    directory: failure-modes
+    pattern: FM-*.md
+    schema: schemas/failure-mode-v1.schema.json
+    catalogRequired: false
+  rules:
+    - rules/evidence-policy.md
+    - rules/deployment-review.md
+    - rules/test-coverage.md
+    - rules/failure-mode-governance.md
+    - rules/kubelet-kubeconfig-least-privilege.md
+    - rules/clean-host-environment-prerequisites.md
+    - rules/release-artifact-consistency.md
+    - rules/minimize-bootstrap-service-exposure.md
+  workflows:
+    - workflows/skill-composition.md
+    - workflows/knowledge-routing.md
+    - workflows/issue-diagnosis.md
+    - workflows/container-runtime-unresponsive-recovery.md
+    - workflows/failed-install-cleanup-and-retry.md
+    - workflows/node-network-diagnosis.md
+    - workflows/offline-image-pull-diagnosis.md
+    - workflows/agent-delivery-and-ssh-diagnosis.md
+  knowledge:
+    - knowledge/domain-model.md
+    - knowledge/source-boundaries.md
+    - knowledge/bootstrap-ha-colocation-constraints.md
+    - knowledge/runtime-compatibility-notes.md
+    - knowledge/numa-distance-behavior.md
+    - knowledge/historical-product-scope-boundaries.md
+    - knowledge/bootstrap-kubeconfig-contexts.md
+    - knowledge/operation-performance-observations.md
+    - knowledge/custom-repository-resolution-behavior.md
+    - knowledge/static-pod-extra-args-precedence.md
+  templates:
+    - templates/knowledge-type-guide.md
+    - templates/domain-finding.md
+    - templates/failure-mode-template.md
+    - templates/rule-template.md
+    - templates/workflow-template.md
+    - templates/knowledge-template.md
+sourceRoots:
+  - ../../knowledge-development/raw-sources
+governance:
+  minimumEvidenceForConfirmedFinding: direct
+  requireProvenance: true
+  requireHumanReviewForKnowledgePublication: true

@@ -1,0 +1,7 @@
+apiVersion: knowledge.openfuyao.io/v1
+kind: FailureModeCatalog
+metadata:
+  name: openfuyao-install-deploy-failure-modes
+  generatedBy: manage_failure_modes.py
+  entryCount: 0
+entries: []

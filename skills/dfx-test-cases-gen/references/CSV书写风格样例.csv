@@ -1,0 +1,153 @@
+﻿里程碑,用例名称,用例编号,特性名称,用例类型,优先级,前置条件,步骤描述,预期结果,可自动化,对应自动化用例,开发负责人,测试负责人,备注
+v26.03,控制器部署与健康验证,潮汐调度算法_FIT_1,,特性级集成测试,P0,1、已有k8s集群,"1、进入elastic-scaler/charts/elastic-scaler/charts/tidal路径下
+2、通过helm install <release-name> . -n scaling-system --create-namespace命令部署Controller
+3、通过kubectl get pods -n scaling-system检查所创建的pod的状态，确保所有pod处于Running状态","1. Pod Running
+2. Controller启动成功",,,,,
+v26.03,基础调度规则创建,潮汐调度算法_FIT_2,,特性级集成测试,P0,"1、已有k8s集群
+2、TidalScheduler控制器已部署且正常运行
+3、已有一个Deployment资源对象","1、准备一个Tidal CR资源的yaml文件，配置对应的时间规则（如每天3分钟扩容到5个副本，每5分钟扩容到7个副本）
+2、通过kubectl apply -f <filename>.yaml -n scaling-system创建对应的CR资源
+3、通过kubectl get tidalscheduler -n scaling-system检查CR的status，确认CR已创建并处于就绪状态","1. CR创建成功
+2. nextTriggerTime/Rule已设置
+3. Ready=True",,,,,
+v26.03,定时触发与副本变更,潮汐调度算法_FIT_3,,特性级集成测试,P0,"1、已有k8s集群
+2、TidalScheduler控制器已部署且正常运行
+3、已有一个Deployment资源对象","1、创建一个包含每分钟触发规则（CRON_TZ=Asia/Shanghai * */1 * * * *）的Tidal CR的yaml文件
+2、通过kubectl apply -f <filename>.yaml -n scaling-system创建对应的CR资源
+3、等待1分钟，让定时规则至少触发一次
+4、通过kubectl get tidalscheduler <cr-name> -n scaling-system -o yaml检查CR的status中的desiredReplicas字段，确认副本数已按规则调整","1. CR的status.desiredReplicas定时更新
+2. lastTriggerTime/Rule已设置预期值
+3. nextTriggerTime/Rule已设置预期值",,,,,
+v26.03,控制器重启与状态恢复,潮汐调度算法_FIT_4,,特性级集成测试,P0,"1、已有k8s集群
+2、TidalScheduler控制器已部署且正常运行
+3、已有一个Deployment资源对象","1、创建多个不同时间规则的Tidal CR，并通过kubectl get tidalscheduler -n scaling-system记录它们的状态
+2、通过kubectl rollout restart deployment tidal-controller -n scaling-system重启控制器Deployment
+3、控制器重启后，再次检查所有CR的状态，确认控制器能够恢复之前的定时任务状态","1. 重启成功
+2. 所有timer恢复
+3. CR的status.desiredReplicas定时更新",,,,,
+v26.03,缩容到零场景验证,潮汐调度算法_FIT_5,,特性级集成测试,P0,"1、已有k8s集群
+2、TidalScheduler控制器已部署且正常运行
+3、已有一个Deployment资源对象","1、创建一个包含缩容副本数为0规则的Tidal CR的yaml文件
+2、通过kubectl apply -f <filename>.yaml -n scaling-system创建对应的CR资源
+3、等待到规则触发的时间点
+4、通过kubectl get tidalscheduler <cr-name> -n scaling-system -o yaml检查CR的status中的desiredReplicas字段，确认副本数已变为0",1.  CR的status.desiredReplicas定时更新为0,,,,,
+v26.03,Deployment资源类型支持,潮汐调度算法_FIT_6,,特性级集成测试,P0,"1、已有k8s集群
+2、TidalScheduler控制器已部署且正常运行","1、创建一个指向Deployment的Tidal CR的yaml文件，配置相应的时间规则
+2、通过kubectl apply -f <filename>.yaml -n scaling-system创建对应的CR资源
+3、等待到规则触发的时间点
+4、通过kubectl get deployment <deploy-name> -n <namespace>检查Deployment的副本数是否已按规则调整","1. 支持Deployment资源类型进行reconcile
+2. CR创建成
+功3. Ready=True",,,,,
+v26.03,StatefulSet资源类型支持,潮汐调度算法_FIT_7,,特性级集成测试,P0,"1、已有k8s集群
+2、TidalScheduler控制器已部署且正常运行","1、创建一个指向StatefulSet的Tidal CR的yaml文件，配置相应的时间规则
+2、通过kubectl apply -f <filename>.yaml -n scaling-system创建对应的CR资源
+3、等待到规则触发的时间点
+4、通过kubectl get statefulset <sts-name> -n <namespace>检查StatefulSet的副本数是否已按规则调整","1. 支持StatefulSet资源类型进行reconcile
+2. CR创建成功
+3. Ready=True",,,,,
+v26.03,DaemonSet资源类型支持,潮汐调度算法_FIT_8,,特性级集成测试,P0,"1、已有k8s集群
+2、TidalScheduler控制器已部署且正常运行","1、创建一个指向DaemonSet的Tidal CR的yaml文件，配置相应的时间规则
+2、通过kubectl apply -f <filename>.yaml -n scaling-system创建对应的CR资源
+3、等待到规则触发的时间点
+4、通过kubectl get daemonset <ds-name> -n <namespace>检查DaemonSet的副本数是否已按规则调整","1. 支持DaemonSet资源类型进行reconcile
+2. CR创建成功
+3. Ready=True",,,,,
+v26.03,CRD资源类型支持,潮汐调度算法_FIT_9,,特性级集成测试,P0,"1、已有k8s集群
+2、TidalScheduler控制器已部署且正常运行","1、创建一个指向自定义CRD资源的Tidal CR的yaml文件，配置相应的时间规则
+2、通过kubectl apply -f <filename>.yaml -n scaling-system创建对应的CR资源
+3、等待到规则触发的时间点
+4、通过kubectl get <crd-name> <resource-name> -n <namespace>检查自定义资源的副本数是否已按规则调整","1. 支持自定义CRD资源类型进行reconcile
+2. CR创建成功
+3. Ready=True",,,,,
+v26.03,规则动态更新与重新调度,潮汐调度算法_FIT_10,,特性级集成测试,P0,"1、已有k8s集群
+2、TidalScheduler控制器已部署且正常运行
+3、已有一个Deployment资源对象","1、创建一个已部署的Tidal CR，记录其当前规则
+2、通过kubectl edit tidalscheduler <cr-name> -n scaling-system修改CR的规则配置（如时间或副本数）
+3、立即检查CR的status，确认状态已更新
+4、等待新规则触发后，验证目标工作负载的副本数是否按新规则调整","1. 旧timer被移除
+2. 新timer启动
+3. status.nextTriggerTime按新规则更新",,,,,
+v26.03,下一个触发规则准确性验证,潮汐调度算法_FIT_11,,特性级集成测试,P0,"1、已有k8s集群
+2、TidalScheduler控制器已部署且正常运行
+3、已有一个Deployment资源对象","1、创建一个包含多个不同时间规则（如上午9点和下午6点）的Tidal CR
+2、通过kubectl get tidalscheduler <cr-name> -n scaling-system -o yaml检查status中的nextTriggerRule字段，确认下一个要触发的规则
+3、等待当前时间最近的规则触发，验证规则更新和副本数变化","1. status.nextTriggerTime为最早触发时间
+2. status.nextTriggerRule为对应规则名
+3. 触发后自动更新",,,,,
+v26.03,多规则最大值计算验证,潮汐调度算法_FIT_12,,特性级集成测试,P0,"1、已有k8s集群
+2、TidalScheduler控制器已部署且正常运行
+3、已有一个Deployment资源对象","1、创建一个包含多个同时触发规则（相同时间点）的Tidal CR的yaml文件
+2、通过kubectl apply -f <filename>.yaml -n scaling-system创建对应的CR资源
+3、等待到规则触发的时间点
+4、通过kubectl get tidalscheduler <cr-name> -n scaling-system -o yaml检查CR的status，确认副本数按规则调整","1. status.desiredReplicas取最大值
+2. status.activeRule为最大副本规则",,,,,
+v26.03,时区敏感调度验证,潮汐调度算法_FIT_13,,特性级集成测试,P1,"1、已有k8s集群
+2、TidalScheduler控制器已部署且正常运行
+3、已有一个Deployment资源对象","1、创建一个指定特定时区（如UTC或Beijing）的Tidal CR的yaml文件，配置对应时区的时间规则
+2、通过kubectl apply -f <filename>.yaml -n scaling-system创建对应的CR资源
+3、在对应时区的指定时间点前后，检查CR是否按规则触发
+4、通过kubectl get tidalscheduler <cr-name> -n scaling-system -o yaml验证触发状态","1. CR的status.desiredReplicas按指定时区更新预期值
+2. status.nextTriggerTime显示正确时间",,,,,
+v26.03,高并发处理多CR的相同时间规则,潮汐调度算法_FIT_14,,特性级集成测试,P1,"1、已有k8s集群
+2、TidalScheduler控制器已部署且正常运行
+3、已有一个Deployment资源对象",1、准备3个具有相同时间规则的Tidal CR的yaml文件2、通过kubectl apply -f <file1>.yaml <file2>.yaml <file3>.yaml -n scaling-system创建这3个CR资源3、等待到规则触发的时间点4、通过kubectl get tidalscheduler -n scaling-system检查所有CR的状态，确认每个CR对应的目标工作负载副本数都已按规则调整,"1. 所有CR正确触发
+2. 所有CR的DESIRED REPLICAS在事件触发点正确更新",,,,,
+v26.03,高并发处理多CR的不同时间规则,潮汐调度算法_FIT_15,,特性级集成测试,P1,"1、已有k8s集群
+2、TidalScheduler控制器已部署且正常运行
+3、已有一个Deployment资源对象","1、准备3个具有不同时间规则的Tidal CR的yaml文件
+2、通过kubectl apply -f <file1>.yaml <file2>.yaml <file3>.yaml -n scaling-system创建这3个CR资源
+3、等待各个规则依次触发的时间点
+4、通过kubectl get tidalscheduler -n scaling-system检查所有CR的状态，确认每个CR在其规则触发时都能正确调整副本数","1. 所有CR正确触发
+2. 所有CR的DESIRED REPLICAS在事件触发点正确更新",,,,,
+v26.03,Labels缺失处理,潮汐调度算法_FIT_16,,特性级集成测试,P2,"1、已有k8s集群
+2、TidalScheduler控制器已部署且正常运行
+3、已有一个Deployment资源对象","1、创建一个缺少required labels（如app.kubernetes.io/name）的Tidal CR的yaml文件
+2、通过kubectl apply -f <filename>.yaml -n scaling-system尝试创建对应的CR资源
+3、通过kubectl get tidalscheduler <cr-name> -n scaling-system -o yaml检查status中的错误信息，确认有相应的标签缺失提示","1. status.conditions中Degraded=True, Ready=False
+2. status.conditions中reason=MissingRequiredLabels
+3. condition.message包含缺失标签名",,,,,
+v26.03,非法输入与格式处理,潮汐调度算法_FIT_17,,特性级集成测试,P2,"1、已有k8s集群
+2、TidalScheduler控制器已部署且正常运行
+3、已有一个Deployment资源对象","1、创建一个包含无效cron表达式（如""* * *""）的Tidal CR的yaml文件
+2、通过kubectl apply -f <filename>.yaml -n scaling-system创建对应的CR资源
+3、通过kubectl get tidalscheduler <cr-name> -n scaling-system -o yaml检查status中的错误信息
+4、查看控制器日志：kubectl logs -n scaling-system deployment/tidal-controller，确认有相应的cron解析错误日志","1. 创建失败或Degraded
+2. Reason包含InvalidCron",,,,,
+v26.03,重复规则名验证,潮汐调度算法_FIT_18,,特性级集成测试,P2,"1、已有k8s集群
+2、TidalScheduler控制器已部署且正常运行
+3、已有一个Deployment资源对象","1、创建一个在同一个CR中包含两个相同名称的规则的yaml文件
+2、通过kubectl apply -f <filename>.yaml -n scaling-system创建对应的CR资源
+3、通过kubectl get tidalscheduler <cr-name> -n scaling-system -o yaml检查status，确认有规则名称重复的错误提示","1. status.conditions中Degraded=True, Ready=False
+2. status.conditions中reason=DuplicateRuleNames
+3. condition.message指出重复规则名",,,,,
+v26.03,目标资源不存在处理,潮汐调度算法_FIT_19,,特性级集成测试,P2,"1、已有k8s集群
+2、TidalScheduler控制器已部署且正常运行","1、创建一个指向不存在Deployment的Tidal CR的yaml文件
+2、通过kubectl apply -f <filename>.yaml -n scaling-system创建对应的CR资源
+3、等待规则触发时间点
+4、通过kubectl get tidalscheduler <cr-name> -n scaling-system -o yaml检查status，确认有找不到目标Deployment的错误信息","1. status.conditions中Degraded=True, Ready=False，Progressing = False
+2. status.conditions的Ready和Progressing中的reason=TargetRefNotFound，并在Message记录对应的信息
+3. 创建目标后自动恢复, Ready=True",,,,,
+v26.03,使用潮汐算法扩容RSG资源,潮汐调度算法_FIT_20,,特性级集成测试,P2,"1、已有k8s集群
+2、TidalScheduler控制器已部署且正常运行","1. 创建Group模式的RSG资源
+2. 创建Tidal资源，targetRef指向RSG资源，并设置定时扩容
+3. 创建ES 资源，targetRef指向Tidal资源，并设置为StateTrigger模式
+4. 观察RSG资源是否定时扩容",定时触发RSG资源扩容,,,,,
+v26.03,使用潮汐算法缩容RSG资源,潮汐调度算法_FIT_21,,特性级集成测试,P2,"1、已有k8s集群
+2、TidalScheduler控制器已部署且正常运行","1. 创建Group模式的RSG资源
+2. 创建Tidal资源，targetRef指向RSG资源，并设置定时缩容
+3. 创建ES 资源，targetRef指向Tidal资源，并设置为StateTrigger模式
+4. 观察RSG资源是否定时缩容",定时触发RSG资源缩容,,,,,
+v26.03,使用潮汐算法缩容RSG资源到零,潮汐调度算法_FIT_22,,特性级集成测试,P2,"1、已有k8s集群
+2、TidalScheduler控制器已部署且正常运行","1. 创建Group模式的RSG资源
+2. 创建Tidal资源，targetRef指向RSG资源
+3. 创建ES 资源，targetRef指向Tidal资源，并设置为StateTrigger模式
+4. Tidal资源设置缩容到零
+5. 观察RSG资源是否缩容到零",定时触发RSG资源缩容到零,,,,,
+v26.03,使用潮汐算法将RSG资源从零扩容,潮汐调度算法_FIT_23,,特性级集成测试,P2,"1、已有k8s集群
+2、TidalScheduler控制器已部署且正常运行","1. 创建Group模式的RSG资源
+2. 创建Tidal资源，targetRef指向RSG资源
+3. 创建ES 资源，targetRef指向Tidal资源，并设置为StateTrigger模式
+4. Tidal资源先将RSG资源缩容到0，观察RSG资源副本数
+5. Tidal资源再配置RSG资源从0扩容
+6. 观察RSG资源副本数变化",定时触发RSG资源从零扩容,,,,,
+,,,,,,,,,,,,,

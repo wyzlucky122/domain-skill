@@ -1,0 +1,54 @@
+﻿组件,需合入PR,关联issue,关联master分支PR,是否影响安装部署主流程,问题描述及严重程度,提出人,改动行数,合入分支,合入pr,备注
+cluster-api-provider-bke,,https://gitcode.com/openFuyao/sig-installation/issues/182,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/286,否,问题现象：如果pod处于imagePullBackoff等状态，,徐尤红,,,,工行目前不使用openFuyao前端
+cluster-api-provider-bke,,https://gitcode.com/openFuyao/sig-installation/issues/177,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/285,否,3m非高可用集群部署，master节点和cluster-api建联顺序和cluster-api纳管master节点顺序不一致，出现纳管时的节点未和cluster-api建联的情况，拉起集群场景概率失败,徐尤红,~80行,,,3m非高可用集群部署，工行场景为3m高可用集群部署
+cluster-api-provider-bke,,https://gitcode.com/openFuyao/cluster-api-provider-bke/issues/63,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/284,是,在拉起集群/扩容场景时，对bkeNode资源的多次patch操作合并为一次，避免冲突,徐尤红,~140行,,,12处修改，已封装成公共函数
+cluster-api-provider-bke,,https://gitcode.com/openFuyao/sig-installation/issues/177,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/294,是,,,,,,
+cluster-api-provider-bke,,https://gitcode.com/openFuyao/cluster-api-provider-bke/issues/61,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/282,是（影响后置处理功能，但是可以拉起集群）,管理集群拉取业务集群时，判断是否需要进行后置校验时遗漏了处于bootstrap阶段的节点，如果存在bootstrap阶段节点，后置校验会被跳过,徐尤红,5行,,,影响范围很小
+cluster-api-provider-bke,,https://gitcode.com/openFuyao/sig-installation/issues/185,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/280,否,升级操作没有处理init容器，导致init容器tag无法升级时修改,徐尤红,~40行,,,升级相关。后续要考虑在升级框架的前置处理中
+cluster-api-provider-bke,,https://gitcode.com/openFuyao/sig-installation/issues/160,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/279,否,管理集群部署业务集群，业务集群上的前后置操作因权限不够无法执行,徐尤红,~20行,,,可以通过在管理集群安装业务集群前增加一个clusterrolebinding解决
+cluster-api-provider-bke,,https://gitcode.com/openFuyao/sig-installation/issues/159,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/275,是,provider（安装部署调谐器） push bkeagent到节点后，provider会使用ping命令检查bkeagent连通性，但是因为超时时间设置过短bkeagent可能还没就绪，导致provider读取ping-命令因为拿不到结果而失败，进而导致集群部署失败,李航宇,7行,,,推送bkeagent等待超时时间设置过短
+cluster-api-provider-bke,,https://gitcode.com/openFuyao/cluster-api-provider-bke/issues/59,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/271,否,如果存在kubelet部署失败情况，kubelet状态获取不到，导致集群持续卡在部署阶段无反应,徐尤红,~20行,,,kubelet异常导致部署失败
+bkeadm,,https://gitcode.com/openFuyao/sig-installation/issues/175,https://gitcode.com/openFuyao/bkeadm/pull/260,否,优化bke init和bke reset时间过长，不影响部署,徐尤红,,,,引导节点功能体验相关
+installer-service,,https://gitcode.com/openFuyao/installer-service/issues/45,https://gitcode.com/openFuyao/installer-service/pull/81,否,场景：在离线使用前台升级；问题：获取可升级版本列表为空,徐尤红,,,,工行目前不使用openFuyao前端，对其它使用场景都后台进行一次补丁升级/换镜像可解决问题
+installer-service,,https://gitcode.com/openFuyao/installer-website/issues/51,https://gitcode.com/openFuyao/installer-service/pull/91,否,场景：离线使用前台升级；问题：使用openFuyao前端进行离线补丁包同步，报错,徐尤红,,,,工行目前不使用openFuyao前端
+installer-website,,https://gitcode.com/openFuyao/installer-website/issues/51,https://gitcode.com/openFuyao/installer-website/pull/144,否,场景：离线使用前台升级；使用openFuyao前端进行离线补丁包同步，报错,徐尤红,,,,工行目前不使用openFuyao前端
+cluster-api-provider-bke,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/304,,/,是,容器健康检查中去掉calico相关容器,,,,,
+,,,,,,,,,,
+cluster-api-provider-bke,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/307,https://gitcode.com/openFuyao/cluster-api-provider-bke/issues/66,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/306,是（集群部署成功，但是证书不符合预期）,使用自定义的证书配置没有生效，集群的证书还是使用默认配置,徐尤红,,master gh-25.12,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/307,
+cluster-api-provider-bke,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/309,,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/308,否（只会影响升级）,bkeagent-deployer因为cp命令导致内存超出resource.limit限制而重启，如果一直处于OOMKilled状态会导致bkeagent组件无法升级,李航宇,,master gh-25.12,https://gitcode.com/openFuyao/bke-manifests/pull/130,
+bke-manifests,https://gitcode.com/openFuyao/bke-manifests/pull/130,,https://gitcode.com/openFuyao/bke-manifests/pull/131,,,,,,,
+cluster-api-provider-bke,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/307,https://gitcode.com/openFuyao/sig-installation/issues/178,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/296,是,"问题描述：引导节点安装3m管理集群时，纳管自身管理时会出现概率失败，导致后续管理集群的扩缩容和升级操作均阻塞，无法执行
+根因：纳管时会重新推送bkeagent、检查bkeagent的可用状态和环境初始化，推送bkeagent成功就会设置bn的stateCode为1，然后存在1这个标识位才会继续ping bkeagent，由于1这个设置的时间没有等待，导致ping bkeagent时识别到某些节点没有1，就不会执行ping命令，后续bkemachine需要读取设置码为2的节点进行bn和bkemachine的绑定操作
+规避手段：无
+解决手段：从代码层上，在推送bkeagent后等待设置1后，才进行后续的ping bkeagent操作",徐尤红,,gh-25.12 master,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/307,
+cluster-api-provider-bke,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/311,https://gitcode.com/openFuyao/sig-installation/issues/176,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/291,否,"问题描述：引导集群安装3m管理集群时，用户自定义的后置操作，在管理集群的节点存在节点未执行的情况
+根因和解决手段：详见wiki",徐尤红,,gh-25.12 master,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/311,https://wiki.huawei.com/domains/122023/wiki/232501/WIKI2026042710915890
+bke-manifests,https://gitcode.com/openFuyao/bke-manifests/pull/106,,https://gitcode.com/openFuyao/bke-manifests/pull/132,否,,,,,https://gitcode.com/openFuyao/bke-manifests/pull/106,
+cluster-api-provider-bke,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/311,https://gitcode.com/openFuyao/sig-installation/issues/195,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/291,是,"问题描述：正常的集群中，当出现某个worker节点下电，会影响后续的节点扩容操作
+根因：异常worker节点的bkeagent无法监控commands，扩容操作中会向集群所有节点下发ping bkeganet的操作，由于异常节点无法执行，导致ping命令执行失败，阻塞节点的扩容
+规避手段：无
+解决手段：新增节点的操作只向新增节点下发，不向已有节点下发",徐尤红,,gh-25.12 master,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/311,
+cluster-api-provider-bke,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/309,https://gitcode.com/openFuyao/sig-installation/issues/199,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/308,否,"问题描述：正常的管理集群中，当出现某个worker节点下电，节点状态变为notReady，缩容其它worker节点，目标worker节点和notReady节点都会被缩容
+根因：cluster-api machinedeployment缩容会考虑状态为notready节点，当前对machinedeployment加注解形式的删除优先级和notready节点的删除优先级相同，存在删除竞争
+规避手段：
+解决手段：显示通过client对machine资源进行删除",李航宇,,gh-25.12 master,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/309,
+bkecommon、bkeadm、cluster-api-provider-bke,,,,是,"问题描述：执行kubectl apply -f bkecluster.yaml时会提示unknown filed ""spec.clusterConfig.cluster.chartRepo""，导致命令执行失败
+根因：执行bke init时生成的模板文件中带有chartRepo字段，但是bkecluster的CRD无chartRepo。bkecommon仓库的工行版本中的模板文件带有尚未交付工行的chartRepo字段
+规避手段：创建集群使用bke cluster create（会出现警告但是可以正常创建集群）不使用kubectl apply命令
+解决手段：revert bkecommon中chartRepo相关功能代码，重新出bkecommon版本，刷新bkeadm与cluser-api镜像中引用的bkecommon版本",罗龙,,,,
+cluster-api-provider-bke,,,,否,"问题描述：扩容节点，kubectl get bc -A查询的集群状态中AGENT STATUS显示数据异常，扩容节点只会给新增节点发起ping命令，之后AGENT STATUS会根据ping命令结果进行显示，会出现1/5类似这种数据（分子是从ping命令结果计算节点数，分母是集群包含的所有节点）
+规避手段：无
+解决手段：尝试将AGENT STATUS的显示数据做成定时检查任务（定时发起ping命令，只用于监测AGENT状态，不会影响到安装或者扩容实际业务）（还未修改）",,,,,
+cluster-api-provider-bke,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/314,,,是,"问题描述：bke集群安装过程中，下载二进制文件（比如kubelet、containerd），读取的是httpRepo.domain+httpRepo.port，没有使用httpRepo.prefix字段，然后拼接文件路径时使用了固定的files层级目录
+规避手段：无
+解决手段：拼接路径时使用上httpRepo.prefix，而不是固定的files层次",徐尤红,已合入,,,行内要求的路径不是files，需要自定义的前缀路径
+cluster-api-provider-bke,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/316,,,是,"问题描述：bke集群安装过程中，节点在安装kubelet过程中，systemctl start kubelet启动kubelet前会预拉etcd和kube-还有pause镜像，行内的镜像认证插件需要在kubelet状态正常的情况下进行镜像的拉取，这样的场景下就会阻塞kubelet的安装，最终导致集群部署失败
+规避手段：无
+解决手段：预拉取镜像失败，不阻塞集群的安装流程，继续kubelet的启动",徐尤红,已合入,,,
+cluster-api-provider-bke,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/317,https://gitcode.com/openFuyao/sig-installation/issues/203,,否,"问题描述：引导节点部署管理集群，升级kubernetes的版本失败，报错预拉取etcd的镜像失败，阻塞集群的升级（原因：管理集群纳管自身时，没有给定etcd版本，导致使用了默认的etcd版本3.5.21-of.1，预拉取这个版本的镜像失败）
+规避手段：无
+解决手段：在管理集群纳管自身时，给定etcd的版本（从引导集群获取），确保etcd版本保持一致",徐尤红,已合入,预拉取镜像会尝试两次,,
+bke-manifests,https://gitcode.com/openFuyao/bke-manifests/pull/133,,,,,,,,,
+,,,,,问题描述：通过注释/etc/resolv.conf模拟master节点异常，在ensuremasterinit阶段失败3次之后（达到上限）仍然继续重试，一共失败6次后才显示失败状态,,,,,
+,,,,,问题描述：创建1master1worker集群通过注释/etc/resolv.conf模拟worker节点异常，期望在Ensureworkerjoin阶段节点加入失败，并添加needskip为true，不阻塞集群创建，集群最终为健康，但是worker加入成功，没有设置needskip为true，最终在集群检查时也会检查worker节点的pod状态，由于worker节点异常，pod没起来，集群状态为unhealthy,,,,,
+,,,,,,,,,,

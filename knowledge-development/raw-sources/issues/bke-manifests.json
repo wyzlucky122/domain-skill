@@ -1,0 +1,1394 @@
+[
+  {
+    "id": 4023441,
+    "html_url": "https://gitcode.com/openFuyao/bke-manifests/issues/20",
+    "number": "20",
+    "state": "open",
+    "title": "【AI辅助安全】06-[严重/Security] VPA admission-controller manifest 内嵌 CA + 服务端私钥",
+    "body": "# [严重/Security] VPA admission-controller manifest 内嵌 CA + 服务端私钥\n\n**仓库**: `openFuyao/bke-manifests`\n**CVSS 3.1**: 8.6 (AV:N/AC:H/PR:N/UI:N/S:C/C:H/I:H/A:N) | **严重等级**: 严重（部署模板硬编码 TLS 私钥）\n**类别**: 共享密钥 / 不安全的默认配置\n\n## 现象\n\n文件 `kubernetes/vpa/0.10.0/vpa.yaml` 中有 `Secret/vpa-tls-certs`（namespace `kube-system`）内嵌：\n\n| 字段             | 内容                                          |\n| ---------------- | --------------------------------------------- |\n| `caCert.pem`     | base64-encoded X.509 CA cert                  |\n| `caKey.pem`      | base64-encoded RSA 私钥（CA private key）     |\n| `serverCert.pem` | base64-encoded X.509 server cert              |\n| `serverKey.pem`  | base64-encoded RSA 私钥（server private key） |\n\n证书主题：`vpa_webhook_ca` / `vpa-webhook.kube-system.svc`，签发对象用于 Vertical Pod Autoscaler 的 admission webhook。\n\n文件位置：`bke-manifests/kubernetes/vpa/0.10.0/vpa.yaml:1230~1280`\n\n## 影响\n\n- 任何用此 manifest 安装 VPA 的集群都共用同一组 CA + server 私钥\n- 持有私钥者可：\n  - 冒充 `vpa-webhook` 服务，篡改 VPA admission 决策（影响 Pod 资源策略）\n  - 中间人解密 webhook 流量\n- VPA webhook 处理 Pod admission 链，一旦被劫持可能引发集群范围的资源耗尽或调度异常\n\n## 处置建议\n\nVPA 项目本身（kubernetes/autoscaler）的标准实践是**部署时由 `gencerts.sh` 现场生成**，不应内嵌进 manifest。\n\n### 操作步骤\n\n1. **移除** `vpa.yaml` 中的 `Secret/vpa-tls-certs` 块\n2. 改用 upstream `vpa-down.sh` / `vpa-up.sh` 流程，或：\n   - 部署前运行 `hack/gencerts.sh`（VPA 官方脚本）现场签发\n   - 或通过 cert-manager 为 `vpa-webhook.kube-system.svc` 自动签发\n3. 所有已部署的 VPA 实例需重新生成 secret 并重启 `vpa-admission-controller`\n4. `git filter-repo --path-glob 'kubernetes/vpa/*/vpa.yaml' --invert-paths`，或单独 commit 删除该 Secret 段后清理历史\n5. 同步更新 bkeadm/installer 中关于\"自动部署 VPA\"的脚本，改为调用 gencerts 流程",
+    "user": {
+      "html_url": "https://gitcode.com/regandy",
+      "id": "695cb5c3728aee026d2b8439",
+      "object_id": "695cb5c3728aee026d2b8439",
+      "login": "regandy",
+      "name": "gaobo"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/cd/ef/20380c6d791ef5546a4ac84bdf7c84dfc328ada3127b9df847495fca95162060.png",
+      "html_url": "https://gitcode.com/zqw1",
+      "id": "680755fc575e3f0891345e7e",
+      "object_id": "680755fc575e3f0891345e7e",
+      "login": "zqw1",
+      "name": "zhangqingwei "
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/cd/ef/20380c6d791ef5546a4ac84bdf7c84dfc328ada3127b9df847495fca95162060.png",
+        "html_url": "https://gitcode.com/zqw1",
+        "id": "680755fc575e3f0891345e7e",
+        "object_id": "680755fc575e3f0891345e7e",
+        "login": "zqw1",
+        "name": "zhangqingwei "
+      }
+    ],
+    "repository": {
+      "id": 5216777,
+      "full_name": "openFuyao/bke-manifests",
+      "path": "bke-manifests",
+      "name": "bke-manifests",
+      "description": "存放各个组件的部署yaml",
+      "created_at": "2025-04-21T15:06:11+08:00",
+      "updated_at": "2025-10-17T16:36:48+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2026-05-14T15:39:17+08:00",
+    "updated_at": "2026-06-12T11:46:27+08:00",
+    "finished_at": "",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-05-14T15:39:19+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 2,
+    "issue_type": "CVE和安全问题/CVE",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0,
+      "id": 282
+    },
+    "issue_type_detail": {
+      "title": "CVE和安全问题/CVE",
+      "id": 253,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "milestone": {
+      "created_at": "2026-05-06T23:36:05+08:00",
+      "description": "社区固定版本",
+      "due_on": "2026-06-30",
+      "number": 539036,
+      "repository_id": 5216777,
+      "state": "active",
+      "title": "v26.06",
+      "updated_at": "2026-05-06T23:36:05+08:00",
+      "url": "https://gitcode.com/openFuyao/bke-manifests/milestones/11"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 4023374,
+    "html_url": "https://gitcode.com/openFuyao/bke-manifests/issues/19",
+    "number": "19",
+    "state": "open",
+    "title": "【AI辅助安全】04-[严重/Security] cluster-api webhook EC 私钥被 go:embed 进二进制并默认部署",
+    "body": "两个仓都有，分别跟踪修改，如下是AI报告原文\n\n# [严重/Security] cluster-api webhook EC 私钥被 go:embed 进二进制并默认部署\n\n**仓库**: `openFuyao/bkeadm`, `openFuyao/bke-manifests`\n**CVSS 3.1**: 8.6 (AV:N/AC:H/PR:N/UI:N/S:C/C:H/I:H/A:N) | **严重等级**: 严重（部署模板硬编码私钥，所有用户共用）\n**类别**: 共享密钥 / 不安全的默认配置\n\n## 现象\n\n下列文件内嵌真实 EC P-256 私钥（base64 编码于 `data.tls.key` 字段）：\n\n- `openFuyao/bkeadm` — `pkg/initialize/clusterapi/webhook-secrets.yaml`\n- `openFuyao/bke-manifests` — `kubernetes/cluster-api/v1.4.3/001-webhook-secrets.yaml`\n\nSecret 名称：`bke-webhook-secret`、`cluster-system` 命名空间，用于 cluster-api webhook TLS。\n\nbkeadm 中的引用链：\n\n```go\n// pkg/initialize/clusterapi/clusterapi.go:38\n//go:embed webhook-secrets.yaml\ncertManager []byte\n\n// pkg/initialize/clusterapi/clusterapi.go:~60\nfiles := map[string][]byte{\n    filepath.Join(tmplDir, \"cert-manager.yaml\"):    certManager,\n    ...\n}\n// → 安装时 kubectl apply\n```\n\nbke-manifests 中的引用：\n\n```\n003-cluster-api-bke.yaml:3603:  secretName: bke-webhook-secret\n```\n\n## 影响\n\n- **每个用 bkeadm 初始化的集群部署同一份 cluster-api webhook 私钥**\n- 持有此 key 的人可：\n  - 冒充 cluster-api webhook 篡改 `Cluster` / `Machine` / `MachineSet` 等对象的 admission 校验\n  - 在 webhook 流量被劫持时解密内容\n- 公开仓库 → 公开私钥 → 全网攻击者都可冒充\n\n## 处置建议\n\n**改为动态签发**，两种方案任选：\n\n### 方案 A：helm `genSignedCert` 在 install 时生成\n\n```yaml\n# templates/webhook-secrets.yaml\n{{- $ca := genCA \"cluster-api-ca\" 3650 }}\n{{- $cn := \"cluster-api-webhook-service.cluster-system.svc\" }}\n{{- $cert := genSignedCert $cn nil (list $cn (printf \"%s.cluster\" $cn)) 3650 $ca }}\napiVersion: v1\nkind: Secret\nmetadata:\n  name: bke-webhook-secret\n  namespace: cluster-system\ntype: kubernetes.io/tls\ndata:\n  tls.crt: {{ $cert.Cert | b64enc }}\n  tls.key: {{ $cert.Key | b64enc }}\n```\n\n### 方案 B：cert-manager Issuer\n\n让 cert-manager 在集群内自动签发 + 自动 rotate。bkeadm 已经在部署 cert-manager（`certManager []byte`），直接复用即可。\n\n### 操作步骤\n\n1. **撤销现网部署**：所有已用此 manifest 装的集群需重新生成 webhook secret，删除旧 `bke-webhook-secret` + 重启 cluster-api controller\n2. 改造 bkeadm 与 bke-manifests 的 webhook secret 生成逻辑\n3. 从 git 历史移除两份 YAML 文件（filter-repo）\n4. CI 增加 lint：禁止 `kind: Secret` + `type: kubernetes.io/tls` + `tls.key:` 同时出现在非 helm-template 文件中",
+    "user": {
+      "html_url": "https://gitcode.com/regandy",
+      "id": "695cb5c3728aee026d2b8439",
+      "object_id": "695cb5c3728aee026d2b8439",
+      "login": "regandy",
+      "name": "gaobo"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/cd/ef/20380c6d791ef5546a4ac84bdf7c84dfc328ada3127b9df847495fca95162060.png",
+      "html_url": "https://gitcode.com/zqw1",
+      "id": "680755fc575e3f0891345e7e",
+      "object_id": "680755fc575e3f0891345e7e",
+      "login": "zqw1",
+      "name": "zhangqingwei "
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/cd/ef/20380c6d791ef5546a4ac84bdf7c84dfc328ada3127b9df847495fca95162060.png",
+        "html_url": "https://gitcode.com/zqw1",
+        "id": "680755fc575e3f0891345e7e",
+        "object_id": "680755fc575e3f0891345e7e",
+        "login": "zqw1",
+        "name": "zhangqingwei "
+      }
+    ],
+    "repository": {
+      "id": 5216777,
+      "full_name": "openFuyao/bke-manifests",
+      "path": "bke-manifests",
+      "name": "bke-manifests",
+      "description": "存放各个组件的部署yaml",
+      "created_at": "2025-04-21T15:06:11+08:00",
+      "updated_at": "2025-10-17T16:36:48+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2026-05-14T15:18:12+08:00",
+    "updated_at": "2026-06-08T15:15:30+08:00",
+    "finished_at": "",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-05-14T15:39:19+08:00"
+      }
+    ],
+    "issue_state": "待办的",
+    "comments": 1,
+    "issue_type": "CVE和安全问题/CVE",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "待办的",
+      "serial": 0,
+      "id": 282
+    },
+    "issue_type_detail": {
+      "title": "CVE和安全问题/CVE",
+      "id": 253,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "milestone": {
+      "created_at": "2026-05-06T23:36:05+08:00",
+      "description": "社区固定版本",
+      "due_on": "2026-06-30",
+      "number": 539036,
+      "repository_id": 5216777,
+      "state": "active",
+      "title": "v26.06",
+      "updated_at": "2026-05-06T23:36:05+08:00",
+      "url": "https://gitcode.com/openFuyao/bke-manifests/milestones/11"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3821294,
+    "html_url": "https://gitcode.com/openFuyao/bke-manifests/issues/18",
+    "number": "18",
+    "state": "closed",
+    "title": "【开发自提】calico中网络相关配置分支误删",
+    "body": "### 问题简述/ Brief Description\n calico中网络相关配置分支误删\n \n### 问题详情&复现步骤 / Details & Reproduction Steps\n 恢复calico中网络相关配置分支误删部分\n \n### 期望结果/ Expected Results\n \n### 实际结果/Actual Results\n ",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/fd/be/2f9502db6ee5f146ba6f7b1023d2f1fed41132372763370c5bec38a0a5cf9184.png?time=1765865831976",
+      "html_url": "https://gitcode.com/yufeic",
+      "id": "687e0be34594562680eb6fbf",
+      "object_id": "687e0be34594562680eb6fbf",
+      "login": "yufeic",
+      "name": "yufeic"
+    },
+    "assignees": [],
+    "repository": {
+      "id": 5216777,
+      "full_name": "openFuyao/bke-manifests",
+      "path": "bke-manifests",
+      "name": "bke-manifests",
+      "description": "存放各个组件的部署yaml",
+      "created_at": "2025-04-21T15:06:11+08:00",
+      "updated_at": "2025-10-17T16:36:48+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2026-03-25T17:26:43+08:00",
+    "updated_at": "2026-03-26T09:33:04+08:00",
+    "finished_at": "2026-03-26T09:33:04+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-05-14T15:39:19+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 1,
+    "issue_type": "缺陷/Bug",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷/Bug",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3818575,
+    "html_url": "https://gitcode.com/openFuyao/bke-manifests/issues/17",
+    "number": "17",
+    "state": "closed",
+    "title": "【开发自提】kubeproxy在ipvs模式下时nodelocaldns部署异常",
+    "body": "### 问题简述/ Brief Description\n kubeproxy在ipvs模式下时nodelocaldns部署异常\n \n### 问题详情&复现步骤 / Details & Reproduction Steps\n 去除kubeproxy在ipvs模式下时，nodelocaldns配置文件中多余的逗号。\n \n### 期望结果/ Expected Results\n nodelocaldns正常运行\n \n### 实际结果/Actual Results\nnodelocaldns正常运行\n ",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/fd/be/2f9502db6ee5f146ba6f7b1023d2f1fed41132372763370c5bec38a0a5cf9184.png?time=1765865831976",
+      "html_url": "https://gitcode.com/yufeic",
+      "id": "687e0be34594562680eb6fbf",
+      "object_id": "687e0be34594562680eb6fbf",
+      "login": "yufeic",
+      "name": "yufeic"
+    },
+    "assignees": [],
+    "repository": {
+      "id": 5216777,
+      "full_name": "openFuyao/bke-manifests",
+      "path": "bke-manifests",
+      "name": "bke-manifests",
+      "description": "存放各个组件的部署yaml",
+      "created_at": "2025-04-21T15:06:11+08:00",
+      "updated_at": "2025-10-17T16:36:48+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2026-03-24T14:28:53+08:00",
+    "updated_at": "2026-03-25T17:05:10+08:00",
+    "finished_at": "2026-03-25T17:05:10+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-05-14T15:39:19+08:00"
+      }
+    ],
+    "issue_state": "开启",
+    "comments": 1,
+    "issue_type": "缺陷/Bug",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "开启",
+      "serial": 0,
+      "id": 239
+    },
+    "issue_type_detail": {
+      "title": "缺陷/Bug",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3791447,
+    "html_url": "https://gitcode.com/openFuyao/bke-manifests/issues/16",
+    "number": "16",
+    "state": "closed",
+    "title": "【开发自提】修改victoriametrics的镜像地址",
+    "body": "### 环境信息/ Environment\n \n### 问题简述/ Brief Description\nbke版本更新逻辑策略变化，调整插件victoriametrics的镜像拉取地址\n \n### 问题详情&复现步骤 / Details & Reproduction Steps\n \n### 期望结果/ Expected Results\n \n### 实际结果/Actual Results\n ",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/fd/be/2f9502db6ee5f146ba6f7b1023d2f1fed41132372763370c5bec38a0a5cf9184.png?time=1765865831976",
+      "html_url": "https://gitcode.com/yufeic",
+      "id": "687e0be34594562680eb6fbf",
+      "object_id": "687e0be34594562680eb6fbf",
+      "login": "yufeic",
+      "name": "yufeic"
+    },
+    "assignees": [],
+    "repository": {
+      "id": 5216777,
+      "full_name": "openFuyao/bke-manifests",
+      "path": "bke-manifests",
+      "name": "bke-manifests",
+      "description": "存放各个组件的部署yaml",
+      "created_at": "2025-04-21T15:06:11+08:00",
+      "updated_at": "2025-10-17T16:36:48+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2026-03-06T18:13:33+08:00",
+    "updated_at": "2026-03-12T17:23:31+08:00",
+    "finished_at": "2026-03-12T17:23:31+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-05-14T15:39:19+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 1,
+    "issue_type": "缺陷/Bug",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷/Bug",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3791326,
+    "html_url": "https://gitcode.com/openFuyao/bke-manifests/issues/15",
+    "number": "15",
+    "state": "closed",
+    "title": "【开发自提】修改nodelocaldns镜像地址到oepkgs",
+    "body": "### 环境信息/ Environment\n \n### 问题简述/ Brief Description\n修改nodelocaldns镜像地址到oepkgs\n \n### 问题详情&复现步骤 / Details & Reproduction Steps\nnodelocaldns镜像已完成上传oepkgs\n \n### 期望结果/ Expected Results\n已验证镜像下载\n \n### 实际结果/Actual Results\n ",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/fd/be/2f9502db6ee5f146ba6f7b1023d2f1fed41132372763370c5bec38a0a5cf9184.png?time=1765865831976",
+      "html_url": "https://gitcode.com/yufeic",
+      "id": "687e0be34594562680eb6fbf",
+      "object_id": "687e0be34594562680eb6fbf",
+      "login": "yufeic",
+      "name": "yufeic"
+    },
+    "assignees": [],
+    "repository": {
+      "id": 5216777,
+      "full_name": "openFuyao/bke-manifests",
+      "path": "bke-manifests",
+      "name": "bke-manifests",
+      "description": "存放各个组件的部署yaml",
+      "created_at": "2025-04-21T15:06:11+08:00",
+      "updated_at": "2025-10-17T16:36:48+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2026-03-06T17:19:22+08:00",
+    "updated_at": "2026-03-12T17:23:20+08:00",
+    "finished_at": "2026-03-12T17:23:20+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-05-14T15:39:19+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 1,
+    "issue_type": "缺陷/Bug",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷/Bug",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3790338,
+    "html_url": "https://gitcode.com/openFuyao/bke-manifests/issues/14",
+    "number": "14",
+    "state": "closed",
+    "title": "【开发自提】新增victoriamertic-controller的v0.20.0版本",
+    "body": "### 环境信息/ Environment\n \n### 问题简述/ Brief Description\n 为支持包制作，新增victoriamertic-controller的v0.20.0版本，配置文件除tag外均保持与原有latest相同\n \n### 问题详情&复现步骤 / Details & Reproduction Steps\n 新增victoriamertic-controller的v0.20.0版本，配置文件除tag外均保持与原有latest相同\n \n### 期望结果/ Expected Results\n \n### 实际结果/Actual Results\n ",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/fd/be/2f9502db6ee5f146ba6f7b1023d2f1fed41132372763370c5bec38a0a5cf9184.png?time=1765865831976",
+      "html_url": "https://gitcode.com/yufeic",
+      "id": "687e0be34594562680eb6fbf",
+      "object_id": "687e0be34594562680eb6fbf",
+      "login": "yufeic",
+      "name": "yufeic"
+    },
+    "assignees": [],
+    "repository": {
+      "id": 5216777,
+      "full_name": "openFuyao/bke-manifests",
+      "path": "bke-manifests",
+      "name": "bke-manifests",
+      "description": "存放各个组件的部署yaml",
+      "created_at": "2025-04-21T15:06:11+08:00",
+      "updated_at": "2025-10-17T16:36:48+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2026-03-06T09:48:35+08:00",
+    "updated_at": "2026-03-12T17:23:15+08:00",
+    "finished_at": "2026-03-12T17:23:15+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-05-14T15:39:19+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 1,
+    "issue_type": "缺陷/Bug",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷/Bug",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3779211,
+    "html_url": "https://gitcode.com/openFuyao/bke-manifests/issues/13",
+    "number": "13",
+    "state": "closed",
+    "title": "【自提】calico yaml文件误删配置",
+    "body": "### 注意事项/ Notes\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“缺陷” -->\n<!-- “Issue Type”: Please confirm that the“Issue Type”is set to“Bug.” -->\n<!-- “标题”字段：请在中括号内部描述涉及的功能模块。 例如 \"【应用市场】XXX信息显示不正确\" -->\n<!--  \"Title\": Please describe the relevant feature within the square brackets. For example: “【App Store】XXX information is displayed incorrectly  -->\n \n### 环境信息/ Environment\n<!-- 问题发生的环境ip、操作系统版本、架构等 -->\n<!-- The environment where the issue occurred, including IP address, operating system version, architecture, etc. -->\n \n### 问题简述/ Brief Description\n \n### 问题详情&复现步骤 / Details & Reproduction Steps\n \n### 期望结果/ Expected Results\n \n### 实际结果/Actual Results\n ",
+    "user": {
+      "html_url": "https://gitcode.com/luolong817",
+      "id": "689adc1d2d35555d758ba5ba",
+      "object_id": "689adc1d2d35555d758ba5ba",
+      "login": "luolong817",
+      "name": "luolong"
+    },
+    "assignees": [],
+    "repository": {
+      "id": 5216777,
+      "full_name": "openFuyao/bke-manifests",
+      "path": "bke-manifests",
+      "name": "bke-manifests",
+      "description": "存放各个组件的部署yaml",
+      "created_at": "2025-04-21T15:06:11+08:00",
+      "updated_at": "2025-10-17T16:36:48+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2026-02-27T11:29:55+08:00",
+    "updated_at": "2026-03-13T10:33:12+08:00",
+    "finished_at": "2026-03-13T10:33:12+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-05-14T15:39:19+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 1,
+    "issue_type": "缺陷/Bug",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷/Bug",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "milestone": {
+      "created_at": "2026-01-27T17:29:20+08:00",
+      "description": "社区例行版本",
+      "due_on": "2026-03-31",
+      "number": 165720,
+      "repository_id": 5216777,
+      "state": "active",
+      "title": "v26.03",
+      "updated_at": "2026-01-27T17:29:20+08:00",
+      "url": "https://gitcode.com/openFuyao/bke-manifests/milestones/10"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3777847,
+    "html_url": "https://gitcode.com/openFuyao/bke-manifests/issues/12",
+    "number": "12",
+    "state": "open",
+    "title": "【需求】/【Requirement】调谐器pod部署增加node标签选择器",
+    "body": "### 注意事项/ Notes\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“需求” -->\n<!-- “Issue Type”: Please confirm that the“Issue Type”is set to“Requirement” -->\n<!-- “标题” 例如 \"【需求】XXXXX\" -->\n<!-- “Title” For example: \"【Requirement】XXXXX\" -->\n<!-- “里程碑” 有明确诉求时间的，请选择里程碑\" -->\n<!-- “Milestone” For requests with specific deadlines, please select Milestone. -->\n \n### 需求描述/ Description\n<!-- 背景&使用场景 -->\n<!-- Background & Use Cases -->\n调谐器pod部署增加node标签选择器\n \n### 需求价值：关键竞争力/ Value: Key Competitive Advantage\n调谐器pod部署增加node标签选择器\n \n### 需求类型：新增/增强/继承 /Requirement Type: New/Enhancement/Inheritance\n新增\n \n### 特性约束：兼容性要求或其他限制性约束或NA/ Property Constraints: Compatibility requirements or other restrictive constraints or NA\n无\n \n### 交付个人或团队：如团队、SIG等/ Delivery organization: such as teams, SIGs, etc.\nsig-Installation",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/da/be/86d3a07b3edf5acfb6ed54f22aefca358f134a27cb2b892c42a4ca9ba60a112a.png",
+      "html_url": "https://gitcode.com/xuyouhong",
+      "id": "680842be577c40328d996a8a",
+      "object_id": "680842be577c40328d996a8a",
+      "login": "xuyouhong",
+      "name": "xuyouh"
+    },
+    "assignees": [],
+    "repository": {
+      "id": 5216777,
+      "full_name": "openFuyao/bke-manifests",
+      "path": "bke-manifests",
+      "name": "bke-manifests",
+      "description": "存放各个组件的部署yaml",
+      "created_at": "2025-04-21T15:06:11+08:00",
+      "updated_at": "2025-10-17T16:36:48+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2026-02-26T15:57:22+08:00",
+    "updated_at": "2026-02-26T15:57:23+08:00",
+    "finished_at": "",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-05-14T15:39:19+08:00"
+      }
+    ],
+    "issue_state": "开启",
+    "comments": 1,
+    "issue_type": "需求/Requirement",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "开启",
+      "serial": 0,
+      "id": 239
+    },
+    "issue_type_detail": {
+      "title": "需求/Requirement",
+      "id": 219,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3774249,
+    "html_url": "https://gitcode.com/openFuyao/bke-manifests/issues/11",
+    "number": "11",
+    "state": "closed",
+    "title": "【开发自提单】新增监控组件安装工具victoriametrics-controller配置文件",
+    "body": "### 问题简述/ Brief Description\n victoriametrics-controller用于监控组件victoriametrics的安装以及集群内的适应性配置工作，为代码仓新增仓库，镜像已经存入openfuyao官方镜像仓库。bke需要使用对应配置文件完成对其的配置。\n \n### 问题详情&复现步骤 / Details & Reproduction Steps\n 通过yaml文件安装 victoriametrics-controller，自动拉起pod完成安装和配置\n \n### 期望结果/ Expected Results\n 1. victoriametrics-controller对应pod拉起\n 2. 按照配置内容完成对于监控组件victoriametrics的安装，各组件运行正常\n \n### 实际结果/Actual Results\n1. victoriametrics-controller对应pod拉起\n 2. 按照配置内容完成对于监控组件victoriametrics的安装，各组件运行正常\n ",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/fd/be/2f9502db6ee5f146ba6f7b1023d2f1fed41132372763370c5bec38a0a5cf9184.png?time=1765865831976",
+      "html_url": "https://gitcode.com/yufeic",
+      "id": "687e0be34594562680eb6fbf",
+      "object_id": "687e0be34594562680eb6fbf",
+      "login": "yufeic",
+      "name": "yufeic"
+    },
+    "assignees": [],
+    "repository": {
+      "id": 5216777,
+      "full_name": "openFuyao/bke-manifests",
+      "path": "bke-manifests",
+      "name": "bke-manifests",
+      "description": "存放各个组件的部署yaml",
+      "created_at": "2025-04-21T15:06:11+08:00",
+      "updated_at": "2025-10-17T16:36:48+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2026-02-24T10:56:56+08:00",
+    "updated_at": "2026-03-12T17:23:05+08:00",
+    "finished_at": "2026-03-12T17:23:05+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-05-14T15:39:19+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 2,
+    "issue_type": "缺陷/Bug",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷/Bug",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3638486,
+    "html_url": "https://gitcode.com/openFuyao/bke-manifests/issues/10",
+    "number": "10",
+    "state": "closed",
+    "title": "【cleancode】codecheck问题整改",
+    "body": "<!-- 注意事项： -->\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“缺陷” -->\n<!-- “标题”字段：请在中括号内描述涉及的功能模块。 例如 \"【应用市场】XXX信息显示不正确\" -->\n### 环境信息\n<!-- 问题发生的环境ip、操作系统版本、架构等 -->\n \n### 问题简述\n codecheck问题整改\n### 问题详情&复现步骤\n codecheck问题整改\n### 期望结果\n \n### 实际结果\n ",
+    "user": {
+      "html_url": "https://gitcode.com/xinhongchen",
+      "id": "686b718670f8532fca2da2ce",
+      "object_id": "686b718670f8532fca2da2ce",
+      "login": "xinhongchen",
+      "name": "xinhongchen"
+    },
+    "assignee": {
+      "html_url": "https://gitcode.com/xinhongchen",
+      "id": "686b718670f8532fca2da2ce",
+      "object_id": "686b718670f8532fca2da2ce",
+      "login": "xinhongchen",
+      "name": "xinhongchen"
+    },
+    "assignees": [
+      {
+        "html_url": "https://gitcode.com/xinhongchen",
+        "id": "686b718670f8532fca2da2ce",
+        "object_id": "686b718670f8532fca2da2ce",
+        "login": "xinhongchen",
+        "name": "xinhongchen"
+      }
+    ],
+    "repository": {
+      "id": 5216777,
+      "full_name": "openFuyao/bke-manifests",
+      "path": "bke-manifests",
+      "name": "bke-manifests",
+      "description": "存放各个组件的部署yaml",
+      "created_at": "2025-04-21T15:06:11+08:00",
+      "updated_at": "2025-10-17T16:36:48+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-12-15T10:47:52+08:00",
+    "updated_at": "2026-06-16T16:49:32+08:00",
+    "finished_at": "2026-06-16T16:49:32+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-05-14T15:39:19+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 1,
+    "issue_type": "缺陷/Bug",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷/Bug",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "milestone": {
+      "created_at": "2025-11-04T18:21:58+08:00",
+      "description": "openFuyao v25.12版本",
+      "number": 34018,
+      "repository_id": 5216777,
+      "state": "active",
+      "title": "v25.12",
+      "updated_at": "2025-11-04T18:21:58+08:00",
+      "url": "https://gitcode.com/openFuyao/bke-manifests/milestones/7"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3443030,
+    "html_url": "https://gitcode.com/openFuyao/bke-manifests/issues/9",
+    "number": "9",
+    "state": "closed",
+    "title": "【安全】openfuyao-system-controller.yaml文件直接使用明文密码",
+    "body": "<!-- 注意事项： -->\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“缺陷” -->\n<!-- “标题”字段：请在中括号内描述涉及的功能模块。 例如 \"【应用市场】XXX信息显示不正确\" -->\n### 环境信息\n<!-- 问题发生的环境ip、操作系统版本、架构等 -->\n \n### 问题简述\n \n### 问题详情&复现步骤\n \n### 期望结果\n \n### 实际结果\n ",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/da/be/86d3a07b3edf5acfb6ed54f22aefca358f134a27cb2b892c42a4ca9ba60a112a.png",
+      "html_url": "https://gitcode.com/xuyouhong",
+      "id": "680842be577c40328d996a8a",
+      "object_id": "680842be577c40328d996a8a",
+      "login": "xuyouhong",
+      "name": "xuyouh"
+    },
+    "assignees": [],
+    "repository": {
+      "id": 5216777,
+      "full_name": "openFuyao/bke-manifests",
+      "path": "bke-manifests",
+      "name": "bke-manifests",
+      "description": "存放各个组件的部署yaml",
+      "created_at": "2025-04-21T15:06:11+08:00",
+      "updated_at": "2025-10-17T16:36:48+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-12-02T20:36:23+08:00",
+    "updated_at": "2025-12-12T15:25:47+08:00",
+    "finished_at": "2025-12-12T15:25:47+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-05-14T15:39:19+08:00"
+      },
+      {
+        "id": 40,
+        "name": "安全测试",
+        "color": "#ec0019",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-12-03T10:13:23+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 1,
+    "issue_type": "缺陷",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "milestone": {
+      "created_at": "2025-11-04T18:21:58+08:00",
+      "description": "openFuyao v25.12版本",
+      "number": 34018,
+      "repository_id": 5216777,
+      "state": "active",
+      "title": "v25.12",
+      "updated_at": "2025-11-04T18:21:58+08:00",
+      "url": "https://gitcode.com/openFuyao/bke-manifests/milestones/7"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3402955,
+    "html_url": "https://gitcode.com/openFuyao/bke-manifests/issues/8",
+    "number": "8",
+    "state": "closed",
+    "title": "【开发自提单】kubeproxy未挂载kube-proxy.conf",
+    "body": "\n### 环境信息\nkylin v10\naarch64\nGNU/Linux\n \n### 问题简述\n 集群kube-proxy仍然挂载admin.conf，未挂载kube-proxy.conf\n### 问题详情&复现步骤\n\n \n### 期望结果\n 集群kube-proxy挂载kube-proxy.conf\n \n### 实际结果\n 集群kube-proxy仍然挂载admin.conf",
+    "user": {
+      "html_url": "https://gitcode.com/xinhongchen",
+      "id": "686b718670f8532fca2da2ce",
+      "object_id": "686b718670f8532fca2da2ce",
+      "login": "xinhongchen",
+      "name": "xinhongchen"
+    },
+    "assignee": {
+      "html_url": "https://gitcode.com/xinhongchen",
+      "id": "686b718670f8532fca2da2ce",
+      "object_id": "686b718670f8532fca2da2ce",
+      "login": "xinhongchen",
+      "name": "xinhongchen"
+    },
+    "assignees": [
+      {
+        "html_url": "https://gitcode.com/xinhongchen",
+        "id": "686b718670f8532fca2da2ce",
+        "object_id": "686b718670f8532fca2da2ce",
+        "login": "xinhongchen",
+        "name": "xinhongchen"
+      }
+    ],
+    "repository": {
+      "id": 5216777,
+      "full_name": "openFuyao/bke-manifests",
+      "path": "bke-manifests",
+      "name": "bke-manifests",
+      "description": "存放各个组件的部署yaml",
+      "created_at": "2025-04-21T15:06:11+08:00",
+      "updated_at": "2025-10-17T16:36:48+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-11-24T15:11:27+08:00",
+    "updated_at": "2025-12-09T09:59:00+08:00",
+    "finished_at": "2025-11-27T09:57:34+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-05-14T15:39:19+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 1,
+    "issue_type": "缺陷",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "milestone": {
+      "created_at": "2025-11-04T18:21:58+08:00",
+      "description": "openFuyao v25.12版本",
+      "number": 34018,
+      "repository_id": 5216777,
+      "state": "active",
+      "title": "v25.12",
+      "updated_at": "2025-11-04T18:21:58+08:00",
+      "url": "https://gitcode.com/openFuyao/bke-manifests/milestones/7"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3402621,
+    "html_url": "https://gitcode.com/openFuyao/bke-manifests/issues/7",
+    "number": "7",
+    "state": "closed",
+    "title": "【需求】证书链名称修改",
+    "body": "### 注意事项\n\n### 需求描述\n将挂载用户证书链组件的名称修改为trust-chain.crt\n \n### 需求价值：关键竞争力\n \n### 需求类型：新增/增强/继承\n \n### 特性约束：兼容性要求或其他限制性约束或NA\n \n### 交付个人或团队：如团队、SIG等\nsig-Installation",
+    "user": {
+      "html_url": "https://gitcode.com/xinhongchen",
+      "id": "686b718670f8532fca2da2ce",
+      "object_id": "686b718670f8532fca2da2ce",
+      "login": "xinhongchen",
+      "name": "xinhongchen"
+    },
+    "assignee": {
+      "html_url": "https://gitcode.com/xinhongchen",
+      "id": "686b718670f8532fca2da2ce",
+      "object_id": "686b718670f8532fca2da2ce",
+      "login": "xinhongchen",
+      "name": "xinhongchen"
+    },
+    "assignees": [
+      {
+        "html_url": "https://gitcode.com/xinhongchen",
+        "id": "686b718670f8532fca2da2ce",
+        "object_id": "686b718670f8532fca2da2ce",
+        "login": "xinhongchen",
+        "name": "xinhongchen"
+      }
+    ],
+    "repository": {
+      "id": 5216777,
+      "full_name": "openFuyao/bke-manifests",
+      "path": "bke-manifests",
+      "name": "bke-manifests",
+      "description": "存放各个组件的部署yaml",
+      "created_at": "2025-04-21T15:06:11+08:00",
+      "updated_at": "2025-10-17T16:36:48+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-11-24T10:30:40+08:00",
+    "updated_at": "2025-12-09T09:58:37+08:00",
+    "finished_at": "2025-12-09T09:58:37+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-05-14T15:39:19+08:00"
+      }
+    ],
+    "issue_state": "接纳",
+    "comments": 1,
+    "issue_type": "需求",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "接纳",
+      "serial": 0,
+      "id": 278
+    },
+    "issue_type_detail": {
+      "title": "需求",
+      "id": 219,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "milestone": {
+      "created_at": "2025-11-04T18:21:58+08:00",
+      "description": "openFuyao v25.12版本",
+      "number": 34018,
+      "repository_id": 5216777,
+      "state": "active",
+      "title": "v25.12",
+      "updated_at": "2025-11-04T18:21:58+08:00",
+      "url": "https://gitcode.com/openFuyao/bke-manifests/milestones/7"
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3389380,
+    "html_url": "https://gitcode.com/openFuyao/bke-manifests/issues/6",
+    "number": "6",
+    "state": "closed",
+    "title": "【自验证问题】引导集群拉管理集群，管理集群会将自己的bc纳管进来，bkeagent-launcher拉起后没有按预期delete",
+    "body": "<!-- 注意事项： -->\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“缺陷” -->\n<!-- “标题”字段：请在中括号内描述涉及的功能模块。 例如 \"【应用市场】XXX信息显示不正确\" -->\n### 环境信息\n<!-- 问题发生的环境ip、操作系统版本、架构等 -->\n \n### 问题简述\n引导集群拉管理集群，管理集群会将自己的bc纳管进来，bkeagent-launcher拉起后没有按预期delete\n \n### 问题详情&复现步骤\n1、引导集群拉起管理集群\n2、管理集群上kubectl get pod -A | grep launcher 查看有pod存在\n \n### 期望结果\n \n### 实际结果\n ",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/da/be/86d3a07b3edf5acfb6ed54f22aefca358f134a27cb2b892c42a4ca9ba60a112a.png",
+      "html_url": "https://gitcode.com/xuyouhong",
+      "id": "680842be577c40328d996a8a",
+      "object_id": "680842be577c40328d996a8a",
+      "login": "xuyouhong",
+      "name": "xuyouh"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/da/be/86d3a07b3edf5acfb6ed54f22aefca358f134a27cb2b892c42a4ca9ba60a112a.png",
+      "html_url": "https://gitcode.com/xuyouhong",
+      "id": "680842be577c40328d996a8a",
+      "object_id": "680842be577c40328d996a8a",
+      "login": "xuyouhong",
+      "name": "xuyouh"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/da/be/86d3a07b3edf5acfb6ed54f22aefca358f134a27cb2b892c42a4ca9ba60a112a.png",
+        "html_url": "https://gitcode.com/xuyouhong",
+        "id": "680842be577c40328d996a8a",
+        "object_id": "680842be577c40328d996a8a",
+        "login": "xuyouhong",
+        "name": "xuyouh"
+      }
+    ],
+    "repository": {
+      "id": 5216777,
+      "full_name": "openFuyao/bke-manifests",
+      "path": "bke-manifests",
+      "name": "bke-manifests",
+      "description": "存放各个组件的部署yaml",
+      "created_at": "2025-04-21T15:06:11+08:00",
+      "updated_at": "2025-10-17T16:36:48+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-11-12T15:18:57+08:00",
+    "updated_at": "2025-12-08T20:25:25+08:00",
+    "finished_at": "2025-12-08T20:24:29+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-05-14T15:39:19+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 2,
+    "issue_type": "缺陷",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3370671,
+    "html_url": "https://gitcode.com/openFuyao/bke-manifests/issues/5",
+    "number": "5",
+    "state": "closed",
+    "title": "【需求】安装部署异常处理",
+    "body": "### 注意事项\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“需求” -->\n<!-- “标题” 例如 \"【需求】XXXXX\" -->\n<!-- “里程碑” 有明确诉求时间的，请选择里程碑\" -->\n \n### 需求描述\n安装部署异常处理\n \n### 需求价值：关键竞争力\n安装部署异常处理\n \n### 需求类型：新增/增强/继承\n增强\n \n### 特性约束：兼容性要求或其他限制性约束或NA\n \n### 交付个人或团队：如团队、SIG等\nsig-Installation",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/da/be/86d3a07b3edf5acfb6ed54f22aefca358f134a27cb2b892c42a4ca9ba60a112a.png",
+      "html_url": "https://gitcode.com/xuyouhong",
+      "id": "680842be577c40328d996a8a",
+      "object_id": "680842be577c40328d996a8a",
+      "login": "xuyouhong",
+      "name": "xuyouh"
+    },
+    "assignee": {
+      "avatar_url": "https://cdn-img.gitcode.com/da/be/86d3a07b3edf5acfb6ed54f22aefca358f134a27cb2b892c42a4ca9ba60a112a.png",
+      "html_url": "https://gitcode.com/xuyouhong",
+      "id": "680842be577c40328d996a8a",
+      "object_id": "680842be577c40328d996a8a",
+      "login": "xuyouhong",
+      "name": "xuyouh"
+    },
+    "assignees": [
+      {
+        "avatar_url": "https://cdn-img.gitcode.com/da/be/86d3a07b3edf5acfb6ed54f22aefca358f134a27cb2b892c42a4ca9ba60a112a.png",
+        "html_url": "https://gitcode.com/xuyouhong",
+        "id": "680842be577c40328d996a8a",
+        "object_id": "680842be577c40328d996a8a",
+        "login": "xuyouhong",
+        "name": "xuyouh"
+      }
+    ],
+    "repository": {
+      "id": 5216777,
+      "full_name": "openFuyao/bke-manifests",
+      "path": "bke-manifests",
+      "name": "bke-manifests",
+      "description": "存放各个组件的部署yaml",
+      "created_at": "2025-04-21T15:06:11+08:00",
+      "updated_at": "2025-10-17T16:36:48+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-11-04T09:56:24+08:00",
+    "updated_at": "2025-12-11T10:22:51+08:00",
+    "finished_at": "2025-12-11T10:22:51+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-05-14T15:39:19+08:00"
+      }
+    ],
+    "issue_state": "接纳",
+    "comments": 1,
+    "issue_type": "需求",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "接纳",
+      "serial": 0,
+      "id": 278
+    },
+    "issue_type_detail": {
+      "title": "需求",
+      "id": 219,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3343736,
+    "html_url": "https://gitcode.com/openFuyao/bke-manifests/issues/4",
+    "number": "4",
+    "state": "closed",
+    "title": "【需求】containerd支持CR自定义配置",
+    "body": "### 注意事项\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“需求” -->\n<!-- “标题” 例如 \"【需求】XXXXX\" -->\n<!-- “里程碑” 有明确诉求时间的，请选择里程碑\" -->\n \n### 需求描述\n<!-- 背景&使用场景 -->\ncontainerd支持CR自定义配置\n \n### 需求价值：关键竞争力\ncontainerd支持CR自定义配置\n \n### 需求类型：新增/增强/继承\n新增\n \n### 特性约束：兼容性要求或其他限制性约束或NA\n \n### 交付个人或团队：如团队、SIG等\nsig-Installation",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/da/be/86d3a07b3edf5acfb6ed54f22aefca358f134a27cb2b892c42a4ca9ba60a112a.png",
+      "html_url": "https://gitcode.com/xuyouhong",
+      "id": "680842be577c40328d996a8a",
+      "object_id": "680842be577c40328d996a8a",
+      "login": "xuyouhong",
+      "name": "xuyouh"
+    },
+    "assignees": [],
+    "repository": {
+      "id": 5216777,
+      "full_name": "openFuyao/bke-manifests",
+      "path": "bke-manifests",
+      "name": "bke-manifests",
+      "description": "存放各个组件的部署yaml",
+      "created_at": "2025-04-21T15:06:11+08:00",
+      "updated_at": "2025-10-17T16:36:48+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-10-14T09:21:24+08:00",
+    "updated_at": "2025-12-12T15:27:06+08:00",
+    "finished_at": "2025-12-12T15:27:06+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-05-14T15:39:19+08:00"
+      }
+    ],
+    "issue_state": "接纳",
+    "comments": 1,
+    "issue_type": "需求",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "接纳",
+      "serial": 0,
+      "id": 278
+    },
+    "issue_type_detail": {
+      "title": "需求",
+      "id": 219,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3326534,
+    "html_url": "https://gitcode.com/openFuyao/bke-manifests/issues/3",
+    "number": "3",
+    "state": "closed",
+    "title": "【需求】版本升级补丁",
+    "body": "### 注意事项\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“需求” -->\n<!-- “标题” 例如 \"【需求】XXXXX\" -->\n<!-- “里程碑” 有明确诉求时间的，请选择里程碑\" -->\n \n### 需求描述\n支持补丁升级能力\n \n### 需求价值：关键竞争力\n提供版本补丁升级能力\n \n### 需求类型：新增/增强/继承\n新增\n \n### 特性约束：兼容性要求或其他限制性约束或NA\n无\n \n### 交付个人或团队：如团队、SIG等\nsig-Installation",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/da/be/86d3a07b3edf5acfb6ed54f22aefca358f134a27cb2b892c42a4ca9ba60a112a.png",
+      "html_url": "https://gitcode.com/xuyouhong",
+      "id": "680842be577c40328d996a8a",
+      "object_id": "680842be577c40328d996a8a",
+      "login": "xuyouhong",
+      "name": "xuyouh"
+    },
+    "assignees": [],
+    "repository": {
+      "id": 5216777,
+      "full_name": "openFuyao/bke-manifests",
+      "path": "bke-manifests",
+      "name": "bke-manifests",
+      "description": "存放各个组件的部署yaml",
+      "created_at": "2025-04-21T15:06:11+08:00",
+      "updated_at": "2025-10-17T16:36:48+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-09-25T16:32:08+08:00",
+    "updated_at": "2026-03-28T09:23:00+08:00",
+    "finished_at": "2026-03-28T09:23:00+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-05-14T15:39:19+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 1,
+    "issue_type": "任务/Task",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "任务/Task",
+      "id": 220,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3275787,
+    "html_url": "https://gitcode.com/openFuyao/bke-manifests/issues/2",
+    "number": "2",
+    "state": "closed",
+    "title": "【需求】openFuyao社区升级k8s的1.33.1版本",
+    "body": "### 注意事项\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“需求” -->\n<!-- “标题” 例如 \"【需求】XXXXX\" -->\n<!-- “里程碑” 有明确诉求时间的，请选择里程碑\" -->\n \n### 需求描述\n目前使用的是k8s的1.28.8和1.29.1版本，升级到1.33.1版本。\n \n### 需求价值：关键竞争力\n跟随k8s社区升级1.33.1版本。\n \n### 需求类型：新增/增强/继承\n增强\n \n### 特性约束：兼容性要求或其他限制性约束或NA\n无\n \n### 交付个人或团队：如团队、SIG等\nsig-Installation",
+    "user": {
+      "avatar_url": "https://cdn-img.gitcode.com/da/be/86d3a07b3edf5acfb6ed54f22aefca358f134a27cb2b892c42a4ca9ba60a112a.png",
+      "html_url": "https://gitcode.com/xuyouhong",
+      "id": "680842be577c40328d996a8a",
+      "object_id": "680842be577c40328d996a8a",
+      "login": "xuyouhong",
+      "name": "xuyouh"
+    },
+    "assignees": [],
+    "repository": {
+      "id": 5216777,
+      "full_name": "openFuyao/bke-manifests",
+      "path": "bke-manifests",
+      "name": "bke-manifests",
+      "description": "存放各个组件的部署yaml",
+      "created_at": "2025-04-21T15:06:11+08:00",
+      "updated_at": "2025-10-17T16:36:48+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-09-01T16:40:48+08:00",
+    "updated_at": "2025-12-12T15:30:24+08:00",
+    "finished_at": "2025-12-12T15:30:24+08:00",
+    "labels": [
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-05-14T15:39:19+08:00"
+      }
+    ],
+    "issue_state": "接纳",
+    "comments": 1,
+    "issue_type": "需求",
+    "priority": 0,
+    "issue_state_detail": {
+      "title": "接纳",
+      "serial": 0,
+      "id": 278
+    },
+    "issue_type_detail": {
+      "title": "需求",
+      "id": 219,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "无优先级",
+      "id": 91
+    },
+    "visibility_reason": "public"
+  },
+  {
+    "id": 3153613,
+    "html_url": "https://gitcode.com/openFuyao/bke-manifests/issues/1",
+    "number": "1",
+    "state": "closed",
+    "title": "【ClusterAPI】SCA扫描到疑似风险问题，请确认",
+    "body": "<!-- 注意事项： -->\n<!-- “Issue类型”字段：请确认“Issue类型”已设置为“缺陷” -->\n<!-- “标题”字段：请在中括号内描述涉及的功能模块。 例如 \"【应用市场】XXX信息显示不正确\" -->\n### 环境信息\n<!-- 问题发生的环境ip、操作系统版本、架构等 -->\n https://sca-prod.rnd.huawei.com/#/ingredientConfrim/enginnerAnalysisConfirm/sourceFile?scan_task_id=b332cbf78dcb46f69544b366138830a4\n### 问题简述\n 待确认文件路径：\n /build/images/k8s-components/kubelet/modprobe.sh\n### 问题详情&复现步骤\n \n### 期望结果\n \n### 实际结果\n ",
+    "user": {
+      "avatar_url": "",
+      "html_url": "https://gitcode.com/manggooo2",
+      "id": "68088a5a35be640c5a4f6198",
+      "object_id": "68088a5a35be640c5a4f6198",
+      "login": "manggooo2",
+      "name": "hubing"
+    },
+    "assignees": [],
+    "repository": {
+      "id": 5216777,
+      "full_name": "openFuyao/bke-manifests",
+      "path": "bke-manifests",
+      "name": "bke-manifests",
+      "description": "存放各个组件的部署yaml",
+      "created_at": "2025-04-21T15:06:11+08:00",
+      "updated_at": "2025-10-17T16:36:48+08:00",
+      "assigner": {},
+      "paas": ""
+    },
+    "created_at": "2025-06-04T18:06:52+08:00",
+    "updated_at": "2025-06-24T09:22:36+08:00",
+    "finished_at": "2025-06-24T09:22:36+08:00",
+    "labels": [
+      {
+        "id": 527,
+        "name": "v25.06",
+        "color": "#2865E0",
+        "created_at": "2025-05-14T10:03:44+08:00",
+        "updated_at": "2025-06-04T18:06:52+08:00"
+      },
+      {
+        "id": 40,
+        "name": "安全测试",
+        "color": "#ec0019",
+        "created_at": "2025-04-22T12:45:52+08:00",
+        "updated_at": "2025-12-03T10:13:23+08:00"
+      },
+      {
+        "id": 893,
+        "name": "sig/sig-Installation",
+        "color": "#2865E0",
+        "created_at": "2025-05-16T09:17:24+08:00",
+        "updated_at": "2026-05-14T15:39:19+08:00"
+      }
+    ],
+    "issue_state": "已完成",
+    "comments": 2,
+    "issue_type": "缺陷",
+    "priority": 3,
+    "issue_state_detail": {
+      "title": "已完成",
+      "serial": 0,
+      "id": 240
+    },
+    "issue_type_detail": {
+      "title": "缺陷",
+      "id": 218,
+      "is_system": false
+    },
+    "issue_priority_detail": {
+      "title": "主要",
+      "id": 94
+    },
+    "milestone": {
+      "created_at": "2025-05-16T12:25:10+08:00",
+      "description": "",
+      "due_on": "2025-06-30",
+      "number": 15299,
+      "repository_id": 5216777,
+      "state": "active",
+      "title": "v25.06",
+      "updated_at": "2025-05-16T12:25:10+08:00",
+      "url": "https://gitcode.com/openFuyao/bke-manifests/milestones/5"
+    },
+    "visibility_reason": "public"
+  }
+]

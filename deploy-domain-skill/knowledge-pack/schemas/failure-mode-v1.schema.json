@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfuyao.io/schemas/knowledge/failure-mode-v1.schema.json",
+  "title": "openFuyao Failure Mode v1",
+  "description": "A concise and evidence-bearing failure knowledge unit.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "metadata", "classification", "scope", "summary", "symptoms", "provenance", "retrieval"],
+  "properties": {
+    "apiVersion": {"const": "knowledge.openfuyao.io/v1"},
+    "kind": {"const": "FailureMode"},
+    "metadata": {"$ref": "#/$defs/metadata"},
+    "classification": {"$ref": "#/$defs/classification"},
+    "scope": {"$ref": "#/$defs/scope"},
+    "summary": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "symptoms": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidenceStatement"}},
+    "causes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/causeStatement"}},
+    "effects": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidenceStatement"}},
+    "signals": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/signal"}},
+    "exclusions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidenceStatement"}},
+    "detection": {"$ref": "#/$defs/detection"},
+    "remediation": {"$ref": "#/$defs/remediation"},
+    "verification": {"$ref": "#/$defs/verification"},
+    "provenance": {"$ref": "#/$defs/provenance"},
+    "retrieval": {"$ref": "#/$defs/retrieval"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"metadata": {"properties": {"status": {"const": "active"}}}}},
+      "then": {"required": ["causes", "detection", "remediation", "verification"]}
+    }
+  ],
+  "$defs": {
+    "stringSet": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "metadata": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "title", "status"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^FM-[A-Z0-9][A-Z0-9-]{2,62}$"},
+        "title": {"type": "string", "minLength": 1, "maxLength": 160},
+        "status": {"enum": ["draft", "reviewed", "active", "deprecated", "rejected"]},
+        "supersedes": {"$ref": "#/$defs/stringSet"},
+        "supersededBy": {"$ref": "#/$defs/stringSet"}
+      }
+    },
+    "classification": {
+      "type": "object", "additionalProperties": false,
+      "required": ["domain", "category", "confidence"],
+      "properties": {
+        "domain": {"const": "install-deploy"},
+        "category": {"enum": ["functional", "usage", "environment", "security", "reliability", "performance", "compatibility", "operability", "unknown"]},
+        "confidence": {
+          "type": "object", "additionalProperties": false,
+          "required": ["level", "basis"],
+          "properties": {
+            "level": {"enum": ["confirmed", "likely", "possible", "unknown"]},
+            "basis": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    },
+    "scope": {
+      "type": "object", "additionalProperties": false,
+      "required": ["lifecycle", "components"],
+      "properties": {
+        "lifecycle": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"enum": ["precheck", "artifact-preparation", "bootstrap", "management-plane-install", "workload-cluster-install", "addon-install", "scale-out", "scale-in", "upgrade", "rollback", "uninstall", "operations"]}
+        },
+        "components": {"$ref": "#/$defs/stringSet"},
+        "repositories": {"$ref": "#/$defs/stringSet"},
+        "deploymentModes": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"enum": ["online", "offline", "full", "incremental", "high-availability", "non-high-availability", "single-node", "multi-node"]}
+        },
+        "versions": {"$ref": "#/$defs/stringSet"},
+        "environments": {
+          "type": "object", "minProperties": 1, "additionalProperties": false,
+          "properties": {
+            "operatingSystems": {"$ref": "#/$defs/stringSet"},
+            "architectures": {"$ref": "#/$defs/stringSet"},
+            "containerRuntimes": {"$ref": "#/$defs/stringSet"},
+            "networking": {"$ref": "#/$defs/stringSet"},
+            "storage": {"$ref": "#/$defs/stringSet"},
+            "topologies": {"$ref": "#/$defs/stringSet"}
+          }
+        }
+      }
+    },
+    "evidenceStatement": {
+      "type": "object", "additionalProperties": false,
+      "required": ["statement", "evidenceRefs"],
+      "properties": {
+        "statement": {"type": "string", "minLength": 1},
+        "evidenceRefs": {"$ref": "#/$defs/stringSet"}
+      }
+    },
+    "causeStatement": {
+      "type": "object", "additionalProperties": false,
+      "required": ["statement", "certainty", "evidenceRefs"],
+      "properties": {
+        "statement": {"type": "string", "minLength": 1},
+        "certainty": {"enum": ["confirmed", "reported", "suspected", "unknown"]},
+        "evidenceRefs": {"$ref": "#/$defs/stringSet"}
+      }
+    },
+    "signal": {
+      "type": "object", "additionalProperties": false,
+      "required": ["type", "value"],
+      "properties": {
+        "type": {"enum": ["log", "event", "status", "metric", "config", "code", "command-output", "behavior", "other"]},
+        "value": {"type": "string", "minLength": 1},
+        "description": {"type": "string"}
+      }
+    },
+    "step": {
+      "type": "object", "additionalProperties": false,
+      "required": ["action", "expected", "evidence"],
+      "properties": {
+        "action": {"type": "string", "minLength": 1},
+        "expected": {"type": "string"},
+        "evidence": {"type": "string"}
+      }
+    },
+    "detection": {
+      "type": "object", "additionalProperties": false,
+      "required": ["steps"],
+      "properties": {"steps": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/step"}}}
+    },
+    "remediation": {
+      "type": "object", "minProperties": 1, "additionalProperties": false,
+      "properties": {
+        "workarounds": {"$ref": "#/$defs/stringSet"},
+        "fixes": {"$ref": "#/$defs/stringSet"},
+        "steps": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/step"}},
+        "riskNotes": {"$ref": "#/$defs/stringSet"}
+      }
+    },
+    "verification": {
+      "type": "object", "additionalProperties": false,
+      "required": ["steps"],
+      "properties": {
+        "steps": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/step"}},
+        "regressionAreas": {"$ref": "#/$defs/stringSet"}
+      }
+    },
+    "provenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sources"],
+      "properties": {"sources": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/source"}}}
+    },
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "type", "path", "locator"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,63}$"},
+        "type": {"enum": ["incident-report", "issue", "pull-request", "code", "documentation", "test-case", "other"]},
+        "path": {"type": "string", "minLength": 1},
+        "locator": {
+          "type": "object", "minProperties": 1, "additionalProperties": false,
+          "properties": {
+            "row": {"type": "integer", "minimum": 1},
+            "recordKey": {"type": "string", "minLength": 1},
+            "jsonPointer": {"type": "string", "minLength": 1},
+            "section": {"type": "string", "minLength": 1}
+          },
+          "anyOf": [
+            {"required": ["row"]}, {"required": ["recordKey"]},
+            {"required": ["jsonPointer"]}, {"required": ["section"]}
+          ]
+        },
+        "url": {"type": "string", "format": "uri"},
+        "digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+        "excerptFields": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string"}}
+      }
+    },
+    "retrieval": {
+      "type": "object", "additionalProperties": false,
+      "required": ["keywords"],
+      "properties": {
+        "keywords": {"$ref": "#/$defs/stringSet"},
+        "aliases": {"$ref": "#/$defs/stringSet"}
+      }
+    }
+  }
+}

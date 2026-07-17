@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deploy Gitcode Pr Creator"
+  short_description: "OpenFuyao installation and deployment domain workflow"
+  default_prompt: "Use $deploy-gitcode-pr-creator to handle this openFuyao installation and deployment task."

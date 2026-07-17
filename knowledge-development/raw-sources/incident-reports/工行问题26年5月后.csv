@@ -1,0 +1,10 @@
+﻿时间,伙伴,版本类型(正式版，补丁版本，其他版本),版本号,问题描述（尽量还原客户说法，转化问题理解请放入处理过程中）,"处理过程
+（问题定位方法和思路，指导后续同类问题续定位）",根因分析,改进措施(转issue或更新FAQ，挂上链接或其他产品改进措施),责任人（多人时，请标注职责）,是否闭环（是/否）,闭环时间,问题归类(功能问题，使用问题，咨询问题，环境问题),非问题（需要确认规范）,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+2026-05-09 00:00:00,工行,,gh-2512,bke集群安装过程中，节点在安装kubelet过程中，systemctl start kubelet启动kubelet前会预拉etcd和kube-还有pause镜像，行内的镜像认证插件需要在kubelet状态正常的情况下进行镜像的拉取，这样的场景下就会阻塞kubelet的安装，最终导致集群部署失败,通读代码，bke集群安装kubelet，在start之前会预拉取镜像，拉取失败会阻塞集群安装,代码bug,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/316,徐尤红,是,2026-05-11 00:00:00,功能问题,,,
+2026-05-08 00:00:00,工行,,gh-2512,bke集群安装过程中，下载二进制文件（比如kubelet、containerd），读取的是httpRepo.domain+httpRepo.port，没有使用httpRepo.prefix字段，然后拼接文件路径时使用了固定的files层级目录,通读代码，发现没有使用prefix，直接使用写死的files层次目录,代码bug,https://gitcode.com/openFuyao/cluster-api-provider-bke/pull/314,徐尤红,是,2026-05-11 00:00:00,功能问题,,,
+2026-04-24 00:00:00,工行,,gh-2512,自定义K8s集群证书签发策略，生成的证书未使用自定义配置,1、查看EnsureCerts阶段的代码，发现导入自定义证书配置时pkiCerts证书列表字段为nil，最终导致自定义证书配置没有生效,代码bug,https://gitcode.com/openFuyao/cluster-api-provider-bke/issues/66,徐尤红,是,2026-04-29 00:00:00,功能问题,,,
+2026-04-23 00:00:00,工行,,gh-2512,非F5的3master非高可用集群部署，存在概率失败,bkecluster选择的控制面endpoint和master init的节点并非同一个节点，导致最终集群部署失败,代码bug,不涉及（行内正式环境不会出现此类场景，社区主线已合入，未合入gh分支）,徐尤红,/,/,/,,,
+2026-04-23 00:00:00,工行,,gh-2512,引导集群部署的K8s业务集群，kubelet使用的kubeconfig是/etc/kubernetes/admin.conf，权限过大,查看引导集群上kct配置的kubelet使用的就是admin.conf,使用bug,kct配置使用/etc/kubernetes/kubelet.conf,徐尤红,是,2026-04-25 00:00:00,使用问题,,,

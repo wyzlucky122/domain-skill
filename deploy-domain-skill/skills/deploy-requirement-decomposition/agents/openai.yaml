@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deploy Requirement Decomposition"
+  short_description: "OpenFuyao installation and deployment domain workflow"
+  default_prompt: "Use $deploy-requirement-decomposition to handle this openFuyao installation and deployment task."

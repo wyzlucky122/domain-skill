@@ -1,0 +1,574 @@
+﻿里程碑,用例编号,用例名称,用例类型,优先级,特性名称,前置条件,测试步骤,预期结果,可自动化,对应自动化用例,开发责任人,测试责任人,备注
+v26.06,声明式组件框架-001,验证 apply BKECluster/BKENode 后完成集群安装并生成有效 ClusterVersion 与 ReleaseImage,特性级集成测试,P0,"F1-版本管理基础模型
+F6-组件升级插件框架
+F7-升级流程编排引擎(增强)",1. capbke 已部署且 CRD（含 ClusterVersion/ReleaseImage）已安装;2. OCI 可访问且已推送安装版本 ri 制品;3. 准备 bc.yaml、bn.yaml,1. kubectl apply -f bc.yaml -f bn.yaml;2. 等待 BKECluster 进入稳定 Phase;3. kubectl get clusterversion -n {NS} -o yaml;4. kubectl get releaseimage -n {NS};5. kubectl get bkecluster {NAME} -n {NS} -o yaml,1. BKECluster Reconcile 成功;2. 存在 ClusterVersion（与 BC 同名或 bkeClusterName 关联）且 ownerReferences 指向 BKECluster;3. spec.desiredVersion 与安装目标一致;4. ReleaseImage status.phase=Valid;5. ClusterVersion.status.currentVersion 由 BKECluster 安装收尾写入且与 desired 一致,是,"业务集群
+""declarative-upgrade-install"", ""post-init"", ""offline-only"", ""custom-repo""
+
+管理集群
+""declarative-upgrade-mgmt-install"", ""post-init"", ""offline-only"", ""custom-repo""",徐尤红,徐超,"正交因子：1master业务集群	业务
+1master1worker业务集群	业务
+3master高可用业务集群	业务
+3master1worker高可用业务集群	业务
+1master管理集群	管理
+1master1worker管理集群	管理
+3master高可用管理集群	管理
+3master1worker高可用管理集群	管理
+"
+v26.06,声明式组件框架-002,验证安装阶段 ClusterVersion 从 OCI 拉取 ri 并创建 ReleaseImage CR,特性级集成测试,P0,"F1-版本管理基础模型
+F6-组件升级插件框架
+F7-升级流程编排引擎(增强)",1. 新装集群;2. OCI 存在 ri:{INSTALL_VER};3. CV Reconciler 按设计实现 Pull+Create,1. apply BKECluster 触发 BC 创建 CV;2. 观察 CV 日志/事件;3. kubectl get releaseimage -n {NS} -o yaml,1. CV 拉取 ri 并解析 release.yaml;2. Create ReleaseImage（spec.version正确）;3. Patch spec.releaseImageRef;4. CV 不写 ClusterVersion.status 终态,是,"业务集群
+""declarative-upgrade-install"", ""post-init"", ""offline-only"", ""custom-repo""
+
+管理集群
+""declarative-upgrade-mgmt-install"", ""post-init"", ""offline-only"", ""custom-repo""",徐尤红,徐超,"正交因子：1master业务集群	业务
+1master1worker业务集群	业务
+3master高可用业务集群	业务
+3master1worker高可用业务集群	业务
+1master管理集群	管理
+1master1worker管理集群	管理
+3master高可用管理集群	管理
+3master1worker高可用管理集群	管理
+"
+v26.06,声明式组件框架-003,验证安装阶段 ReleaseImage 调谐器拉取 ri 并将 status.phase 置为 Valid,特性级集成测试,P0,"F1-版本管理基础模型
+F6-组件升级插件框架
+F7-升级流程编排引擎(增强)",1. ReleaseImage CR 已创建;2. OCI ri 含 release.yaml 与 components/**数据,1. 等待 releaseimage 调谐;2. kubectl get releaseimage {RI} -n {NS} -o jsonpath='{.status}',1. status.phase=Valid;2. status.digest 非空;3. status.componentCount>0;4. 控制器无持续 Pull 失败,是,"业务集群
+""declarative-upgrade-install"", ""post-init"", ""offline-only"", ""custom-repo""
+
+管理集群
+""declarative-upgrade-mgmt-install"", ""post-init"", ""offline-only"", ""custom-repo""",徐尤红,徐超,"正交因子：1master业务集群	业务
+1master1worker业务集群	业务
+3master高可用业务集群	业务
+3master1worker高可用业务集群	业务
+1master管理集群	管理
+1master1worker管理集群	管理
+3master高可用管理集群	管理
+3master1worker高可用管理集群	管理
+"
+v26.06,声明式组件框架-004,验证安装收尾由 BKECluster 调谐器写入 ClusterVersion.status,特性级集成测试,P0,"F1-版本管理基础模型
+F6-组件升级插件框架
+F7-升级流程编排引擎(增强)",1. DU-IT-002/003 进行中或已完成;2. 可对比 CV/BC 日志时间戳,1. watch clusterversion.status 至安装完成;2. get clusterversion -o yaml,1. 集群安装完成时由 BC Patch ClusterVersion.status;2. status.phase 为 Ready/Installed 类终态;3. currentVersion=desiredVersion,是,"业务集群
+""declarative-upgrade-install"", ""post-init"", ""offline-only"", ""custom-repo""
+
+管理集群
+""declarative-upgrade-mgmt-install"", ""post-init"", ""offline-only"", ""custom-repo""",徐尤红,徐超,"正交因子：1master业务集群	业务
+1master1worker业务集群	业务
+3master高可用业务集群	业务
+3master1worker高可用业务集群	业务
+1master管理集群	管理
+1master1worker管理集群	管理
+3master高可用管理集群	管理
+3master1worker高可用管理集群	管理
+"
+v26.06,声明式组件框架-005,验证 Patch desiredVersion 触发声明式升级 DAG 并完成版本切换,特性级集成测试,P0,"F1-版本管理基础模型
+F6-组件升级插件框架
+F7-升级流程编排引擎(增强)",1. DU-IT-001 已通过;2. 已启用 declarative-upgrade;3. 目标版本 RI Valid;4. 环境已配置 UpgradePath 使 {FROM}→{TO} 可升级,"1. 记录 ClusterVersion.status.currentVersion;2. kubectl patch clusterversion {CV} --type=merge -p '{""spec"":{""desiredVersion"":""{TARGET}""}}';3. 观察 BC 出现 upgrade-ready 并执行 DAG;4. 等待升级结束;5. get clusterversion、bkecluster",1. BKECluster 注解 cvo.openfuyao.cn/upgrade-ready 出现;2. BC 执行 executeUpgradeDAG;3. 各组件按 DU-IT-007 起逐条验收;4. ClusterVersion.status.currentVersion={TARGET};5. upgrade-ready 注解清除,是,"业务集群
+""declarative-upgrade-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+
+管理集群
+""declarative-upgrade-mgmt-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+",徐尤红,徐超,"正交因子：1master业务集群	业务
+1master1worker业务集群	业务
+3master高可用业务集群	业务
+3master1worker高可用业务集群	业务
+1master管理集群	管理
+1master1worker管理集群	管理
+3master高可用管理集群	管理
+3master1worker高可用管理集群	管理
+"
+v26.06,声明式组件框架-006,验证升级 DAG 完成后 BKECluster 更新 ClusterVersion.status,特性级集成测试,P1,"F1-版本管理基础模型
+F6-组件升级插件框架
+F7-升级流程编排引擎(增强)",1. DU-IT-005 中 DAG 已执行,1. 等待 DAG 完成;2. get clusterversion status;3. get bkecluster annotations,1. status.currentVersion=spec.desiredVersion;2. status.phase=Ready（或方案终态）;3. upgrade-ready 已删除;4. BKECluster 无升级卡住,是,"业务集群
+""declarative-upgrade-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+
+管理集群
+""declarative-upgrade-mgmt-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+",徐尤红,徐超,"正交因子：1master业务集群	业务
+1master1worker业务集群	业务
+3master高可用业务集群	业务
+3master1worker高可用业务集群	业务
+1master管理集群	管理
+1master1worker管理集群	管理
+3master高可用管理集群	管理
+3master1worker高可用管理集群	管理
+"
+v26.06,声明式组件框架-007,验证升级 DAG 按拓扑批次顺序执行各组件,特性级集成测试,P1,"F1-版本管理基础模型
+F6-组件升级插件框架
+F7-升级流程编排引擎(增强)",1. DU-IT-005 已触发;2. 目标 RI spec.upgrade.components 含多组件及 dependencies;3. 可抓取 capbke 日志,1. 从 BC 日志提取 TopologicalBatches/executeComponent 顺序;2. 对照 component.yaml 依赖关系校验,1. 被依赖组件先于依赖方执行;2. 按批推进无环、无跳批;3. 日志顺序可复现,是,"业务集群
+""declarative-upgrade-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+
+管理集群
+""declarative-upgrade-mgmt-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+",徐尤红,徐超,"正交因子：1master业务集群	业务
+1master1worker业务集群	业务
+3master高可用业务集群	业务
+3master1worker高可用业务集群	业务
+1master管理集群	管理
+1master1worker管理集群	管理
+3master高可用管理集群	管理
+3master1worker高可用管理集群	管理
+"
+v26.06,声明式组件框架-008,验证 etcd inline 组件升级触发 EnsureEtcdUpgrade,特性级集成测试,P0,"F1-版本管理基础模型
+F6-组件升级插件框架
+F7-升级流程编排引擎(增强)",1. VersionContext 中 etcd current≠target;2. RI 配置 inline EnsureEtcdUpgrade;3. etcd 集群健康,1. 过滤 EnsureEtcdUpgrade 日志;2. kubectl get pods -n kube-system -l component=etcd;3. （可选）etcd 健康检查,1. 有版本差时 Execute 被调用;2. etcd 版本达 target;3. 升级过程 etcd 可用性符合方案,是,"业务集群
+""declarative-upgrade-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+
+管理集群
+""declarative-upgrade-mgmt-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+",徐尤红,徐超,"正交因子：1master业务集群	业务
+1master1worker业务集群	业务
+3master高可用业务集群	业务
+3master1worker高可用业务集群	业务
+1master管理集群	管理
+1master1worker管理集群	管理
+3master高可用管理集群	管理
+3master1worker高可用管理集群	管理
+"
+v26.06,声明式组件框架-009,验证 kubernetes-master inline 组件升级控制面版本,特性级集成测试,P0,"F1-版本管理基础模型
+F6-组件升级插件框架
+F7-升级流程编排引擎(增强)",1. RI 含 kubernetes-master + EnsureMasterUpgrade;2. 控制面节点 Ready;3. master 版本有差,1. 检查 kube-apiserver 等 Pod 版本;2. 查 EnsureMasterUpgrade 日志,1. 有差时 Phase 执行;2. 控制面版本达 target;3. 集群 API 可用,是,"业务集群
+""declarative-upgrade-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+
+管理集群
+""declarative-upgrade-mgmt-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+",徐尤红,徐超,"正交因子：1master业务集群	业务
+1master1worker业务集群	业务
+3master高可用业务集群	业务
+3master1worker高可用业务集群	业务
+1master管理集群	管理
+1master1worker管理集群	管理
+3master高可用管理集群	管理
+3master1worker高可用管理集群	管理
+"
+v26.06,声明式组件框架-010,验证 kubernetes-worker inline 组件按节点升级 worker,特性级集成测试,P0,"F1-版本管理基础模型
+F6-组件升级插件框架
+F7-升级流程编排引擎(增强)",1. RI 含 kubernetes-worker + EnsureWorkerUpgrade;2. 集群≥2 worker;3. worker 版本有差,1. 逐节点查 kubelet/节点版本;2. 查 EnsureWorkerUpgrade 日志,1. NeedExecute 为 true 时执行;2. 各 worker 达 target;3. 未全集群 worker 同时 NotReady,是,"业务集群
+""declarative-upgrade-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+
+管理集群
+""declarative-upgrade-mgmt-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+",徐尤红,徐超,"正交因子：1master业务集群	业务
+1master1worker业务集群	业务
+3master高可用业务集群	业务
+3master1worker高可用业务集群	业务
+1master管理集群	管理
+1master1worker管理集群	管理
+3master高可用管理集群	管理
+3master1worker高可用管理集群	管理
+"
+v26.06,声明式组件框架-011,验证 containerd inline 组件升级各节点 containerd 版本,特性级集成测试,P0,"F1-版本管理基础模型
+F6-组件升级插件框架
+F7-升级流程编排引擎(增强)",1. RI 含 containerd + EnsureContainerdUpgrade;2. containerd 版本有差;3. 节点 agent 正常,1. 查节点 containerd 版本或 agent 命令输出;2. 查 EnsureContainerdUpgrade 日志,1. 各节点 containerd 达 target;2. containerd 服务 active;3. 节点 Ready,是,"业务集群
+""declarative-upgrade-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+
+管理集群
+""declarative-upgrade-mgmt-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+",徐尤红,徐超,"正交因子：1master业务集群	业务
+1master1worker业务集群	业务
+3master高可用业务集群	业务
+3master1worker高可用业务集群	业务
+1master管理集群	管理
+1master1worker管理集群	管理
+3master高可用管理集群	管理
+3master1worker高可用管理集群	管理
+"
+v26.06,声明式组件框架-012,验证 provider manifest 在管理集群 Apply 成功,特性级集成测试,P0,"F1-版本管理基础模型
+F6-组件升级插件框架
+F7-升级流程编排引擎(增强)",1. **本用例仅在管理集群场景执行**（provider 只部署在管理集群，业务集群不承载 capbke provider）;2. RI 含 provider（非 inline）;3. provider 目录 YAML 非空;4. 管理集群 API 可达且为当前被升级 BKECluster 所在集群,1. 在**管理集群**触发升级（patch 管理集群 ClusterVersion.desiredVersion）;2. 检索 capbke 日志 ApplyComponent provider;3. 在**同一管理集群** get bke-provider 相关 Deployment/ConfigMap;4. 确认未在业务集群 API 上出现 provider Apply,1. 走 manifest 路径，Apply 目标为**管理集群本地**;2. 管理集群 bke-provider Deployment 镜像版本与 target 一致;3. Pod Running;4. 业务集群（若并存）无 provider 资源变更,是,"业务集群
+""declarative-upgrade-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+
+管理集群
+""declarative-upgrade-mgmt-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+",徐尤红,徐超,"正交因子：1master业务集群	业务
+1master1worker业务集群	业务
+3master高可用业务集群	业务
+3master1worker高可用业务集群	业务
+1master管理集群	管理
+1master1worker管理集群	管理
+3master高可用管理集群	管理
+3master1worker高可用管理集群	管理
+"
+v26.06,声明式组件框架-013,验证 bkeagent inline 组件升级经 EnsureAgentUpgrade 执行（类 containerd）,特性级集成测试,P0,"F1-版本管理基础模型
+F6-组件升级插件框架
+F7-升级流程编排引擎(增强)",1. RI 含 bkeagent 且 inline.handler=EnsureAgentUpgrade;2. bkeagent-deployer 版本有差;3. 业务集群可达且 agent 已 push;4. 存在 cluster-system/bkeagent-deployer DS,1. 过滤 EnsureAgentUpgrade/ResolveInlineUpgrade 日志;2. get ds bkeagent-deployer -n cluster-system;3. 查节点 Command（rolloutBKEAgent 等）;4. get bkecluster status.addonStatus,1. inline 路径非 manifest;2. DS 镜像达 target;3. 节点 Command 执行成功;4. addonStatus 中 bkeagent-deployer 版本达 target;5. 节点 agent 就绪,是,"业务集群
+""declarative-upgrade-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+
+管理集群
+""declarative-upgrade-mgmt-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+",徐尤红,徐超,"正交因子：1master业务集群	业务
+1master1worker业务集群	业务
+3master高可用业务集群	业务
+3master1worker高可用业务集群	业务
+1master管理集群	管理
+1master1worker管理集群	管理
+3master高可用管理集群	管理
+3master1worker高可用管理集群	管理
+"
+v26.06,声明式组件框架-014,验证 coredns manifest 组件在业务集群 Apply 成功,特性级集成测试,P0,"F1-版本管理基础模型
+F6-组件升级插件框架
+F7-升级流程编排引擎(增强)",1. RI 含 coredns（无 inline）;2. coredns YAML 非空;3. 业务集群 API 可达,1. 过滤 ApplyComponent coredns;2. 业务集群 get coredns 相关 workload,1. manifest + RemoteClientByBKECluster;2. 资源版本达 target;3. Pod Ready;4. DNS 解析正常,是,"业务集群
+""declarative-upgrade-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+
+管理集群
+""declarative-upgrade-mgmt-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+",徐尤红,徐超,"正交因子：1master业务集群	业务
+1master1worker业务集群	业务
+3master高可用业务集群	业务
+3master1worker高可用业务集群	业务
+1master管理集群	管理
+1master1worker管理集群	管理
+3master高可用管理集群	管理
+3master1worker高可用管理集群	管理
+"
+v26.06,声明式组件框架-015,验证组件 dependencies 声明时后序组件不早于前序执行,特性级集成测试,P2,"F1-版本管理基础模型
+F6-组件升级插件框架
+F7-升级流程编排引擎(增强)",1. component.yaml 中 A 依赖 B;2. RI 同时包含 A、B,1. 记录 executeComponent 时间线;2. 对照依赖图,1. B 所在批不晚于 A;2. 日志无 A 先于 B 执行,是,"业务集群
+""declarative-upgrade-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+
+管理集群
+""declarative-upgrade-mgmt-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+",徐尤红,徐超,"正交因子：1master业务集群	业务
+1master1worker业务集群	业务
+3master高可用业务集群	业务
+3master1worker高可用业务集群	业务
+1master管理集群	管理
+1master1worker管理集群	管理
+3master高可用管理集群	管理
+3master1worker高可用管理集群	管理
+"
+v26.06,声明式组件框架-016,验证某组件 current 与 target 相同时 NeedExecute 跳过该组件升级,特性级集成测试,P2,"F1-版本管理基础模型
+F6-组件升级插件框架
+F7-升级流程编排引擎(增强)",1. 构造仅部分组件版本变化;2. 某组件（如 coredns）VersionContext current==target,1. 过滤该组件 Phase/Apply 日志;2. 对比资源是否无变更,1. NeedExecute 返回 false;2. 无该组件 Execute/Apply;3. 其它有版本差组件仍升级,是,"业务集群
+""declarative-upgrade-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+
+管理集群
+""declarative-upgrade-mgmt-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+",徐尤红,徐超,"正交因子：1master业务集群	业务
+1master1worker业务集群	业务
+3master高可用业务集群	业务
+3master1worker高可用业务集群	业务
+1master管理集群	管理
+1master1worker管理集群	管理
+3master高可用管理集群	管理
+3master1worker高可用管理集群	管理
+"
+v26.06,声明式组件框架-017,验证 kube-proxy manifest 在目标集群 Apply 成功,特性级集成测试,P0,"F1-版本管理基础模型
+F6-组件升级插件框架
+F7-升级流程编排引擎(增强)","1. RI 含 kube-proxy-upgrade（非 inline，manifest 路径，见 pkg/upgrade/catalog.go）
+2. components/kube-proxy/** YAML 非空（DaemonSet/ConfigMap/RBAC 等）
+3. 被升级集群 API 可达
+4. VersionContext 中 kube-proxy 或组件版本 current≠target","1. 检索 capbke 日志 ApplyComponent kube-proxy
+2. 在被升级集群 get ds/kube-proxy -n kube-system -o wide
+3. get cm kube-proxy -n kube-system -o yaml（config.conf）
+4. 对比镜像 tag/配置与 target 一致
+5. 可选：创建 ClusterIP Service 验证跨节点转发","1. 走 manifest + ClusterApplier.ApplyComponent（非 inline）
+2. 在**被升级集群**本地 Apply
+3. kube-proxy DaemonSet 各节点 Pod Running
+4. 镜像/ConfigMap 版本与 release bundle target 一致
+5. 升级后 Service 流量转发正常、无持续 CrashLoop",是,"业务集群
+""declarative-upgrade-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+
+管理集群
+""declarative-upgrade-mgmt-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+",徐尤红,徐超,"正交因子：1master业务集群	业务
+1master1worker业务集群	业务
+3master高可用业务集群	业务
+3master1worker高可用业务集群	业务
+1master管理集群	管理
+1master1worker管理集群	管理
+3master高可用管理集群	管理
+3master1worker高可用管理集群	管理
+"
+v26.06,声明式组件框架-018,验证 calico manifest 在目标集群 Apply 成功,特性级集成测试,P0,"F1-版本管理基础模型
+F6-组件升级插件框架
+F7-升级流程编排引擎(增强)","1. RI 含 calico-upgrade（非 inline，manifest 路径，见 pkg/upgrade/catalog.go）
+2. components/caliao/** YAML 非空（DaemonSet/ConfigMap/RBAC 等）
+3. 被升级集群 API 可达
+4. VersionContext 中 calico 或组件版本 current≠target","1. 检索 capbke 日志 ApplyComponent calico
+2. 在被升级集群 get ds/calico -n kube-system -o wide
+3. 对比镜像 tag/配置与 target 一致","1. 走 manifest + ClusterApplier.ApplyComponent（非 inline）
+2. 在**被升级集群**本地 Apply
+3. kube-proxy DaemonSet 各节点 Pod Running
+4. 镜像/ConfigMap 版本与 release bundle target 一致
+5. 升级后 Service 流量转发正常、无持续 CrashLoop",是,"业务集群
+""declarative-upgrade-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+
+管理集群
+""declarative-upgrade-mgmt-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""single-upgrade""
+
+",徐尤红,徐超,"正交因子：1master业务集群	业务
+1master1worker业务集群	业务
+3master高可用业务集群	业务
+3master1worker高可用业务集群	业务
+1master管理集群	管理
+1master1worker管理集群	管理
+3master高可用管理集群	管理
+3master1worker高可用管理集群	管理
+"
+v26.06,声明式组件框架-019,验证跳版本两跳升级,特性级集成测试,P0,"F1-版本管理基础模型
+F6-组件升级插件框架
+F7-升级流程编排引擎(增强)",1. current={INSTALL_VER}，Ready；2. UP 含 INSTALL→HOP1→TARGET；3. 各 ri 在 OCI，且 HOP1 与 TARGET 的 upgrade.components 有差异；,1. 仅 patch 一次 desired={TARGET_VER}；2. 第一跳：记录 upgrade-ready/path，等 DAG，抓 components/batches；3. 跳间：确认注解清除、CV 再调和；4. 第二跳：无再 patch 即 upgrade-ready=TARGET，等 DAG，再抓日志；5. get cv/bc yaml,1. 两跳路径：hop1→hop2，history 与终态 Ready；2. CompleteUpgradeHop 后 CV 自动下一跳，无并发双 DAG；3. 每跳 DAG 与当跳 RI 一致、不混 bundle，依赖顺序正确,是,"业务集群
+""declarative-upgrade-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""multi-upgrade""
+
+
+管理集群
+""declarative-upgrade-mgmt-upgrade"", ""post-init"", ""offline-only"", ""custom-repo"", ""multi-upgrade""
+",徐尤红,徐超,"正交因子：1master业务集群	业务
+1master1worker业务集群	业务
+3master高可用业务集群	业务
+3master1worker高可用业务集群	业务
+1master管理集群	管理
+1master1worker管理集群	管理
+3master高可用管理集群	管理
+3master1worker高可用管理集群	管理
+"
+v26.06,声明式组件框架-020,验证v26.03版本业务集群升级到v26.06版本,特性级集成测试,P0,平滑升级方案（旧版到新版）,部署的v26.03低版本业务集群，升级到高版本,"1、引导集群上apply加入4个新的crd和1个变更的crd
+2、引导集群上加入webhook和clusterRole
+3、引导集群上升级调谐器
+4、引导集群上edit编辑cv触发升级","1、加入成功
+2、加入成功
+3、调谐器升级成功，且5min内会出现cv和up和ri资源，且均正常状态
+4、升级操作成功",否,,徐尤红,徐超,"正交因子：1master业务集群	业务
+1master1worker业务集群	业务
+3master高可用业务集群	业务
+3master1worker高可用业务集群	业务
+1master管理集群	管理
+1master1worker管理集群	管理
+3master高可用管理集群	管理
+3master1worker高可用管理集群	管理
+"
+v26.06,声明式组件框架-021,验证v26.03版本管理集群升级到v26.06版本,特性级集成测试,P0,平滑升级方案（旧版到新版）,部署的v26.03低版本管理集群，升级到高版本,"1、管理集群上apply加入4个新的crd和1个变更的crd
+2、管理集群上加入webhook和clusterRole
+3、管理集群上升级调谐器
+4、管理集群上edit编辑cv触发升级","1、加入成功
+2、加入成功
+3、调谐器升级成功，且5min内会出现cv和up和ri资源，且均正常状态
+4、升级操作成功",否,,徐尤红,徐超,"正交因子：1master业务集群	业务
+1master1worker业务集群	业务
+3master高可用业务集群	业务
+3master1worker高可用业务集群	业务
+1master管理集群	管理
+1master1worker管理集群	管理
+3master高可用管理集群	管理
+3master1worker高可用管理集群	管理
+"
+v26.06,验证bke-controller-manage部署后UpgradePath控制器就绪,升级路径_FIT_1,"F3-支持版本升级路径规划及动态管理
+",特性级集成测试,P0,"1、bke-controller-manage pod正常运行且可访问 OCI 镜像仓库
+
+2、cluster-system 命名空间存在 bke-config ConfigMap（含镜像仓库配置）
+
+3、bke-controller-manage启用 UpgradePath Reconciler 与 OCI DigestMonitor（EnableOCIDigestMonitor=true）","1、执行 kubectl get pods -n <ns> 确认 bke-controller-manage Pod 为 Running
+
+2、执行 kubectl get crd upgradepaths.config.openfuyao.com 确认 CRD 已注册
+
+3、查看 bke-controller-manage 日志，确认出现 digest monitor 与 upgradepath controller 启动关键字，见结果3","1. bke-controller-manage Pod 状态为 Running
+
+2. upgradepaths.config.openfuyao.com CRD 存在
+
+3. 日志含 upgrade path digest monitor 启动与 upgradepath controller 注册成功信息",是,,罗龙,徐超,设计方法:场景法; 
+v26.06,验证DigestMonitor首次同步创建UpgradePath CR,升级路径_FIT_2,"F3-支持版本升级路径规划及动态管理
+",特性级集成测试,P0,"1、满足 FIT_1 前置条件
+
+2、OCI 仓库可访问 upgrade-path:latest 镜像且镜像内含合法 paths.yaml
+
+3、集群内尚无 UpgradePath CR","1、等待 DigestMonitor 首次轮询完成（默认间隔 5 分钟，可缩短 OCIDigestCheckInterval 加速）
+
+2、执行 kubectl get upgradepath -o wide
+
+3、执行 kubectl get upgradepath <name> -o yaml，检查 spec 与 annotation","1. 集群内自动创建 1 个 UpgradePath CR（paths.yaml 未指定 metadata.name 时为 openfuyao-upgrade-paths）
+
+2. metadata.annotations[config.openfuyao.com/oci-digest] 为非空 digest 值
+
+3. spec.paths 与 OCI 镜像 paths.yaml 内容一致",是,,罗龙,徐超,设计方法:场景法; 
+v26.06,验证UpgradePath合法规则加载后status为Active,升级路径_FIT_3,"F3-支持版本升级路径规划及动态管理
+",特性级集成测试,P0,"1、满足 FIT_2 前置条件或已存在合法 UpgradePath CR
+
+2、UpgradePath spec.paths 为无环有向图（示例：v26.05→v26.06）","1、确认 UpgradePath Reconciler 已完成调谐
+
+2、执行 kubectl get upgradepath <name> -o yaml","1. status.phase=Active
+
+2. status.conditions 中 type=Validated 、 status=True、reason=ValidRules
+
+3. status.pathCount 等于 len(spec.paths)
+
+4. status.lastDigest 与 annotations[config.openfuyao.com/oci-digest] 一致",是,,罗龙,徐超,设计方法:状态迁移法; 
+v26.06,验证ClusterVersion单跳合法升级写入upgrade-ready,升级路径_FIT_4,"F3-支持版本升级路径规划及动态管理
+",特性级集成测试,P0,"0、使用自定义镜像仓初始化引导集群（bke init --otherRepo=<自定义镜像仓地址>），按照要求构造upgradepath镜像并推送到自定义仓库
+1、UpgradePath status.phase=Active 且存在边v26.05→v26.06（blocked=false）
+
+2、目标命名空间存在 BKECluster 与关联 ClusterVersion
+
+3、ClusterVersion.status.currentVersion=v26.05，对应 ReleaseImage 已 Valid
+","1、执行 kubectl patch clusterversion <cv> --type=merge -p '{""spec"":{""desiredVersion"":""v26.06""}}'
+
+2、等待 ClusterVersion Reconciler 调谐完成", ClusterVersion 产生 UpgradeReady Normal 事件且无 UpgradePathBlocked 警告事件,是,,罗龙,徐超,设计方法:场景法; 
+v26.06,验证ClusterVersion多跳升级路径,升级路径_FIT_5,"F3-支持版本升级路径规划及动态管理
+",特性级集成测试,P0,"0、使用自定义镜像仓初始化引导集群（bke init --otherRepo=<自定义镜像仓地址>）按照要求构造upgradepath镜像并推送到自定义仓库
+1、UpgradePath status.phase=Active
+
+2、spec.paths 同时存在 v26.05→v26.06、v26.06→v26.07
+
+3、ClusterVersion.status.currentVersion=v26.05","1、patch ClusterVersion.spec.desiredVersion=v26.07
+
+2、等待调谐完成
+",查看cv的upgradeHistory，包含两次升级历史,是,,罗龙,徐超,设计方法:场景法; 
+v26.06,验证OCI digest变更触发UpgradePath spec更新,升级路径_FIT_6,"F3-支持版本升级路径规划及动态管理
+",特性级集成测试,P1,"1、满足 FIT_2 前置条件、自定义仓初始化引导节点
+
+2、可推送新版 upgrade-path OCI 镜像（paths.yaml 新增边）
+
+3、记录当前 UpgradePath annotations[oci-digest] 旧值","1、构造并推送新 digest 的 upgrade-path:latest 到 OCI 仓库
+
+2、等待 DigestMonitor 下一次轮询
+
+3、执行 kubectl get upgradepath <name> -o yaml，对比 spec.paths 与 digest 注解","1. annotations[config.openfuyao.com/oci-digest] 更新为新 digest
+
+2. spec.paths 包含新增边
+3. UpgradePath Reconciler 调谐后 status.phase=Active、pathCount 递增",否,,罗龙,徐超,设计方法:状态迁移法; 
+v26.06,验证UpgradePath CR缺失时仍从OCI重同步,升级路径_FIT_7,"F3-支持版本升级路径规划及动态管理
+",特性级集成测试,P1,"1、UpgradePath CR 曾由 DigestMonitor 创建且 OCI digest 未变化
+
+2、DigestMonitor 仍在运行","1、执行 kubectl delete upgradepath <name>
+
+2、等待 DigestMonitor 下一次轮询（digest 未变场景）
+
+3、执行 kubectl get upgradepath","1. UpgradePath CR 被重新创建
+
+2. spec 内容与 OCI paths.yaml 一致
+
+3. capbke 日志含 ""UpgradePath CR missing, resyncing from OCI despite unchanged digest""",是,,罗龙,徐超,设计方法:错误推测法; 
+v26.06,验证bke-config离线模式解析upgrade-path OCI引用,升级路径_FIT_8,"F3-支持版本升级路径规划及动态管理
+",特性级集成测试,P1,"1、离线包包含upgradePath镜像
+2、离线场景初始化引导节点（bke init）
+","1、等待 DigestMonitor 重新解析 OCI refs
+
+2、查看 capbke 日志中 pulling upgrade path OCI image 的 ociRef 列表，见结果1","1. 依次尝试 domain:port/kubernetes/upgrade-path:latest 与 host:port/kubernetes/upgrade-path:latest
+
+2. 任一 ref 拉取成功后 UpgradePath CR 同步成功",是,,罗龙,徐超,设计方法:等价类划分; 
+v26.06,验证bke-config otherRepo模式解析OCI引用,升级路径_FIT_9,"F3-支持版本升级路径规划及动态管理
+",特性级集成测试,P1,"1、自定义仓中包含upgradepath镜像
+2、自定义镜像仓初始化引导节点(bke init --otherRepo=<自定义镜像仓地址>)","1、等待 DigestMonitor 重新解析
+
+2、检查日志 ociRef，见结果1","1. ociRef 优先为 otherRepo 域名地址（含 prefix openfuyao）
+
+2. 备选 otherRepoIp 地址可拉取时 CR 同步成功",是,,罗龙,徐超,设计方法:等价类划分;
+v26.06,验证onlineImage模式回退默认upgrade-path引用,升级路径_FIT_10,"F3-支持版本升级路径规划及动态管理
+",特性级集成测试,P1,1、在线模式初始化引导节点（bke init --onlineimage=cr.openfuyao.cn/...）,"1、等待 DigestMonitor 解析 OCI refs
+
+2、检查实际使用的 ociRef，见结果1","1. 回退使用 DefaultUpgradePathOCIRef()=cr.openfuyao.cn/openfuyao/upgrade-path:latest
+
+2. UpgradePath CR 仍可同步成功",是,,罗龙,徐超,设计方法:等价类划分; 
+v26.06,验证Webhook拒绝创建第二个UpgradePath CR,升级路径_FIT_11,"F3-支持版本升级路径规划及动态管理
+",特性级集成测试,P2,"1、集群已存在 1 个 UpgradePath CR（任意 name）
+
+2、capbke UpgradePath Validating Webhook 已启用","1、准备第二个 UpgradePath yaml（metadata.name 不同）
+
+2、执行 kubectl apply -f second-up.yaml
+
+3、检查返回错误，见结果1","1. API Server 拒绝创建，错误信息含 only one UpgradePath CR is allowed per cluster
+
+2. 错误信息包含已有 CR 名称
+
+3. kubectl get upgradepath 仍仅 1 条记录",是,,罗龙,徐超,设计方法:等价类划分; 
+v26.06,验证digest与status未变时跳过重复status写入,升级路径_FIT_12,"F3-支持版本升级路径规划及动态管理
+",特性级集成测试,P2,1、UpgradePath CR status 已与 spec 同步（phase=Active、lastDigest 匹配、pathCount 正确）,"1、记录 UpgradePath.status.lastCheckedAt 当前值
+
+2、连续触发 UpgradePath Reconciler 调谐 2 次（如 等待 resync）
+
+3、再次读取 lastCheckedAt","1. status.lastCheckedAt 第二次调谐后保持不变
+
+2. status.resourceVersion 无不必要变更（或日志含 status unchanged skipping patch）
+
+3. status.conditions 仍仅 1 条 Validated 记录",是,,罗龙,徐超,设计方法:边界值分析; 
+v26.06,验证UpgradePath空paths仅versions仍可Active,升级路径_FIT_13,"F3-支持版本升级路径规划及动态管理
+",特性级集成测试,P2,"1、upgradepath的paths.yaml中的  spec.paths=[] 且 spec.versions 含 installable 版本
+2、正常拉取upgradePath的OCI镜像","1、等待 Reconciler 调谐
+
+2、执行 kubectl get upgradepath <name> -o yaml","1. status.phase=Active
+
+2. status.pathCount=0
+",否,,罗龙,徐超,设计方法:边界值分析;
+v26.06,安装后自动创建CV和RI,CV&RI-DT-01,,特性级集成测试,P0,业务集群已完成安装,"1、读取ClusterVersion
+2、取spec.desiredVersion
+3、列出同namespace下所有ReleaseImage
+4、找到spec.version==desiredVersion的RI ",RI status.phase==Valid,是,,张庆伟,徐超,
+v26.06,ClusterReady后刪除RI不重建,CV&RI-DT-02,,特性级集成测试,P1,"集群ClusterReady,namespace内至少一个RI","1、取第一个RI并kubectl delete
+2、每15s轮询RI列表，持续3min
+
+",RI的数量始终为0,是,,张庆伟,徐超,
+v26.06,声明式升级预检,CV&RI-DT-03,,特性级集成测试,P0,"声明式target-version已经设置，目标版本OCI可达，
+UpgradePath Active","1、Patch CV spec.desiredVersion为目标版本
+2、等待RI phase=Valid
+3、读取BKECluster,检查注解","用戶patch desiredVersion后，
+CV驱动预检并写BC注解，BC注解cvo.openfuyao.cn/upgrade-ready==DECLARETIVER_TARGET_VERSION",是,,张庆伟,徐超,
+v26.06,UpgradePath blocked precheck失败,CV&RI-DT-04,,特性级集成测试,P0,"管理集群可访问，BC/CV存在，当前版本不等于声明式目标版本，
+UpgradePath为Active且包含对应的current->target升级边","1、将pacth UP目标 标记blocked:true
+2、patch CV desiredVersion
+","1、CV precheckedFailed,
+BC 无upgrade-ready",是,,张庆伟,徐超,
+v26.06,显示可升级版本列表,upgrade_compatibility_1,,特性级集成测试,P0,"1.使用自定义镜像仓初始化引导集群（bke init --otherRepo=<自定义镜像仓地址>）按照要求构造upgradepath镜像并推送到自定义仓库
+2.已安装引导集群/管理集群
+3.可访问且已推送安装版本","1.打开集群生命周期管理
+2.选中某个集群
+3.点击升级
+4.下拉选择升级版本","1.正常显示可升级的版本列表
+2.且可升级版本>当前版本",是,,王艺楷,徐超,
+v26.06,显示可安装版本列表,upgrade_compatibility_2,,特性级集成测试,P0,"1.使用自定义镜像仓初始化引导集群（bke init --otherRepo=<自定义镜像仓地址>）按照要求构造upgradepath镜像并推送到自定义仓库
+2.已安装引导集群/管理集群
+3.可访问且已推送安装版本","1.登录集群生命周期管理
+2.点击新增集群
+3.下拉选择要安装的openfuyao版本","1.正常显示可安装的版本列表
+2.且可安装版本>当前版本",是,,王艺楷,徐超,
+v26.06,安装以前版本,upgrade_compatibility_3,,特性级集成测试,P0,"安装其他版本,不需要自定义仓","1.选择例如v26.03
+2.安装","1.正常安装版本<latest版本
+2.各项功能正常使用",否,,王艺楷,徐超,
+v26.06,引导集群升级业务集群,upgrade_compatibility_4,,特性级集成测试,P0,"1.使用自定义镜像仓初始化引导集群（bke init --otherRepo=<自定义镜像仓地址>）按照要求构造upgradepath镜像并推送到自定义仓库
+2.已安装引导集群和业务集群
+3.可访问且已推送可升级版本","1.打开集群生命周期管理
+2.选中某个集群
+3.点击升级
+4.下拉选择升级版本
+5.升级","1.触发业务集群升级
+2.升级后的业务集群正常使用",是,,王艺楷,徐超,
+v26.06,管理集群升级管理集群,upgrade_compatibility_5,,特性级集成测试,P0,"1.使用自定义镜像仓初始化引导集群（bke init --otherRepo=<自定义镜像仓地址>）按照要求构造upgradepath镜像并推送到自定义仓库
+2.已安装管理集群
+3.可访问且已推送可升级版本","1.打开集群生命周期管理
+2.选中某个集群
+3.点击升级
+4.下拉选择升级版本
+5.升级","1.触发管理集群升级
+2.升级后的管理集群正常使用",是,,王艺楷,徐超,
+v26.06,管理集群升级业务集群,upgrade_compatibility_6,,特性级集成测试,P0,"1.使用自定义镜像仓初始化引导集群（bke init --otherRepo=<自定义镜像仓地址>）按照要求构造upgradepath镜像并推送到自定义仓库
+2.已安装管理集群和业务集群
+3.可访问且已推送可升级版本","1.打开集群生命周期管理
+2.选中某个集群
+3.点击升级
+4.下拉选择升级版本
+5.升级","1.触发业务集群升级
+2.升级后的业务集群正常使用",是,,王艺楷,徐超,
