@@ -1,0 +1,4802 @@
+apiVersion: knowledge.openfuyao.io/v1alpha1
+kind: FailureModeGraph
+metadata:
+  name: openfuyao-install-deploy-failure-mode-graph
+  version: 0.1.0
+  status: draft
+  generatedAt: '2026-07-20'
+  sourceDigest: sha256:dca36c77443e243e87d6a8337c26de0dd58f8d5e939e4d2c9d820d369a5b5841
+semantics:
+  edgeType: candidate-association
+  causal: false
+  description: 邻接关系表示两个 Failure Mode 值得联合检查，不表示已确认因果关系。正式结论必须读取原 FM 并结合目标代码、配置、日志或测试验证。
+  scoreWeights:
+    sharedRepository: 6
+    sharedComponent: 4
+    sharedLifecycle: 3
+    sharedDeploymentMode: 2
+    sharedVersion: 3
+    sharedKeyword: 1
+    sameCategory: 1
+  minimumScore: 4
+  maxNeighborsPerFailureMode: 6
+statistics:
+  failureModeCount: 58
+  directedAssociationCount: 337
+  lifecycleCount: 11
+  componentCount: 67
+  repositoryCount: 3
+  deploymentModeCount: 5
+  versionCount: 10
+indexes:
+  lifecycle:
+    addon-install:
+    - FM-DEPLOY-025-CALICO-COREDNS-INSTALL-ORDER-RACE
+    - FM-DEPLOY-047-ADDON-HEALTH-CHECK-MISMATCH
+    - FM-DEPLOY-057-CALICO-SEGFAULT-ON-KYLIN-GLIBC
+    artifact-preparation:
+    - FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+    - FM-DEPLOY-021-UNPINNED-COMPONENT-VERSION-PULLS-LATEST
+    - FM-DEPLOY-035-CHARTREPO-CRD-VERSION-SKEW
+    bootstrap:
+    - FM-DEPLOY-005-NFS-PORT-CONFLICT
+    - FM-DEPLOY-009-OFFLINE-COREDNS-IMAGE-UNAVAILABLE
+    - FM-DEPLOY-012-AUTO-IP-SELECTS-WRONG-NETWORK
+    - FM-DEPLOY-014-COREDNS-SELF-FORWARD-LOOP
+    - FM-DEPLOY-016-REGISTRY-ENDPOINT-CHANGES-AFTER-RESTART
+    - FM-DEPLOY-021-UNPINNED-COMPONENT-VERSION-PULLS-LATEST
+    - FM-DEPLOY-040-K3S-RESTART-LOSES-REQUIRED-STATE
+    - FM-DEPLOY-042-REGISTRY-RESTART-FAILS-WITHOUT-SECRET
+    - FM-DEPLOY-050-STALE-K3S-CONTAINER-BLOCKS-BOOTSTRAP
+    management-plane-install:
+    - FM-DEPLOY-019-PRIVATE-REGISTRY-AUTH-CONFIG-MISSING
+    - FM-DEPLOY-031-SELF-MANAGEMENT-STATECODE-RACE
+    - FM-DEPLOY-032-USER-POST-ACTION-NOT-EXECUTED-ON-ALL-NODES
+    - FM-DEPLOY-046-NODE-IDENTITY-DRIFT-BLOCKS-SELF-MANAGEMENT
+    - FM-DEPLOY-048-PHASESTATUS-CONCURRENT-MUTATION-PANIC
+    - FM-DEPLOY-053-VAR-FILESYSTEM-EXHAUSTION-BREAKS-RECONCILIATION
+    - FM-DEPLOY-056-LAUNCHER-REMOVED-BEFORE-AGENT-READY
+    - FM-DEPLOY-058-AGENT-LISTENER-SWITCH-INTERRUPTS-POSTACTION
+    operations:
+    - FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    - FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC
+    - FM-DEPLOY-010-FORWARD-POLICY-DROPS-TRAFFIC
+    - FM-DEPLOY-016-REGISTRY-ENDPOINT-CHANGES-AFTER-RESTART
+    - FM-DEPLOY-017-REGISTRY-CERT-DELETED-WITH-DOCKER
+    - FM-DEPLOY-040-K3S-RESTART-LOSES-REQUIRED-STATE
+    - FM-DEPLOY-042-REGISTRY-RESTART-FAILS-WITHOUT-SECRET
+    - FM-DEPLOY-049-CERTIFICATE-CHAIN-ROOT-CA-MISMATCH
+    - FM-DEPLOY-053-VAR-FILESYSTEM-EXHAUSTION-BREAKS-RECONCILIATION
+    - FM-DEPLOY-055-ADMIN-KUBECONFIG-BYPASSES-HA-ENDPOINT
+    precheck:
+    - FM-DEPLOY-005-NFS-PORT-CONFLICT
+    - FM-DEPLOY-011-MISSING-DEFAULT-ROUTE-BREAKS-CLUSTERIP
+    - FM-DEPLOY-015-CLOCK-SKEW-BREAKS-CERTIFICATE-COMMUNICATION
+    scale-in:
+    - FM-DEPLOY-034-SCALE-IN-DELETES-WRONG-NODE
+    - FM-DEPLOY-044-SCALEOUT-REPLICAS-NOT-RESTORED
+    - FM-DEPLOY-048-PHASESTATUS-CONCURRENT-MUTATION-PANIC
+    scale-out:
+    - FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    - FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC
+    - FM-DEPLOY-010-FORWARD-POLICY-DROPS-TRAFFIC
+    - FM-DEPLOY-026-BKENODE-PATCH-CONFLICT
+    - FM-DEPLOY-033-DOWN-NODE-BLOCKS-SCALE-OUT
+    - FM-DEPLOY-036-AGENT-STATUS-USES-INCOMPLETE-PING-SAMPLE
+    - FM-DEPLOY-041-FRONTEND-REJECTS-VALID-SCALEOUT-IP
+    - FM-DEPLOY-044-SCALEOUT-REPLICAS-NOT-RESTORED
+    - FM-DEPLOY-045-MIXED-ARCH-AGENT-BINARY-RACE
+    - FM-DEPLOY-048-PHASESTATUS-CONCURRENT-MUTATION-PANIC
+    - FM-DEPLOY-051-FAILED-NODE-STATUS-REMAINS-INITIALIZING
+    - FM-DEPLOY-053-VAR-FILESYSTEM-EXHAUSTION-BREAKS-RECONCILIATION
+    - FM-DEPLOY-054-STALE-MACHINE-RESOURCE-BLOCKS-SCALEOUT
+    uninstall:
+    - FM-DEPLOY-018-RESET-LEAVES-DUPLICATE-BKEAGENT
+    - FM-DEPLOY-020-SECURITY-AGENT-BLOCKS-CONTAINERD-UNMOUNT
+    - FM-DEPLOY-024-BALANCED-IP-NOT-CLEANED
+    upgrade:
+    - FM-DEPLOY-022-OFFLINE-UPGRADE-VERSION-LIST-EMPTY
+    - FM-DEPLOY-023-OFFLINE-PATCH-SYNC-FAILS
+    - FM-DEPLOY-028-UPGRADE-SKIPS-INIT-CONTAINERS
+    - FM-DEPLOY-030-BKEAGENT-DEPLOYER-OOM-DURING-COPY
+    - FM-DEPLOY-037-ETCD-VERSION-MISMATCH-BLOCKS-UPGRADE
+    - FM-DEPLOY-048-PHASESTATUS-CONCURRENT-MUTATION-PANIC
+    workload-cluster-install:
+    - FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED
+    - FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+    - FM-DEPLOY-003-CUSTOM-CERT-CONFIG-IGNORED
+    - FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    - FM-DEPLOY-008-KUBELET-FAILURE-STATE-STUCK
+    - FM-DEPLOY-011-MISSING-DEFAULT-ROUTE-BREAKS-CLUSTERIP
+    - FM-DEPLOY-012-AUTO-IP-SELECTS-WRONG-NETWORK
+    - FM-DEPLOY-013-KUBELET-NODE-IP-MISSELECTED
+    - FM-DEPLOY-014-COREDNS-SELF-FORWARD-LOOP
+    - FM-DEPLOY-015-CLOCK-SKEW-BREAKS-CERTIFICATE-COMMUNICATION
+    - FM-DEPLOY-018-RESET-LEAVES-DUPLICATE-BKEAGENT
+    - FM-DEPLOY-020-SECURITY-AGENT-BLOCKS-CONTAINERD-UNMOUNT
+    - FM-DEPLOY-024-BALANCED-IP-NOT-CLEANED
+    - FM-DEPLOY-026-BKENODE-PATCH-CONFLICT
+    - FM-DEPLOY-027-POSTCHECK-SKIPS-BOOTSTRAP-NODES
+    - FM-DEPLOY-029-PREPOST-OPERATIONS-LACK-RBAC
+    - FM-DEPLOY-035-CHARTREPO-CRD-VERSION-SKEW
+    - FM-DEPLOY-038-RETRY-LIMIT-NOT-ENFORCED
+    - FM-DEPLOY-039-FAILED-WORKER-NOT-MARKED-NEEDSKIP
+    - FM-DEPLOY-043-MALFORMED-SUDO-ARCH-COMMAND
+    - FM-DEPLOY-045-MIXED-ARCH-AGENT-BINARY-RACE
+    - FM-DEPLOY-047-ADDON-HEALTH-CHECK-MISMATCH
+    - FM-DEPLOY-048-PHASESTATUS-CONCURRENT-MUTATION-PANIC
+    - FM-DEPLOY-049-CERTIFICATE-CHAIN-ROOT-CA-MISMATCH
+    - FM-DEPLOY-052-LEADER-ELECTION-RENEWAL-TRANSIENT-RESTART
+    - FM-DEPLOY-055-ADMIN-KUBECONFIG-BYPASSES-HA-ENDPOINT
+  components:
+    BKECluster:
+    - FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    - FM-DEPLOY-018-RESET-LEAVES-DUPLICATE-BKEAGENT
+    - FM-DEPLOY-036-AGENT-STATUS-USES-INCOMPLETE-PING-SAMPLE
+    - FM-DEPLOY-047-ADDON-HEALTH-CHECK-MISMATCH
+    - FM-DEPLOY-048-PHASESTATUS-CONCURRENT-MUTATION-PANIC
+    BKEMachine:
+    - FM-DEPLOY-054-STALE-MACHINE-RESOURCE-BLOCKS-SCALEOUT
+    BKENode:
+    - FM-DEPLOY-026-BKENODE-PATCH-CONFLICT
+    - FM-DEPLOY-031-SELF-MANAGEMENT-STATECODE-RACE
+    - FM-DEPLOY-046-NODE-IDENTITY-DRIFT-BLOCKS-SELF-MANAGEMENT
+    - FM-DEPLOY-051-FAILED-NODE-STATUS-REMAINS-INITIALIZING
+    - FM-DEPLOY-054-STALE-MACHINE-RESOURCE-BLOCKS-SCALEOUT
+    Calico:
+    - FM-DEPLOY-047-ADDON-HEALTH-CHECK-MISMATCH
+    CoreDNS:
+    - FM-DEPLOY-047-ADDON-HEALTH-CHECK-MISMATCH
+    EnsureCerts:
+    - FM-DEPLOY-003-CUSTOM-CERT-CONFIG-IGNORED
+    EnsureMasterInit:
+    - FM-DEPLOY-038-RETRY-LIMIT-NOT-ENFORCED
+    EnsureWorkerJoin:
+    - FM-DEPLOY-039-FAILED-WORKER-NOT-MARKED-NEEDSKIP
+    F5:
+    - FM-DEPLOY-055-ADMIN-KUBECONFIG-BYPASSES-HA-ENDPOINT
+    Machine:
+    - FM-DEPLOY-034-SCALE-IN-DELETES-WRONG-NODE
+    - FM-DEPLOY-054-STALE-MACHINE-RESOURCE-BLOCKS-SCALEOUT
+    MachineDeployment:
+    - FM-DEPLOY-034-SCALE-IN-DELETES-WRONG-NODE
+    - FM-DEPLOY-044-SCALEOUT-REPLICAS-NOT-RESTORED
+    - FM-DEPLOY-054-STALE-MACHINE-RESOURCE-BLOCKS-SCALEOUT
+    NetworkManager:
+    - FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    RBAC:
+    - FM-DEPLOY-029-PREPOST-OPERATIONS-LACK-RBAC
+    ServiceAccount:
+    - FM-DEPLOY-049-CERTIFICATE-CHAIN-ROOT-CA-MISMATCH
+    admin.conf:
+    - FM-DEPLOY-055-ADMIN-KUBECONFIG-BYPASSES-HA-ENDPOINT
+    artifact-downloader:
+    - FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+    balanced-ip:
+    - FM-DEPLOY-024-BALANCED-IP-NOT-CLEANED
+    bke-controller-manager:
+    - FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC
+    - FM-DEPLOY-048-PHASESTATUS-CONCURRENT-MUTATION-PANIC
+    - FM-DEPLOY-053-VAR-FILESYSTEM-EXHAUSTION-BREAKS-RECONCILIATION
+    bke-manifests:
+    - FM-DEPLOY-021-UNPINNED-COMPONENT-VERSION-PULLS-LATEST
+    bkeadm:
+    - FM-DEPLOY-005-NFS-PORT-CONFLICT
+    - FM-DEPLOY-012-AUTO-IP-SELECTS-WRONG-NETWORK
+    - FM-DEPLOY-018-RESET-LEAVES-DUPLICATE-BKEAGENT
+    - FM-DEPLOY-021-UNPINNED-COMPONENT-VERSION-PULLS-LATEST
+    - FM-DEPLOY-035-CHARTREPO-CRD-VERSION-SKEW
+    - FM-DEPLOY-050-STALE-K3S-CONTAINER-BLOCKS-BOOTSTRAP
+    bkeagent:
+    - FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    - FM-DEPLOY-015-CLOCK-SKEW-BREAKS-CERTIFICATE-COMMUNICATION
+    - FM-DEPLOY-018-RESET-LEAVES-DUPLICATE-BKEAGENT
+    - FM-DEPLOY-021-UNPINNED-COMPONENT-VERSION-PULLS-LATEST
+    - FM-DEPLOY-031-SELF-MANAGEMENT-STATECODE-RACE
+    - FM-DEPLOY-033-DOWN-NODE-BLOCKS-SCALE-OUT
+    - FM-DEPLOY-036-AGENT-STATUS-USES-INCOMPLETE-PING-SAMPLE
+    - FM-DEPLOY-043-MALFORMED-SUDO-ARCH-COMMAND
+    - FM-DEPLOY-045-MIXED-ARCH-AGENT-BINARY-RACE
+    - FM-DEPLOY-051-FAILED-NODE-STATUS-REMAINS-INITIALIZING
+    - FM-DEPLOY-056-LAUNCHER-REMOVED-BEFORE-AGENT-READY
+    - FM-DEPLOY-058-AGENT-LISTENER-SWITCH-INTERRUPTS-POSTACTION
+    bkeagent-deployer:
+    - FM-DEPLOY-030-BKEAGENT-DEPLOYER-OOM-DURING-COPY
+    bkeagent-launcher:
+    - FM-DEPLOY-046-NODE-IDENTITY-DRIFT-BLOCKS-SELF-MANAGEMENT
+    - FM-DEPLOY-056-LAUNCHER-REMOVED-BEFORE-AGENT-READY
+    bkecommon:
+    - FM-DEPLOY-035-CHARTREPO-CRD-VERSION-SKEW
+    bootstrap-command:
+    - FM-DEPLOY-008-KUBELET-FAILURE-STATE-STUCK
+    bootstrap-node:
+    - FM-DEPLOY-010-FORWARD-POLICY-DROPS-TRAFFIC
+    - FM-DEPLOY-053-VAR-FILESYSTEM-EXHAUSTION-BREAKS-RECONCILIATION
+    calico:
+    - FM-DEPLOY-011-MISSING-DEFAULT-ROUTE-BREAKS-CLUSTERIP
+    - FM-DEPLOY-025-CALICO-COREDNS-INSTALL-ORDER-RACE
+    calico-node:
+    - FM-DEPLOY-057-CALICO-SEGFAULT-ON-KYLIN-GLIBC
+    certificate:
+    - FM-DEPLOY-015-CLOCK-SKEW-BREAKS-CERTIFICATE-COMMUNICATION
+    - FM-DEPLOY-017-REGISTRY-CERT-DELETED-WITH-DOCKER
+    cluster-api:
+    - FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    - FM-DEPLOY-019-PRIVATE-REGISTRY-AUTH-CONFIG-MISSING
+    cluster-api-provider-bke:
+    - FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED
+    - FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+    - FM-DEPLOY-003-CUSTOM-CERT-CONFIG-IGNORED
+    - FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    - FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    - FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC
+    - FM-DEPLOY-008-KUBELET-FAILURE-STATE-STUCK
+    - FM-DEPLOY-013-KUBELET-NODE-IP-MISSELECTED
+    - FM-DEPLOY-026-BKENODE-PATCH-CONFLICT
+    - FM-DEPLOY-027-POSTCHECK-SKIPS-BOOTSTRAP-NODES
+    - FM-DEPLOY-028-UPGRADE-SKIPS-INIT-CONTAINERS
+    - FM-DEPLOY-029-PREPOST-OPERATIONS-LACK-RBAC
+    - FM-DEPLOY-030-BKEAGENT-DEPLOYER-OOM-DURING-COPY
+    - FM-DEPLOY-031-SELF-MANAGEMENT-STATECODE-RACE
+    - FM-DEPLOY-032-USER-POST-ACTION-NOT-EXECUTED-ON-ALL-NODES
+    - FM-DEPLOY-033-DOWN-NODE-BLOCKS-SCALE-OUT
+    - FM-DEPLOY-034-SCALE-IN-DELETES-WRONG-NODE
+    - FM-DEPLOY-035-CHARTREPO-CRD-VERSION-SKEW
+    - FM-DEPLOY-036-AGENT-STATUS-USES-INCOMPLETE-PING-SAMPLE
+    - FM-DEPLOY-037-ETCD-VERSION-MISMATCH-BLOCKS-UPGRADE
+    - FM-DEPLOY-038-RETRY-LIMIT-NOT-ENFORCED
+    - FM-DEPLOY-039-FAILED-WORKER-NOT-MARKED-NEEDSKIP
+    - FM-DEPLOY-044-SCALEOUT-REPLICAS-NOT-RESTORED
+    - FM-DEPLOY-045-MIXED-ARCH-AGENT-BINARY-RACE
+    - FM-DEPLOY-046-NODE-IDENTITY-DRIFT-BLOCKS-SELF-MANAGEMENT
+    - FM-DEPLOY-047-ADDON-HEALTH-CHECK-MISMATCH
+    - FM-DEPLOY-051-FAILED-NODE-STATUS-REMAINS-INITIALIZING
+    - FM-DEPLOY-056-LAUNCHER-REMOVED-BEFORE-AGENT-READY
+    - FM-DEPLOY-058-AGENT-LISTENER-SWITCH-INTERRUPTS-POSTACTION
+    containerd:
+    - FM-DEPLOY-019-PRIVATE-REGISTRY-AUTH-CONFIG-MISSING
+    - FM-DEPLOY-020-SECURITY-AGENT-BLOCKS-CONTAINERD-UNMOUNT
+    coredns:
+    - FM-DEPLOY-009-OFFLINE-COREDNS-IMAGE-UNAVAILABLE
+    - FM-DEPLOY-014-COREDNS-SELF-FORWARD-LOOP
+    - FM-DEPLOY-025-CALICO-COREDNS-INSTALL-ORDER-RACE
+    docker:
+    - FM-DEPLOY-017-REGISTRY-CERT-DELETED-WITH-DOCKER
+    ds_agent:
+    - FM-DEPLOY-020-SECURITY-AGENT-BLOCKS-CONTAINERD-UNMOUNT
+    etcd:
+    - FM-DEPLOY-037-ETCD-VERSION-MISMATCH-BLOCKS-UPGRADE
+    glibc:
+    - FM-DEPLOY-057-CALICO-SEGFAULT-ON-KYLIN-GLIBC
+    image-authentication-plugin:
+    - FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED
+    init-container:
+    - FM-DEPLOY-028-UPGRADE-SKIPS-INIT-CONTAINERS
+    installer-service:
+    - FM-DEPLOY-022-OFFLINE-UPGRADE-VERSION-LIST-EMPTY
+    - FM-DEPLOY-023-OFFLINE-PATCH-SYNC-FAILS
+    installer-website:
+    - FM-DEPLOY-009-OFFLINE-COREDNS-IMAGE-UNAVAILABLE
+    - FM-DEPLOY-022-OFFLINE-UPGRADE-VERSION-LIST-EMPTY
+    - FM-DEPLOY-023-OFFLINE-PATCH-SYNC-FAILS
+    - FM-DEPLOY-041-FRONTEND-REJECTS-VALID-SCALEOUT-IP
+    iptables:
+    - FM-DEPLOY-010-FORWARD-POLICY-DROPS-TRAFFIC
+    k3s:
+    - FM-DEPLOY-012-AUTO-IP-SELECTS-WRONG-NETWORK
+    - FM-DEPLOY-016-REGISTRY-ENDPOINT-CHANGES-AFTER-RESTART
+    - FM-DEPLOY-040-K3S-RESTART-LOSES-REQUIRED-STATE
+    - FM-DEPLOY-042-REGISTRY-RESTART-FAILS-WITHOUT-SECRET
+    - FM-DEPLOY-050-STALE-K3S-CONTAINER-BLOCKS-BOOTSTRAP
+    keepalived:
+    - FM-DEPLOY-024-BALANCED-IP-NOT-CLEANED
+    kube-apiserver:
+    - FM-DEPLOY-011-MISSING-DEFAULT-ROUTE-BREAKS-CLUSTERIP
+    - FM-DEPLOY-012-AUTO-IP-SELECTS-WRONG-NETWORK
+    - FM-DEPLOY-015-CLOCK-SKEW-BREAKS-CERTIFICATE-COMMUNICATION
+    - FM-DEPLOY-049-CERTIFICATE-CHAIN-ROOT-CA-MISMATCH
+    - FM-DEPLOY-052-LEADER-ELECTION-RENEWAL-TRANSIENT-RESTART
+    - FM-DEPLOY-055-ADMIN-KUBECONFIG-BYPASSES-HA-ENDPOINT
+    kube-controller-manager:
+    - FM-DEPLOY-049-CERTIFICATE-CHAIN-ROOT-CA-MISMATCH
+    - FM-DEPLOY-052-LEADER-ELECTION-RENEWAL-TRANSIENT-RESTART
+    kube-proxy:
+    - FM-DEPLOY-047-ADDON-HEALTH-CHECK-MISMATCH
+    kube-scheduler:
+    - FM-DEPLOY-052-LEADER-ELECTION-RENEWAL-TRANSIENT-RESTART
+    kubeadm:
+    - FM-DEPLOY-055-ADMIN-KUBECONFIG-BYPASSES-HA-ENDPOINT
+    kubeconfig:
+    - FM-DEPLOY-040-K3S-RESTART-LOSES-REQUIRED-STATE
+    kubelet:
+    - FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED
+    - FM-DEPLOY-008-KUBELET-FAILURE-STATE-STUCK
+    - FM-DEPLOY-013-KUBELET-NODE-IP-MISSELECTED
+    management-cluster:
+    - FM-DEPLOY-037-ETCD-VERSION-MISMATCH-BLOCKS-UPGRADE
+    nerdctl:
+    - FM-DEPLOY-016-REGISTRY-ENDPOINT-CHANGES-AFTER-RESTART
+    - FM-DEPLOY-050-STALE-K3S-CONTAINER-BLOCKS-BOOTSTRAP
+    nfs:
+    - FM-DEPLOY-005-NFS-PORT-CONFLICT
+    node-network:
+    - FM-DEPLOY-011-MISSING-DEFAULT-ROUTE-BREAKS-CLUSTERIP
+    offline-registry:
+    - FM-DEPLOY-009-OFFLINE-COREDNS-IMAGE-UNAVAILABLE
+    post-action:
+    - FM-DEPLOY-058-AGENT-LISTENER-SWITCH-INTERRUPTS-POSTACTION
+    post-check:
+    - FM-DEPLOY-027-POSTCHECK-SKIPS-BOOTSTRAP-NODES
+    post-operation:
+    - FM-DEPLOY-032-USER-POST-ACTION-NOT-EXECUTED-ON-ALL-NODES
+    pre-post-operation:
+    - FM-DEPLOY-029-PREPOST-OPERATIONS-LACK-RBAC
+    private-registry:
+    - FM-DEPLOY-019-PRIVATE-REGISTRY-AUTH-CONFIG-MISSING
+    registry:
+    - FM-DEPLOY-016-REGISTRY-ENDPOINT-CHANGES-AFTER-RESTART
+    - FM-DEPLOY-017-REGISTRY-CERT-DELETED-WITH-DOCKER
+    - FM-DEPLOY-042-REGISTRY-RESTART-FAILS-WITHOUT-SECRET
+    resolv.conf:
+    - FM-DEPLOY-014-COREDNS-SELF-FORWARD-LOOP
+    shell:
+    - FM-DEPLOY-043-MALFORMED-SUDO-ARCH-COMMAND
+    sudo:
+    - FM-DEPLOY-043-MALFORMED-SUDO-ARCH-COMMAND
+    webhook:
+    - FM-DEPLOY-040-K3S-RESTART-LOSES-REQUIRED-STATE
+    worker-node:
+    - FM-DEPLOY-010-FORWARD-POLICY-DROPS-TRAFFIC
+  repositories:
+    cluster-api-provider-bke:
+    - FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED
+    - FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+    - FM-DEPLOY-003-CUSTOM-CERT-CONFIG-IGNORED
+    - FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    - FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    - FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC
+    - FM-DEPLOY-008-KUBELET-FAILURE-STATE-STUCK
+    env-check:
+    - FM-DEPLOY-005-NFS-PORT-CONFLICT
+    sig-installation:
+    - FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+  deploymentModes:
+    high-availability:
+    - FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    - FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC
+    - FM-DEPLOY-052-LEADER-ELECTION-RENEWAL-TRANSIENT-RESTART
+    - FM-DEPLOY-055-ADMIN-KUBECONFIG-BYPASSES-HA-ENDPOINT
+    multi-node:
+    - FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    - FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    - FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC
+    non-high-availability:
+    - FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    offline:
+    - FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC
+    - FM-DEPLOY-009-OFFLINE-COREDNS-IMAGE-UNAVAILABLE
+    - FM-DEPLOY-010-FORWARD-POLICY-DROPS-TRAFFIC
+    - FM-DEPLOY-013-KUBELET-NODE-IP-MISSELECTED
+    - FM-DEPLOY-016-REGISTRY-ENDPOINT-CHANGES-AFTER-RESTART
+    - FM-DEPLOY-017-REGISTRY-CERT-DELETED-WITH-DOCKER
+    - FM-DEPLOY-019-PRIVATE-REGISTRY-AUTH-CONFIG-MISSING
+    - FM-DEPLOY-021-UNPINNED-COMPONENT-VERSION-PULLS-LATEST
+    - FM-DEPLOY-022-OFFLINE-UPGRADE-VERSION-LIST-EMPTY
+    - FM-DEPLOY-023-OFFLINE-PATCH-SYNC-FAILS
+    online:
+    - FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+  versions:
+    '1021':
+    - FM-DEPLOY-015-CLOCK-SKEW-BREAKS-CERTIFICATE-COMMUNICATION
+    - FM-DEPLOY-018-RESET-LEAVES-DUPLICATE-BKEAGENT
+    - FM-DEPLOY-019-PRIVATE-REGISTRY-AUTH-CONFIG-MISSING
+    - FM-DEPLOY-020-SECURITY-AGENT-BLOCKS-CONTAINERD-UNMOUNT
+    - FM-DEPLOY-021-UNPINNED-COMPONENT-VERSION-PULLS-LATEST
+    Calico 3.31.3:
+    - FM-DEPLOY-057-CALICO-SEGFAULT-ON-KYLIN-GLIBC
+    gh-25.12:
+    - FM-DEPLOY-046-NODE-IDENTITY-DRIFT-BLOCKS-SELF-MANAGEMENT
+    - FM-DEPLOY-056-LAUNCHER-REMOVED-BEFORE-AGENT-READY
+    gh-2512:
+    - FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED
+    - FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+    - FM-DEPLOY-003-CUSTOM-CERT-CONFIG-IGNORED
+    - FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    glibc 2.28:
+    - FM-DEPLOY-057-CALICO-SEGFAULT-ON-KYLIN-GLIBC
+    k8s-1.28.8-rc3:
+    - FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC
+    - FM-DEPLOY-009-OFFLINE-COREDNS-IMAGE-UNAVAILABLE
+    rc.2:
+    - FM-DEPLOY-009-OFFLINE-COREDNS-IMAGE-UNAVAILABLE
+    - FM-DEPLOY-013-KUBELET-NODE-IP-MISSELECTED
+    - FM-DEPLOY-014-COREDNS-SELF-FORWARD-LOOP
+    - FM-DEPLOY-015-CLOCK-SKEW-BREAKS-CERTIFICATE-COMMUNICATION
+    - FM-DEPLOY-024-BALANCED-IP-NOT-CLEANED
+    rc.3:
+    - FM-DEPLOY-010-FORWARD-POLICY-DROPS-TRAFFIC
+    - FM-DEPLOY-011-MISSING-DEFAULT-ROUTE-BREAKS-CLUSTERIP
+    - FM-DEPLOY-012-AUTO-IP-SELECTS-WRONG-NETWORK
+    - FM-DEPLOY-015-CLOCK-SKEW-BREAKS-CERTIFICATE-COMMUNICATION
+    - FM-DEPLOY-044-SCALEOUT-REPLICAS-NOT-RESTORED
+    v25.09:
+    - FM-DEPLOY-013-KUBELET-NODE-IP-MISSELECTED
+    - FM-DEPLOY-014-COREDNS-SELF-FORWARD-LOOP
+    - FM-DEPLOY-016-REGISTRY-ENDPOINT-CHANGES-AFTER-RESTART
+    - FM-DEPLOY-017-REGISTRY-CERT-DELETED-WITH-DOCKER
+    - FM-DEPLOY-021-UNPINNED-COMPONENT-VERSION-PULLS-LATEST
+    - FM-DEPLOY-022-OFFLINE-UPGRADE-VERSION-LIST-EMPTY
+    - FM-DEPLOY-025-CALICO-COREDNS-INSTALL-ORDER-RACE
+    v26.03:
+    - FM-DEPLOY-005-NFS-PORT-CONFLICT
+    - FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    - FM-DEPLOY-050-STALE-K3S-CONTAINER-BLOCKS-BOOTSTRAP
+failureModes:
+- id: FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED
+  title: kubelet 启动前预拉镜像被认证依赖阻塞
+  status: draft
+  path: failure-modes/FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED.md
+  category: functional
+  confidence: likely
+  summary: 节点安装流程在启动 kubelet 前同步预拉控制面和 pause 镜像；当镜像认证插件只有在 kubelet 正常后才能工作时，镜像拉取阻塞并导致集群部署失败。
+  facets:
+    lifecycle:
+    - workload-cluster-install
+    components:
+    - cluster-api-provider-bke
+    - image-authentication-plugin
+    - kubelet
+    repositories:
+    - cluster-api-provider-bke
+    deploymentModes: []
+    versions:
+    - gh-2512
+    keywords:
+    - etcd
+    - kubelet
+    - pause
+    - 安装阻塞
+    - 镜像认证
+    - 预拉镜像
+  relatedFailureModes:
+  - id: FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+    score: 18
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - gh-2512
+      keywords:
+      - kubelet
+      category:
+      - functional
+  - id: FM-DEPLOY-008-KUBELET-FAILURE-STATE-STUCK
+    score: 18
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      - kubelet
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-003-CUSTOM-CERT-CONFIG-IGNORED
+    score: 17
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - gh-2512
+      category:
+      - functional
+  - id: FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    score: 16
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - gh-2512
+  - id: FM-DEPLOY-013-KUBELET-NODE-IP-MISSELECTED
+    score: 13
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      - kubelet
+      lifecycle:
+      - workload-cluster-install
+      keywords:
+      - kubelet
+      category:
+      - functional
+  - id: FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    score: 10
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+- id: FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+  title: 二进制下载忽略 httpRepo.prefix 导致路径错误
+  status: draft
+  path: failure-modes/FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED.md
+  category: functional
+  confidence: likely
+  summary: 安装阶段构造 kubelet、containerd 等二进制下载地址时只使用 httpRepo.domain 和 port，并固定拼接 files 层级，导致配置的 httpRepo.prefix 不生效。
+  facets:
+    lifecycle:
+    - artifact-preparation
+    - workload-cluster-install
+    components:
+    - artifact-downloader
+    - cluster-api-provider-bke
+    repositories:
+    - cluster-api-provider-bke
+    deploymentModes:
+    - online
+    versions:
+    - gh-2512
+    keywords:
+    - containerd
+    - files
+    - httpRepo.prefix
+    - kubelet
+    - 二进制下载
+    - 制品仓库
+  relatedFailureModes:
+  - id: FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED
+    score: 18
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - gh-2512
+      keywords:
+      - kubelet
+      category:
+      - functional
+  - id: FM-DEPLOY-003-CUSTOM-CERT-CONFIG-IGNORED
+    score: 17
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - gh-2512
+      category:
+      - functional
+  - id: FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    score: 16
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - gh-2512
+  - id: FM-DEPLOY-008-KUBELET-FAILURE-STATE-STUCK
+    score: 14
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    score: 10
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+  - id: FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC
+    score: 10
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+- id: FM-DEPLOY-003-CUSTOM-CERT-CONFIG-IGNORED
+  title: 自定义证书配置因空证书列表未生效
+  status: draft
+  path: failure-modes/FM-DEPLOY-003-CUSTOM-CERT-CONFIG-IGNORED.md
+  category: functional
+  confidence: likely
+  summary: 集群使用自定义证书签发配置时，EnsureCerts 阶段导入配置的证书列表为空，导致最终生成的证书仍未采用用户配置。
+  facets:
+    lifecycle:
+    - workload-cluster-install
+    components:
+    - EnsureCerts
+    - cluster-api-provider-bke
+    repositories:
+    - cluster-api-provider-bke
+    deploymentModes: []
+    versions:
+    - gh-2512
+    keywords:
+    - EnsureCerts
+    - pkiCerts
+    - 自定义证书
+    - 证书签发
+    - 配置不生效
+  relatedFailureModes:
+  - id: FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED
+    score: 17
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - gh-2512
+      category:
+      - functional
+  - id: FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+    score: 17
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - gh-2512
+      category:
+      - functional
+  - id: FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    score: 16
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - gh-2512
+  - id: FM-DEPLOY-008-KUBELET-FAILURE-STATE-STUCK
+    score: 14
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    score: 10
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+  - id: FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC
+    score: 10
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+- id: FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+  title: 3 master 非高可用部署的控制面初始化顺序竞争
+  status: draft
+  path: failure-modes/FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER.md
+  category: reliability
+  confidence: likely
+  summary: 3 master 非高可用场景中，控制面 endpoint 选择、master init、master 与 cluster-api 建联及纳管顺序不一致，可能使尚未建联的节点被纳管并导致集群概率部署失败。
+  facets:
+    lifecycle:
+    - workload-cluster-install
+    components:
+    - BKECluster
+    - cluster-api
+    - cluster-api-provider-bke
+    repositories:
+    - cluster-api-provider-bke
+    - sig-installation
+    deploymentModes:
+    - multi-node
+    - non-high-availability
+    versions:
+    - gh-2512
+    keywords:
+    - 3master
+    - cluster-api
+    - endpoint
+    - master init
+    - 概率失败
+    - 纳管顺序
+    - 非高可用
+  relatedFailureModes:
+  - id: FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED
+    score: 16
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - gh-2512
+  - id: FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+    score: 16
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - gh-2512
+  - id: FM-DEPLOY-003-CUSTOM-CERT-CONFIG-IGNORED
+    score: 16
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - gh-2512
+  - id: FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    score: 13
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      deploymentModes:
+      - multi-node
+      category:
+      - reliability
+  - id: FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC
+    score: 13
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      deploymentModes:
+      - multi-node
+      category:
+      - reliability
+  - id: FM-DEPLOY-008-KUBELET-FAILURE-STATE-STUCK
+    score: 13
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+- id: FM-DEPLOY-005-NFS-PORT-CONFLICT
+  title: 既有 NFS 服务占用 2049 端口阻断 bke init
+  status: draft
+  path: failure-modes/FM-DEPLOY-005-NFS-PORT-CONFLICT.md
+  category: environment
+  confidence: likely
+  summary: bke init 计划创建 NFS 服务并检查 2049 端口；当目标环境已有 NFS 服务占用该端口时，校验失败并停止安装。
+  facets:
+    lifecycle:
+    - bootstrap
+    - precheck
+    components:
+    - bkeadm
+    - nfs
+    repositories:
+    - env-check
+    deploymentModes: []
+    versions:
+    - v26.03
+    keywords:
+    - '2049'
+    - NFS
+    - Validation failure
+    - bke init
+    - 前置校验
+    - 端口占用
+  relatedFailureModes:
+  - id: FM-DEPLOY-050-STALE-K3S-CONTAINER-BLOCKS-BOOTSTRAP
+    score: 10
+    reasons:
+      components:
+      - bkeadm
+      lifecycle:
+      - bootstrap
+      versions:
+      - v26.03
+  - id: FM-DEPLOY-012-AUTO-IP-SELECTS-WRONG-NETWORK
+    score: 7
+    reasons:
+      components:
+      - bkeadm
+      lifecycle:
+      - bootstrap
+  - id: FM-DEPLOY-021-UNPINNED-COMPONENT-VERSION-PULLS-LATEST
+    score: 7
+    reasons:
+      components:
+      - bkeadm
+      lifecycle:
+      - bootstrap
+  - id: FM-DEPLOY-011-MISSING-DEFAULT-ROUTE-BREAKS-CLUSTERIP
+    score: 4
+    reasons:
+      lifecycle:
+      - precheck
+      category:
+      - environment
+  - id: FM-DEPLOY-015-CLOCK-SKEW-BREAKS-CERTIFICATE-COMMUNICATION
+    score: 4
+    reasons:
+      lifecycle:
+      - precheck
+      category:
+      - environment
+  - id: FM-DEPLOY-018-RESET-LEAVES-DUPLICATE-BKEAGENT
+    score: 4
+    reasons:
+      components:
+      - bkeadm
+- id: FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+  title: 节点重启时 bkeagent 早于网络就绪导致后续扩容失败
+  status: draft
+  path: failure-modes/FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP.md
+  category: reliability
+  confidence: likely
+  summary: 节点重启时 NetworkManager 晚于 bkeagent 启动，短暂网络不可用使 bkeagent 工作负载异常；后续扩容对已纳管节点做连通性检查时卡在 pushagent 阶段。
+  facets:
+    lifecycle:
+    - operations
+    - scale-out
+    components:
+    - NetworkManager
+    - bkeagent
+    - cluster-api-provider-bke
+    repositories:
+    - cluster-api-provider-bke
+    deploymentModes:
+    - high-availability
+    - multi-node
+    versions:
+    - v26.03
+    keywords:
+    - NetworkManager
+    - bkeagent
+    - pushagent
+    - 不可达
+    - 扩容失败
+    - 节点重启
+  relatedFailureModes:
+  - id: FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC
+    score: 21
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - operations
+      - scale-out
+      deploymentModes:
+      - high-availability
+      - multi-node
+      category:
+      - reliability
+  - id: FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    score: 13
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      deploymentModes:
+      - multi-node
+      category:
+      - reliability
+  - id: FM-DEPLOY-045-MIXED-ARCH-AGENT-BINARY-RACE
+    score: 13
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+      keywords:
+      - bkeagent
+      category:
+      - reliability
+  - id: FM-DEPLOY-033-DOWN-NODE-BLOCKS-SCALE-OUT
+    score: 11
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+  - id: FM-DEPLOY-036-AGENT-STATUS-USES-INCOMPLETE-PING-SAMPLE
+    score: 11
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+  - id: FM-DEPLOY-051-FAILED-NODE-STATUS-REMAINS-INITIALIZING
+    score: 11
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+- id: FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC
+  title: ping 等待循环修改切片导致控制器 panic
+  status: draft
+  path: failure-modes/FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC.md
+  category: reliability
+  confidence: likely
+  summary: 控制器执行节点 ping 等待时在循环中删除切片元素，继续使用旧索引后触发 slice bounds out of range panic，使 bke-controller-manager Pod 频繁重启。
+  facets:
+    lifecycle:
+    - operations
+    - scale-out
+    components:
+    - bke-controller-manager
+    - cluster-api-provider-bke
+    repositories:
+    - cluster-api-provider-bke
+    deploymentModes:
+    - high-availability
+    - multi-node
+    - offline
+    versions:
+    - k8s-1.28.8-rc3
+    keywords:
+    - panic
+    - ping
+    - slice bounds out of range
+    - waitCommandComplete
+    - 控制器重启
+  relatedFailureModes:
+  - id: FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    score: 21
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - operations
+      - scale-out
+      deploymentModes:
+      - high-availability
+      - multi-node
+      category:
+      - reliability
+  - id: FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    score: 13
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      deploymentModes:
+      - multi-node
+      category:
+      - reliability
+  - id: FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED
+    score: 10
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+  - id: FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+    score: 10
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+  - id: FM-DEPLOY-003-CUSTOM-CERT-CONFIG-IGNORED
+    score: 10
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+  - id: FM-DEPLOY-008-KUBELET-FAILURE-STATE-STUCK
+    score: 10
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+- id: FM-DEPLOY-008-KUBELET-FAILURE-STATE-STUCK
+  title: kubelet 启动失败未传播导致集群长期停留 MasterInit
+  status: draft
+  path: failure-modes/FM-DEPLOY-008-KUBELET-FAILURE-STATE-STUCK.md
+  category: functional
+  confidence: likely
+  summary: kubelet 系统服务启动失败时，引导节点下发的 bootstrap 命令仍被判定成功，控制器无法获取 kubelet 状态，集群长期停留在 MasterInit/Initializing 而不是进入失败状态。
+  facets:
+    lifecycle:
+    - workload-cluster-install
+    components:
+    - bootstrap-command
+    - cluster-api-provider-bke
+    - kubelet
+    repositories:
+    - cluster-api-provider-bke
+    deploymentModes: []
+    versions: []
+    keywords:
+    - InitializationFailed
+    - Initializing
+    - MasterInit
+    - kubelet 启动失败
+    - 状态卡住
+  relatedFailureModes:
+  - id: FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED
+    score: 18
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      - kubelet
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+    score: 14
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-003-CUSTOM-CERT-CONFIG-IGNORED
+    score: 14
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    score: 13
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-013-KUBELET-NODE-IP-MISSELECTED
+    score: 12
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      - kubelet
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    score: 10
+    reasons:
+      repositories:
+      - cluster-api-provider-bke
+      components:
+      - cluster-api-provider-bke
+- id: FM-DEPLOY-009-OFFLINE-COREDNS-IMAGE-UNAVAILABLE
+  title: 离线环境 CoreDNS 镜像不可用导致引导服务异常
+  status: draft
+  path: failure-modes/FM-DEPLOY-009-OFFLINE-COREDNS-IMAGE-UNAVAILABLE.md
+  category: functional
+  confidence: likely
+  summary: 离线部署或节点重启后，CoreDNS 镜像没有正确指向本地可用仓库，导致 CoreDNS 异常并连带影响 installer-website。
+  facets:
+    lifecycle:
+    - bootstrap
+    components:
+    - coredns
+    - installer-website
+    - offline-registry
+    repositories: []
+    deploymentModes:
+    - offline
+    versions:
+    - k8s-1.28.8-rc3
+    - rc.2
+    keywords:
+    - CrashLoopBackOff
+    - coredns
+    - 离线镜像
+    - 镜像重定向
+  relatedFailureModes:
+  - id: FM-DEPLOY-014-COREDNS-SELF-FORWARD-LOOP
+    score: 11
+    reasons:
+      components:
+      - coredns
+      lifecycle:
+      - bootstrap
+      versions:
+      - rc.2
+      category:
+      - functional
+  - id: FM-DEPLOY-022-OFFLINE-UPGRADE-VERSION-LIST-EMPTY
+    score: 7
+    reasons:
+      components:
+      - installer-website
+      deploymentModes:
+      - offline
+      category:
+      - functional
+  - id: FM-DEPLOY-023-OFFLINE-PATCH-SYNC-FAILS
+    score: 7
+    reasons:
+      components:
+      - installer-website
+      deploymentModes:
+      - offline
+      category:
+      - functional
+  - id: FM-DEPLOY-013-KUBELET-NODE-IP-MISSELECTED
+    score: 6
+    reasons:
+      deploymentModes:
+      - offline
+      versions:
+      - rc.2
+      category:
+      - functional
+  - id: FM-DEPLOY-021-UNPINNED-COMPONENT-VERSION-PULLS-LATEST
+    score: 6
+    reasons:
+      lifecycle:
+      - bootstrap
+      deploymentModes:
+      - offline
+      category:
+      - functional
+  - id: FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC
+    score: 5
+    reasons:
+      deploymentModes:
+      - offline
+      versions:
+      - k8s-1.28.8-rc3
+- id: FM-DEPLOY-010-FORWARD-POLICY-DROPS-TRAFFIC
+  title: FORWARD 默认 DROP 导致跨节点访问和镜像拉取失败
+  status: draft
+  path: failure-modes/FM-DEPLOY-010-FORWARD-POLICY-DROPS-TRAFFIC.md
+  category: environment
+  confidence: likely
+  summary: 引导节点 FORWARD 链策略被设置为 DROP 后，非本机流量被丢弃，表现为其他节点无法访问前端或镜像端口。
+  facets:
+    lifecycle:
+    - operations
+    - scale-out
+    components:
+    - bootstrap-node
+    - iptables
+    - worker-node
+    repositories: []
+    deploymentModes:
+    - offline
+    versions:
+    - rc.3
+    keywords:
+    - '40443'
+    - FORWARD DROP
+    - iptables
+    - 跨节点访问
+  relatedFailureModes:
+  - id: FM-DEPLOY-053-VAR-FILESYSTEM-EXHAUSTION-BREAKS-RECONCILIATION
+    score: 11
+    reasons:
+      components:
+      - bootstrap-node
+      lifecycle:
+      - operations
+      - scale-out
+      category:
+      - environment
+  - id: FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC
+    score: 8
+    reasons:
+      lifecycle:
+      - operations
+      - scale-out
+      deploymentModes:
+      - offline
+  - id: FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    score: 6
+    reasons:
+      lifecycle:
+      - operations
+      - scale-out
+  - id: FM-DEPLOY-044-SCALEOUT-REPLICAS-NOT-RESTORED
+    score: 6
+    reasons:
+      lifecycle:
+      - scale-out
+      versions:
+      - rc.3
+  - id: FM-DEPLOY-016-REGISTRY-ENDPOINT-CHANGES-AFTER-RESTART
+    score: 5
+    reasons:
+      lifecycle:
+      - operations
+      deploymentModes:
+      - offline
+  - id: FM-DEPLOY-017-REGISTRY-CERT-DELETED-WITH-DOCKER
+    score: 5
+    reasons:
+      lifecycle:
+      - operations
+      deploymentModes:
+      - offline
+- id: FM-DEPLOY-011-MISSING-DEFAULT-ROUTE-BREAKS-CLUSTERIP
+  title: 节点缺少默认路由导致 ClusterIP 与 Calico 不可用
+  status: draft
+  path: failure-modes/FM-DEPLOY-011-MISSING-DEFAULT-ROUTE-BREAKS-CLUSTERIP.md
+  category: environment
+  confidence: likely
+  summary: 节点没有默认路由时，发往非本地网段的 ClusterIP 流量无法正确转发，Calico 无法访问 kube-apiserver 并启动失败。
+  facets:
+    lifecycle:
+    - precheck
+    - workload-cluster-install
+    components:
+    - calico
+    - kube-apiserver
+    - node-network
+    repositories: []
+    deploymentModes: []
+    versions:
+    - rc.3
+    keywords:
+    - Calico
+    - ClusterIP
+    - kube-apiserver
+    - 默认路由
+  relatedFailureModes:
+  - id: FM-DEPLOY-015-CLOCK-SKEW-BREAKS-CERTIFICATE-COMMUNICATION
+    score: 14
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - precheck
+      - workload-cluster-install
+      versions:
+      - rc.3
+      category:
+      - environment
+  - id: FM-DEPLOY-012-AUTO-IP-SELECTS-WRONG-NETWORK
+    score: 10
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - rc.3
+  - id: FM-DEPLOY-049-CERTIFICATE-CHAIN-ROOT-CA-MISMATCH
+    score: 7
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-052-LEADER-ELECTION-RENEWAL-TRANSIENT-RESTART
+    score: 7
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-055-ADMIN-KUBECONFIG-BYPASSES-HA-ENDPOINT
+    score: 7
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-005-NFS-PORT-CONFLICT
+    score: 4
+    reasons:
+      lifecycle:
+      - precheck
+      category:
+      - environment
+- id: FM-DEPLOY-012-AUTO-IP-SELECTS-WRONG-NETWORK
+  title: 自动地址探测选择外部网络导致集群地址错误
+  status: draft
+  path: failure-modes/FM-DEPLOY-012-AUTO-IP-SELECTS-WRONG-NETWORK.md
+  category: functional
+  confidence: likely
+  summary: 未显式配置 hostIP 或 APIServer 地址时，地址探测通过连接公共 DNS 获取出口地址，可能选中业务外网而非带内地址。
+  facets:
+    lifecycle:
+    - bootstrap
+    - workload-cluster-install
+    components:
+    - bkeadm
+    - k3s
+    - kube-apiserver
+    repositories: []
+    deploymentModes: []
+    versions:
+    - rc.3
+    keywords:
+    - 8.8.8.8
+    - APIServer
+    - hostIP
+    - 带内地址
+  relatedFailureModes:
+  - id: FM-DEPLOY-050-STALE-K3S-CONTAINER-BLOCKS-BOOTSTRAP
+    score: 11
+    reasons:
+      components:
+      - bkeadm
+      - k3s
+      lifecycle:
+      - bootstrap
+  - id: FM-DEPLOY-011-MISSING-DEFAULT-ROUTE-BREAKS-CLUSTERIP
+    score: 10
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - rc.3
+  - id: FM-DEPLOY-015-CLOCK-SKEW-BREAKS-CERTIFICATE-COMMUNICATION
+    score: 10
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - rc.3
+  - id: FM-DEPLOY-021-UNPINNED-COMPONENT-VERSION-PULLS-LATEST
+    score: 8
+    reasons:
+      components:
+      - bkeadm
+      lifecycle:
+      - bootstrap
+      category:
+      - functional
+  - id: FM-DEPLOY-049-CERTIFICATE-CHAIN-ROOT-CA-MISMATCH
+    score: 8
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - workload-cluster-install
+      keywords:
+      - APIServer
+  - id: FM-DEPLOY-055-ADMIN-KUBECONFIG-BYPASSES-HA-ENDPOINT
+    score: 8
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+- id: FM-DEPLOY-013-KUBELET-NODE-IP-MISSELECTED
+  title: kubelet node-ip 误选其他节点地址
+  status: draft
+  path: failure-modes/FM-DEPLOY-013-KUBELET-NODE-IP-MISSELECTED.md
+  category: functional
+  confidence: likely
+  summary: 节点地址选择不精确时，worker kubelet 的 node-ip 可能绑定 master 或较短的相似 IP，导致 kubelet 无法正常上报节点状态。
+  facets:
+    lifecycle:
+    - workload-cluster-install
+    components:
+    - cluster-api-provider-bke
+    - kubelet
+    repositories: []
+    deploymentModes:
+    - offline
+    versions:
+    - rc.2
+    - v25.09
+    keywords:
+    - contains
+    - kubelet
+    - node-ip
+    - 节点状态
+  relatedFailureModes:
+  - id: FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED
+    score: 13
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      - kubelet
+      lifecycle:
+      - workload-cluster-install
+      keywords:
+      - kubelet
+      category:
+      - functional
+  - id: FM-DEPLOY-008-KUBELET-FAILURE-STATE-STUCK
+    score: 12
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      - kubelet
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-014-COREDNS-SELF-FORWARD-LOOP
+    score: 10
+    reasons:
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - rc.2
+      - v25.09
+      category:
+      - functional
+  - id: FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+    score: 9
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      keywords:
+      - kubelet
+      category:
+      - functional
+  - id: FM-DEPLOY-003-CUSTOM-CERT-CONFIG-IGNORED
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-027-POSTCHECK-SKIPS-BOOTSTRAP-NODES
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+- id: FM-DEPLOY-014-COREDNS-SELF-FORWARD-LOOP
+  title: DNS 配置使 CoreDNS 查询无限回环并崩溃
+  status: draft
+  path: failure-modes/FM-DEPLOY-014-COREDNS-SELF-FORWARD-LOOP.md
+  category: functional
+  confidence: likely
+  summary: CoreDNS 上游或节点 resolv.conf 指向本地回环解析器时，查询可能被反复转发回自身并触发 loop 保护或 Pod 崩溃。
+  facets:
+    lifecycle:
+    - bootstrap
+    - workload-cluster-install
+    components:
+    - coredns
+    - resolv.conf
+    repositories: []
+    deploymentModes: []
+    versions:
+    - rc.2
+    - v25.09
+    keywords:
+    - 127.0.0.1
+    - CoreDNS
+    - loop
+    - resolv.conf
+  relatedFailureModes:
+  - id: FM-DEPLOY-009-OFFLINE-COREDNS-IMAGE-UNAVAILABLE
+    score: 11
+    reasons:
+      components:
+      - coredns
+      lifecycle:
+      - bootstrap
+      versions:
+      - rc.2
+      category:
+      - functional
+  - id: FM-DEPLOY-013-KUBELET-NODE-IP-MISSELECTED
+    score: 10
+    reasons:
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - rc.2
+      - v25.09
+      category:
+      - functional
+  - id: FM-DEPLOY-012-AUTO-IP-SELECTS-WRONG-NETWORK
+    score: 7
+    reasons:
+      lifecycle:
+      - bootstrap
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-021-UNPINNED-COMPONENT-VERSION-PULLS-LATEST
+    score: 7
+    reasons:
+      lifecycle:
+      - bootstrap
+      versions:
+      - v25.09
+      category:
+      - functional
+  - id: FM-DEPLOY-024-BALANCED-IP-NOT-CLEANED
+    score: 7
+    reasons:
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - rc.2
+      category:
+      - functional
+  - id: FM-DEPLOY-025-CALICO-COREDNS-INSTALL-ORDER-RACE
+    score: 7
+    reasons:
+      components:
+      - coredns
+      versions:
+      - v25.09
+- id: FM-DEPLOY-015-CLOCK-SKEW-BREAKS-CERTIFICATE-COMMUNICATION
+  title: 节点时间不同步导致证书和节点通信失败
+  status: draft
+  path: failure-modes/FM-DEPLOY-015-CLOCK-SKEW-BREAKS-CERTIFICATE-COMMUNICATION.md
+  category: environment
+  confidence: likely
+  summary: 集群节点时间偏差会使证书被判断为未生效或已过期，进而表现为节点 ping 失败、master join 卡住或集群创建失败。
+  facets:
+    lifecycle:
+    - precheck
+    - workload-cluster-install
+    components:
+    - bkeagent
+    - certificate
+    - kube-apiserver
+    repositories: []
+    deploymentModes: []
+    versions:
+    - '1021'
+    - rc.2
+    - rc.3
+    keywords:
+    - master join
+    - ping失败
+    - 时间同步
+    - 证书过期
+  relatedFailureModes:
+  - id: FM-DEPLOY-011-MISSING-DEFAULT-ROUTE-BREAKS-CLUSTERIP
+    score: 14
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - precheck
+      - workload-cluster-install
+      versions:
+      - rc.3
+      category:
+      - environment
+  - id: FM-DEPLOY-012-AUTO-IP-SELECTS-WRONG-NETWORK
+    score: 10
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - rc.3
+  - id: FM-DEPLOY-018-RESET-LEAVES-DUPLICATE-BKEAGENT
+    score: 10
+    reasons:
+      components:
+      - bkeagent
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - '1021'
+  - id: FM-DEPLOY-020-SECURITY-AGENT-BLOCKS-CONTAINERD-UNMOUNT
+    score: 7
+    reasons:
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - '1021'
+      category:
+      - environment
+  - id: FM-DEPLOY-021-UNPINNED-COMPONENT-VERSION-PULLS-LATEST
+    score: 7
+    reasons:
+      components:
+      - bkeagent
+      versions:
+      - '1021'
+  - id: FM-DEPLOY-043-MALFORMED-SUDO-ARCH-COMMAND
+    score: 7
+    reasons:
+      components:
+      - bkeagent
+      lifecycle:
+      - workload-cluster-install
+- id: FM-DEPLOY-016-REGISTRY-ENDPOINT-CHANGES-AFTER-RESTART
+  title: 引导节点重启后 Registry 地址变化导致镜像拉取失败
+  status: draft
+  path: failure-modes/FM-DEPLOY-016-REGISTRY-ENDPOINT-CHANGES-AFTER-RESTART.md
+  category: reliability
+  confidence: likely
+  summary: 离线引导节点重启后，registry 获得新的动态地址，但 k3s 内的域名映射仍保存旧地址，Pod 无法从镜像仓拉取镜像。
+  facets:
+    lifecycle:
+    - bootstrap
+    - operations
+    components:
+    - k3s
+    - nerdctl
+    - registry
+    repositories: []
+    deploymentModes:
+    - offline
+    versions:
+    - v25.09
+    keywords:
+    - /etc/hosts
+    - registry
+    - 动态IP
+    - 镜像拉取
+  relatedFailureModes:
+  - id: FM-DEPLOY-042-REGISTRY-RESTART-FAILS-WITHOUT-SECRET
+    score: 16
+    reasons:
+      components:
+      - k3s
+      - registry
+      lifecycle:
+      - bootstrap
+      - operations
+      keywords:
+      - 镜像拉取
+      category:
+      - reliability
+  - id: FM-DEPLOY-017-REGISTRY-CERT-DELETED-WITH-DOCKER
+    score: 12
+    reasons:
+      components:
+      - registry
+      lifecycle:
+      - operations
+      deploymentModes:
+      - offline
+      versions:
+      - v25.09
+  - id: FM-DEPLOY-050-STALE-K3S-CONTAINER-BLOCKS-BOOTSTRAP
+    score: 12
+    reasons:
+      components:
+      - k3s
+      - nerdctl
+      lifecycle:
+      - bootstrap
+      category:
+      - reliability
+  - id: FM-DEPLOY-040-K3S-RESTART-LOSES-REQUIRED-STATE
+    score: 11
+    reasons:
+      components:
+      - k3s
+      lifecycle:
+      - bootstrap
+      - operations
+      category:
+      - reliability
+  - id: FM-DEPLOY-021-UNPINNED-COMPONENT-VERSION-PULLS-LATEST
+    score: 8
+    reasons:
+      lifecycle:
+      - bootstrap
+      deploymentModes:
+      - offline
+      versions:
+      - v25.09
+  - id: FM-DEPLOY-012-AUTO-IP-SELECTS-WRONG-NETWORK
+    score: 7
+    reasons:
+      components:
+      - k3s
+      lifecycle:
+      - bootstrap
+- id: FM-DEPLOY-017-REGISTRY-CERT-DELETED-WITH-DOCKER
+  title: 卸载 Docker 误删本地镜像仓证书
+  status: draft
+  path: failure-modes/FM-DEPLOY-017-REGISTRY-CERT-DELETED-WITH-DOCKER.md
+  category: functional
+  confidence: likely
+  summary: 本地镜像仓证书存放在 /etc/docker 下，卸载 Docker 删除该目录后，镜像仓因证书缺失无法访问。
+  facets:
+    lifecycle:
+    - operations
+    components:
+    - certificate
+    - docker
+    - registry
+    repositories: []
+    deploymentModes:
+    - offline
+    versions:
+    - v25.09
+    keywords:
+    - /etc/docker
+    - registry证书
+    - 卸载docker
+    - 镜像仓
+  relatedFailureModes:
+  - id: FM-DEPLOY-016-REGISTRY-ENDPOINT-CHANGES-AFTER-RESTART
+    score: 12
+    reasons:
+      components:
+      - registry
+      lifecycle:
+      - operations
+      deploymentModes:
+      - offline
+      versions:
+      - v25.09
+  - id: FM-DEPLOY-042-REGISTRY-RESTART-FAILS-WITHOUT-SECRET
+    score: 7
+    reasons:
+      components:
+      - registry
+      lifecycle:
+      - operations
+  - id: FM-DEPLOY-013-KUBELET-NODE-IP-MISSELECTED
+    score: 6
+    reasons:
+      deploymentModes:
+      - offline
+      versions:
+      - v25.09
+      category:
+      - functional
+  - id: FM-DEPLOY-021-UNPINNED-COMPONENT-VERSION-PULLS-LATEST
+    score: 6
+    reasons:
+      deploymentModes:
+      - offline
+      versions:
+      - v25.09
+      category:
+      - functional
+  - id: FM-DEPLOY-022-OFFLINE-UPGRADE-VERSION-LIST-EMPTY
+    score: 6
+    reasons:
+      deploymentModes:
+      - offline
+      versions:
+      - v25.09
+      category:
+      - functional
+  - id: FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC
+    score: 5
+    reasons:
+      lifecycle:
+      - operations
+      deploymentModes:
+      - offline
+- id: FM-DEPLOY-018-RESET-LEAVES-DUPLICATE-BKEAGENT
+  title: reset 后残留 bkeagent 与重建配置重复启动
+  status: draft
+  path: failure-modes/FM-DEPLOY-018-RESET-LEAVES-DUPLICATE-BKEAGENT.md
+  category: usage
+  confidence: likely
+  summary: 安装失败后执行 bke reset 再复用原 BKECluster 配置，节点残留的 bkeagent 与配置中的 launcher 再次启动 agent，形成重复实例并报错。
+  facets:
+    lifecycle:
+    - uninstall
+    - workload-cluster-install
+    components:
+    - BKECluster
+    - bkeadm
+    - bkeagent
+    repositories: []
+    deploymentModes: []
+    versions:
+    - '1021'
+    keywords:
+    - bke reset
+    - bkeagent
+    - launcher
+    - 重复agent
+  relatedFailureModes:
+  - id: FM-DEPLOY-021-UNPINNED-COMPONENT-VERSION-PULLS-LATEST
+    score: 12
+    reasons:
+      components:
+      - bkeadm
+      - bkeagent
+      versions:
+      - '1021'
+      keywords:
+      - bkeagent
+  - id: FM-DEPLOY-015-CLOCK-SKEW-BREAKS-CERTIFICATE-COMMUNICATION
+    score: 10
+    reasons:
+      components:
+      - bkeagent
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - '1021'
+  - id: FM-DEPLOY-020-SECURITY-AGENT-BLOCKS-CONTAINERD-UNMOUNT
+    score: 9
+    reasons:
+      lifecycle:
+      - uninstall
+      - workload-cluster-install
+      versions:
+      - '1021'
+  - id: FM-DEPLOY-036-AGENT-STATUS-USES-INCOMPLETE-PING-SAMPLE
+    score: 8
+    reasons:
+      components:
+      - BKECluster
+      - bkeagent
+  - id: FM-DEPLOY-045-MIXED-ARCH-AGENT-BINARY-RACE
+    score: 8
+    reasons:
+      components:
+      - bkeagent
+      lifecycle:
+      - workload-cluster-install
+      keywords:
+      - bkeagent
+  - id: FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    score: 7
+    reasons:
+      components:
+      - BKECluster
+      lifecycle:
+      - workload-cluster-install
+- id: FM-DEPLOY-019-PRIVATE-REGISTRY-AUTH-CONFIG-MISSING
+  title: 私有仓认证目录缺失导致管理集群组件镜像拉取失败
+  status: draft
+  path: failure-modes/FM-DEPLOY-019-PRIVATE-REGISTRY-AUTH-CONFIG-MISSING.md
+  category: usage
+  confidence: likely
+  summary: 管理集群安装过程中，containerd 缺少 certs.d 私有仓配置，cluster-api 组件镜像认证失败并卡住安装。
+  facets:
+    lifecycle:
+    - management-plane-install
+    components:
+    - cluster-api
+    - containerd
+    - private-registry
+    repositories: []
+    deploymentModes:
+    - offline
+    versions:
+    - '1021'
+    keywords:
+    - certs.d
+    - cluster-api
+    - containerd
+    - 私有仓
+  relatedFailureModes:
+  - id: FM-DEPLOY-020-SECURITY-AGENT-BLOCKS-CONTAINERD-UNMOUNT
+    score: 8
+    reasons:
+      components:
+      - containerd
+      versions:
+      - '1021'
+      keywords:
+      - containerd
+  - id: FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    score: 5
+    reasons:
+      components:
+      - cluster-api
+      keywords:
+      - cluster-api
+  - id: FM-DEPLOY-021-UNPINNED-COMPONENT-VERSION-PULLS-LATEST
+    score: 5
+    reasons:
+      deploymentModes:
+      - offline
+      versions:
+      - '1021'
+  - id: FM-DEPLOY-018-RESET-LEAVES-DUPLICATE-BKEAGENT
+    score: 4
+    reasons:
+      versions:
+      - '1021'
+      category:
+      - usage
+- id: FM-DEPLOY-020-SECURITY-AGENT-BLOCKS-CONTAINERD-UNMOUNT
+  title: 安全防护进程占用 containerd 临时挂载导致安装和卸载失败
+  status: draft
+  path: failure-modes/FM-DEPLOY-020-SECURITY-AGENT-BLOCKS-CONTAINERD-UNMOUNT.md
+  category: environment
+  confidence: likely
+  summary: 安全防护软件访问 containerd 安装期间的临时挂载路径，使安装流程无法卸载该路径；后续卸载同样不完整并留下环境残留。
+  facets:
+    lifecycle:
+    - uninstall
+    - workload-cluster-install
+    components:
+    - containerd
+    - ds_agent
+    repositories: []
+    deploymentModes: []
+    versions:
+    - '1021'
+    keywords:
+    - containerd
+    - ds_agent
+    - unmount
+    - 挂载占用
+  relatedFailureModes:
+  - id: FM-DEPLOY-018-RESET-LEAVES-DUPLICATE-BKEAGENT
+    score: 9
+    reasons:
+      lifecycle:
+      - uninstall
+      - workload-cluster-install
+      versions:
+      - '1021'
+  - id: FM-DEPLOY-019-PRIVATE-REGISTRY-AUTH-CONFIG-MISSING
+    score: 8
+    reasons:
+      components:
+      - containerd
+      versions:
+      - '1021'
+      keywords:
+      - containerd
+  - id: FM-DEPLOY-015-CLOCK-SKEW-BREAKS-CERTIFICATE-COMMUNICATION
+    score: 7
+    reasons:
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - '1021'
+      category:
+      - environment
+  - id: FM-DEPLOY-024-BALANCED-IP-NOT-CLEANED
+    score: 6
+    reasons:
+      lifecycle:
+      - uninstall
+      - workload-cluster-install
+  - id: FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+    score: 4
+    reasons:
+      lifecycle:
+      - workload-cluster-install
+      keywords:
+      - containerd
+  - id: FM-DEPLOY-011-MISSING-DEFAULT-ROUTE-BREAKS-CLUSTERIP
+    score: 4
+    reasons:
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - environment
+- id: FM-DEPLOY-021-UNPINNED-COMPONENT-VERSION-PULLS-LATEST
+  title: 组件版本未固定导致发行版拉取 latest 制品
+  status: draft
+  path: failure-modes/FM-DEPLOY-021-UNPINNED-COMPONENT-VERSION-PULLS-LATEST.md
+  category: functional
+  confidence: likely
+  summary: 发行包或 bkeadm 使用 latest 标签时，历史版本安装可能拉取与发行版不一致的组件镜像，导致离线安装失败或版本漂移。
+  facets:
+    lifecycle:
+    - artifact-preparation
+    - bootstrap
+    components:
+    - bke-manifests
+    - bkeadm
+    - bkeagent
+    repositories: []
+    deploymentModes:
+    - offline
+    versions:
+    - '1021'
+    - v25.09
+    keywords:
+    - bkeagent
+    - latest
+    - 离线包
+    - 组件版本
+  relatedFailureModes:
+  - id: FM-DEPLOY-018-RESET-LEAVES-DUPLICATE-BKEAGENT
+    score: 12
+    reasons:
+      components:
+      - bkeadm
+      - bkeagent
+      versions:
+      - '1021'
+      keywords:
+      - bkeagent
+  - id: FM-DEPLOY-012-AUTO-IP-SELECTS-WRONG-NETWORK
+    score: 8
+    reasons:
+      components:
+      - bkeadm
+      lifecycle:
+      - bootstrap
+      category:
+      - functional
+  - id: FM-DEPLOY-016-REGISTRY-ENDPOINT-CHANGES-AFTER-RESTART
+    score: 8
+    reasons:
+      lifecycle:
+      - bootstrap
+      deploymentModes:
+      - offline
+      versions:
+      - v25.09
+  - id: FM-DEPLOY-005-NFS-PORT-CONFLICT
+    score: 7
+    reasons:
+      components:
+      - bkeadm
+      lifecycle:
+      - bootstrap
+  - id: FM-DEPLOY-014-COREDNS-SELF-FORWARD-LOOP
+    score: 7
+    reasons:
+      lifecycle:
+      - bootstrap
+      versions:
+      - v25.09
+      category:
+      - functional
+  - id: FM-DEPLOY-015-CLOCK-SKEW-BREAKS-CERTIFICATE-COMMUNICATION
+    score: 7
+    reasons:
+      components:
+      - bkeagent
+      versions:
+      - '1021'
+- id: FM-DEPLOY-022-OFFLINE-UPGRADE-VERSION-LIST-EMPTY
+  title: 离线前台升级无法获取可升级版本
+  status: draft
+  path: failure-modes/FM-DEPLOY-022-OFFLINE-UPGRADE-VERSION-LIST-EMPTY.md
+  category: functional
+  confidence: likely
+  summary: 离线使用前台升级时，可升级版本列表为空，用户无法从界面选择目标版本。
+  facets:
+    lifecycle:
+    - upgrade
+    components:
+    - installer-service
+    - installer-website
+    repositories: []
+    deploymentModes:
+    - offline
+    versions:
+    - v25.09
+    keywords:
+    - installer-service
+    - 可升级版本
+    - 版本列表为空
+    - 离线升级
+  relatedFailureModes:
+  - id: FM-DEPLOY-023-OFFLINE-PATCH-SYNC-FAILS
+    score: 15
+    reasons:
+      components:
+      - installer-service
+      - installer-website
+      lifecycle:
+      - upgrade
+      deploymentModes:
+      - offline
+      keywords:
+      - installer-service
+      category:
+      - functional
+  - id: FM-DEPLOY-009-OFFLINE-COREDNS-IMAGE-UNAVAILABLE
+    score: 7
+    reasons:
+      components:
+      - installer-website
+      deploymentModes:
+      - offline
+      category:
+      - functional
+  - id: FM-DEPLOY-013-KUBELET-NODE-IP-MISSELECTED
+    score: 6
+    reasons:
+      deploymentModes:
+      - offline
+      versions:
+      - v25.09
+      category:
+      - functional
+  - id: FM-DEPLOY-017-REGISTRY-CERT-DELETED-WITH-DOCKER
+    score: 6
+    reasons:
+      deploymentModes:
+      - offline
+      versions:
+      - v25.09
+      category:
+      - functional
+  - id: FM-DEPLOY-021-UNPINNED-COMPONENT-VERSION-PULLS-LATEST
+    score: 6
+    reasons:
+      deploymentModes:
+      - offline
+      versions:
+      - v25.09
+      category:
+      - functional
+  - id: FM-DEPLOY-016-REGISTRY-ENDPOINT-CHANGES-AFTER-RESTART
+    score: 5
+    reasons:
+      deploymentModes:
+      - offline
+      versions:
+      - v25.09
+- id: FM-DEPLOY-023-OFFLINE-PATCH-SYNC-FAILS
+  title: 离线前台补丁包同步失败
+  status: draft
+  path: failure-modes/FM-DEPLOY-023-OFFLINE-PATCH-SYNC-FAILS.md
+  category: functional
+  confidence: likely
+  summary: 通过 openFuyao 前端同步离线补丁包时报错，前后端均存在相关修复记录。
+  facets:
+    lifecycle:
+    - upgrade
+    components:
+    - installer-service
+    - installer-website
+    repositories: []
+    deploymentModes:
+    - offline
+    versions: []
+    keywords:
+    - installer-service
+    - installer-website
+    - 离线补丁
+    - 补丁包同步
+  relatedFailureModes:
+  - id: FM-DEPLOY-022-OFFLINE-UPGRADE-VERSION-LIST-EMPTY
+    score: 15
+    reasons:
+      components:
+      - installer-service
+      - installer-website
+      lifecycle:
+      - upgrade
+      deploymentModes:
+      - offline
+      keywords:
+      - installer-service
+      category:
+      - functional
+  - id: FM-DEPLOY-009-OFFLINE-COREDNS-IMAGE-UNAVAILABLE
+    score: 7
+    reasons:
+      components:
+      - installer-website
+      deploymentModes:
+      - offline
+      category:
+      - functional
+  - id: FM-DEPLOY-041-FRONTEND-REJECTS-VALID-SCALEOUT-IP
+    score: 5
+    reasons:
+      components:
+      - installer-website
+      category:
+      - functional
+  - id: FM-DEPLOY-028-UPGRADE-SKIPS-INIT-CONTAINERS
+    score: 4
+    reasons:
+      lifecycle:
+      - upgrade
+      category:
+      - functional
+  - id: FM-DEPLOY-037-ETCD-VERSION-MISMATCH-BLOCKS-UPGRADE
+    score: 4
+    reasons:
+      lifecycle:
+      - upgrade
+      category:
+      - functional
+- id: FM-DEPLOY-024-BALANCED-IP-NOT-CLEANED
+  title: 集群删除未清理 balanced IP 导致 VIP 无法复用
+  status: draft
+  path: failure-modes/FM-DEPLOY-024-BALANCED-IP-NOT-CLEANED.md
+  category: functional
+  confidence: likely
+  summary: 集群删除时没有从 keepalived master 网卡清理 balanced IP，导致该 VIP 后续无法被新集群重复使用。
+  facets:
+    lifecycle:
+    - uninstall
+    - workload-cluster-install
+    components:
+    - balanced-ip
+    - keepalived
+    repositories: []
+    deploymentModes: []
+    versions:
+    - rc.2
+    keywords:
+    - VIP
+    - balanced ip
+    - keepalived
+    - 清理
+  relatedFailureModes:
+  - id: FM-DEPLOY-013-KUBELET-NODE-IP-MISSELECTED
+    score: 7
+    reasons:
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - rc.2
+      category:
+      - functional
+  - id: FM-DEPLOY-014-COREDNS-SELF-FORWARD-LOOP
+    score: 7
+    reasons:
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - rc.2
+      category:
+      - functional
+  - id: FM-DEPLOY-015-CLOCK-SKEW-BREAKS-CERTIFICATE-COMMUNICATION
+    score: 6
+    reasons:
+      lifecycle:
+      - workload-cluster-install
+      versions:
+      - rc.2
+  - id: FM-DEPLOY-018-RESET-LEAVES-DUPLICATE-BKEAGENT
+    score: 6
+    reasons:
+      lifecycle:
+      - uninstall
+      - workload-cluster-install
+  - id: FM-DEPLOY-020-SECURITY-AGENT-BLOCKS-CONTAINERD-UNMOUNT
+    score: 6
+    reasons:
+      lifecycle:
+      - uninstall
+      - workload-cluster-install
+  - id: FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED
+    score: 4
+    reasons:
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+- id: FM-DEPLOY-025-CALICO-COREDNS-INSTALL-ORDER-RACE
+  title: Calico 与 CoreDNS 安装顺序竞争导致 Pod 网段不一致
+  status: draft
+  path: failure-modes/FM-DEPLOY-025-CALICO-COREDNS-INSTALL-ORDER-RACE.md
+  category: reliability
+  confidence: likely
+  summary: 网络不佳时 Calico 可能晚于 CoreDNS 安装，导致 Pod 网段或网络初始化状态不一致，出现登录登出和监控组件异常。
+  facets:
+    lifecycle:
+    - addon-install
+    components:
+    - calico
+    - coredns
+    repositories: []
+    deploymentModes: []
+    versions:
+    - v25.09
+    keywords:
+    - Pod网段
+    - calico
+    - coredns
+    - 安装顺序
+  relatedFailureModes:
+  - id: FM-DEPLOY-014-COREDNS-SELF-FORWARD-LOOP
+    score: 7
+    reasons:
+      components:
+      - coredns
+      versions:
+      - v25.09
+  - id: FM-DEPLOY-009-OFFLINE-COREDNS-IMAGE-UNAVAILABLE
+    score: 5
+    reasons:
+      components:
+      - coredns
+      keywords:
+      - coredns
+  - id: FM-DEPLOY-011-MISSING-DEFAULT-ROUTE-BREAKS-CLUSTERIP
+    score: 4
+    reasons:
+      components:
+      - calico
+  - id: FM-DEPLOY-016-REGISTRY-ENDPOINT-CHANGES-AFTER-RESTART
+    score: 4
+    reasons:
+      versions:
+      - v25.09
+      category:
+      - reliability
+- id: FM-DEPLOY-026-BKENODE-PATCH-CONFLICT
+  title: 多次 patch BKENode 状态发生资源版本冲突
+  status: draft
+  path: failure-modes/FM-DEPLOY-026-BKENODE-PATCH-CONFLICT.md
+  category: reliability
+  confidence: likely
+  summary: 安装或扩容中对同一 BKENode 连续执行多次 patch，可能因资源版本变化产生冲突并导致部署失败。
+  facets:
+    lifecycle:
+    - scale-out
+    - workload-cluster-install
+    components:
+    - BKENode
+    - cluster-api-provider-bke
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - BKENode
+    - patch conflict
+    - resourceVersion
+  relatedFailureModes:
+  - id: FM-DEPLOY-051-FAILED-NODE-STATUS-REMAINS-INITIALIZING
+    score: 12
+    reasons:
+      components:
+      - BKENode
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+      keywords:
+      - BKENode
+  - id: FM-DEPLOY-045-MIXED-ARCH-AGENT-BINARY-RACE
+    score: 11
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+      - workload-cluster-install
+      category:
+      - reliability
+  - id: FM-DEPLOY-031-SELF-MANAGEMENT-STATECODE-RACE
+    score: 9
+    reasons:
+      components:
+      - BKENode
+      - cluster-api-provider-bke
+      category:
+      - reliability
+  - id: FM-DEPLOY-046-NODE-IDENTITY-DRIFT-BLOCKS-SELF-MANAGEMENT
+    score: 9
+    reasons:
+      components:
+      - BKENode
+      - cluster-api-provider-bke
+      keywords:
+      - BKENode
+  - id: FM-DEPLOY-054-STALE-MACHINE-RESOURCE-BLOCKS-SCALEOUT
+    score: 9
+    reasons:
+      components:
+      - BKENode
+      lifecycle:
+      - scale-out
+      keywords:
+      - BKENode
+      category:
+      - reliability
+  - id: FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - reliability
+- id: FM-DEPLOY-027-POSTCHECK-SKIPS-BOOTSTRAP-NODES
+  title: 后置校验遗漏 bootstrap 阶段节点
+  status: draft
+  path: failure-modes/FM-DEPLOY-027-POSTCHECK-SKIPS-BOOTSTRAP-NODES.md
+  category: functional
+  confidence: likely
+  summary: 管理集群拉起业务集群时，存在 bootstrap 阶段节点会使后置校验被错误跳过。
+  facets:
+    lifecycle:
+    - workload-cluster-install
+    components:
+    - cluster-api-provider-bke
+    - post-check
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - bootstrap
+    - post-check
+    - 后置校验
+  relatedFailureModes:
+  - id: FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-003-CUSTOM-CERT-CONFIG-IGNORED
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-008-KUBELET-FAILURE-STATE-STUCK
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-013-KUBELET-NODE-IP-MISSELECTED
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-039-FAILED-WORKER-NOT-MARKED-NEEDSKIP
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+- id: FM-DEPLOY-028-UPGRADE-SKIPS-INIT-CONTAINERS
+  title: 升级流程遗漏 init container 镜像更新
+  status: draft
+  path: failure-modes/FM-DEPLOY-028-UPGRADE-SKIPS-INIT-CONTAINERS.md
+  category: functional
+  confidence: likely
+  summary: 组件升级只处理主容器，没有同步更新 init container，导致 init container tag 保持旧版本。
+  facets:
+    lifecycle:
+    - upgrade
+    components:
+    - cluster-api-provider-bke
+    - init-container
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - image tag
+    - init container
+    - 升级
+  relatedFailureModes:
+  - id: FM-DEPLOY-037-ETCD-VERSION-MISMATCH-BLOCKS-UPGRADE
+    score: 9
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - upgrade
+      keywords:
+      - 升级
+      category:
+      - functional
+  - id: FM-DEPLOY-030-BKEAGENT-DEPLOYER-OOM-DURING-COPY
+    score: 7
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - upgrade
+  - id: FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED
+    score: 5
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      category:
+      - functional
+  - id: FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+    score: 5
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      category:
+      - functional
+  - id: FM-DEPLOY-003-CUSTOM-CERT-CONFIG-IGNORED
+    score: 5
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      category:
+      - functional
+  - id: FM-DEPLOY-008-KUBELET-FAILURE-STATE-STUCK
+    score: 5
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      category:
+      - functional
+- id: FM-DEPLOY-029-PREPOST-OPERATIONS-LACK-RBAC
+  title: 业务集群前后置操作因 RBAC 不足无法执行
+  status: draft
+  path: failure-modes/FM-DEPLOY-029-PREPOST-OPERATIONS-LACK-RBAC.md
+  category: security
+  confidence: likely
+  summary: 管理集群部署业务集群时，业务集群中的前置或后置操作因缺少所需权限而执行失败。
+  facets:
+    lifecycle:
+    - workload-cluster-install
+    components:
+    - RBAC
+    - cluster-api-provider-bke
+    - pre-post-operation
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - ClusterRoleBinding
+    - RBAC
+    - 前置操作
+    - 后置操作
+  relatedFailureModes:
+  - id: FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED
+    score: 7
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+    score: 7
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-003-CUSTOM-CERT-CONFIG-IGNORED
+    score: 7
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    score: 7
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-008-KUBELET-FAILURE-STATE-STUCK
+    score: 7
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-013-KUBELET-NODE-IP-MISSELECTED
+    score: 7
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+- id: FM-DEPLOY-030-BKEAGENT-DEPLOYER-OOM-DURING-COPY
+  title: bkeagent-deployer 执行复制时超过内存限制
+  status: draft
+  path: failure-modes/FM-DEPLOY-030-BKEAGENT-DEPLOYER-OOM-DURING-COPY.md
+  category: reliability
+  confidence: likely
+  summary: bkeagent-deployer 在执行 cp 操作时超过 resource limit 并 OOMKilled，持续重启会阻断 bkeagent 升级。
+  facets:
+    lifecycle:
+    - upgrade
+    components:
+    - bkeagent-deployer
+    - cluster-api-provider-bke
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - OOMKilled
+    - bkeagent-deployer
+    - cp
+    - resource limit
+  relatedFailureModes:
+  - id: FM-DEPLOY-028-UPGRADE-SKIPS-INIT-CONTAINERS
+    score: 7
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - upgrade
+  - id: FM-DEPLOY-037-ETCD-VERSION-MISMATCH-BLOCKS-UPGRADE
+    score: 7
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - upgrade
+  - id: FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    score: 5
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      category:
+      - reliability
+  - id: FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    score: 5
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      category:
+      - reliability
+  - id: FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC
+    score: 5
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      category:
+      - reliability
+  - id: FM-DEPLOY-026-BKENODE-PATCH-CONFLICT
+    score: 5
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      category:
+      - reliability
+- id: FM-DEPLOY-031-SELF-MANAGEMENT-STATECODE-RACE
+  title: 管理集群纳管自身时 stateCode 更新竞争
+  status: draft
+  path: failure-modes/FM-DEPLOY-031-SELF-MANAGEMENT-STATECODE-RACE.md
+  category: reliability
+  confidence: likely
+  summary: 引导节点安装 3 master 管理集群并纳管自身时，stateCode 尚未更新就开始 ping，部分节点被跳过，后续 BKENode 与 BKEMachine 无法绑定。
+  facets:
+    lifecycle:
+    - management-plane-install
+    components:
+    - BKENode
+    - bkeagent
+    - cluster-api-provider-bke
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - BKEMachine
+    - bkeagent
+    - stateCode
+    - 纳管自身
+  relatedFailureModes:
+  - id: FM-DEPLOY-056-LAUNCHER-REMOVED-BEFORE-AGENT-READY
+    score: 14
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - management-plane-install
+      keywords:
+      - bkeagent
+      - 纳管自身
+      category:
+      - reliability
+  - id: FM-DEPLOY-058-AGENT-LISTENER-SWITCH-INTERRUPTS-POSTACTION
+    score: 13
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - management-plane-install
+      keywords:
+      - bkeagent
+      category:
+      - reliability
+  - id: FM-DEPLOY-046-NODE-IDENTITY-DRIFT-BLOCKS-SELF-MANAGEMENT
+    score: 12
+    reasons:
+      components:
+      - BKENode
+      - cluster-api-provider-bke
+      lifecycle:
+      - management-plane-install
+      keywords:
+      - 纳管自身
+  - id: FM-DEPLOY-051-FAILED-NODE-STATUS-REMAINS-INITIALIZING
+    score: 12
+    reasons:
+      components:
+      - BKENode
+      - bkeagent
+      - cluster-api-provider-bke
+  - id: FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    score: 10
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      keywords:
+      - bkeagent
+      category:
+      - reliability
+  - id: FM-DEPLOY-045-MIXED-ARCH-AGENT-BINARY-RACE
+    score: 10
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      keywords:
+      - bkeagent
+      category:
+      - reliability
+- id: FM-DEPLOY-032-USER-POST-ACTION-NOT-EXECUTED-ON-ALL-NODES
+  title: 用户后置操作未在全部管理节点执行
+  status: draft
+  path: failure-modes/FM-DEPLOY-032-USER-POST-ACTION-NOT-EXECUTED-ON-ALL-NODES.md
+  category: functional
+  confidence: possible
+  summary: 引导集群安装 3 master 管理集群时，用户自定义后置操作可能遗漏部分管理节点。
+  facets:
+    lifecycle:
+    - management-plane-install
+    components:
+    - cluster-api-provider-bke
+    - post-operation
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - 3master
+    - 后置操作
+    - 节点遗漏
+  relatedFailureModes:
+  - id: FM-DEPLOY-046-NODE-IDENTITY-DRIFT-BLOCKS-SELF-MANAGEMENT
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - management-plane-install
+      category:
+      - functional
+  - id: FM-DEPLOY-058-AGENT-LISTENER-SWITCH-INTERRUPTS-POSTACTION
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - management-plane-install
+      keywords:
+      - 后置操作
+  - id: FM-DEPLOY-031-SELF-MANAGEMENT-STATECODE-RACE
+    score: 7
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - management-plane-install
+  - id: FM-DEPLOY-056-LAUNCHER-REMOVED-BEFORE-AGENT-READY
+    score: 7
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - management-plane-install
+  - id: FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED
+    score: 5
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      category:
+      - functional
+  - id: FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+    score: 5
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      category:
+      - functional
+- id: FM-DEPLOY-033-DOWN-NODE-BLOCKS-SCALE-OUT
+  title: 已有下电节点阻塞其他节点扩容
+  status: draft
+  path: failure-modes/FM-DEPLOY-033-DOWN-NODE-BLOCKS-SCALE-OUT.md
+  category: functional
+  confidence: likely
+  summary: 集群已有 worker 下电时，扩容操作向所有节点下发 bkeagent ping；异常节点无法执行命令，导致新增节点扩容被阻塞。
+  facets:
+    lifecycle:
+    - scale-out
+    components:
+    - bkeagent
+    - cluster-api-provider-bke
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - bkeagent ping
+    - 下电节点
+    - 扩容阻塞
+  relatedFailureModes:
+  - id: FM-DEPLOY-036-AGENT-STATUS-USES-INCOMPLETE-PING-SAMPLE
+    score: 12
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+      category:
+      - functional
+  - id: FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    score: 11
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+  - id: FM-DEPLOY-045-MIXED-ARCH-AGENT-BINARY-RACE
+    score: 11
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+  - id: FM-DEPLOY-051-FAILED-NODE-STATUS-REMAINS-INITIALIZING
+    score: 11
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+  - id: FM-DEPLOY-031-SELF-MANAGEMENT-STATECODE-RACE
+    score: 8
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+  - id: FM-DEPLOY-056-LAUNCHER-REMOVED-BEFORE-AGENT-READY
+    score: 8
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+- id: FM-DEPLOY-034-SCALE-IN-DELETES-WRONG-NODE
+  title: 缩容时 NotReady 节点与目标节点发生删除竞争
+  status: draft
+  path: failure-modes/FM-DEPLOY-034-SCALE-IN-DELETES-WRONG-NODE.md
+  category: reliability
+  confidence: likely
+  summary: 管理集群存在 NotReady worker 时缩容另一个目标 worker，目标节点和异常节点可能同时被缩容。
+  facets:
+    lifecycle:
+    - scale-in
+    components:
+    - Machine
+    - MachineDeployment
+    - cluster-api-provider-bke
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - MachineDeployment
+    - NotReady
+    - 删除竞争
+    - 缩容
+  relatedFailureModes:
+  - id: FM-DEPLOY-044-SCALEOUT-REPLICAS-NOT-RESTORED
+    score: 13
+    reasons:
+      components:
+      - MachineDeployment
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-in
+      keywords:
+      - MachineDeployment
+      category:
+      - reliability
+  - id: FM-DEPLOY-054-STALE-MACHINE-RESOURCE-BLOCKS-SCALEOUT
+    score: 10
+    reasons:
+      components:
+      - Machine
+      - MachineDeployment
+      keywords:
+      - MachineDeployment
+      category:
+      - reliability
+  - id: FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    score: 5
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      category:
+      - reliability
+  - id: FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    score: 5
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      category:
+      - reliability
+  - id: FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC
+    score: 5
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      category:
+      - reliability
+  - id: FM-DEPLOY-026-BKENODE-PATCH-CONFLICT
+    score: 5
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      category:
+      - reliability
+- id: FM-DEPLOY-035-CHARTREPO-CRD-VERSION-SKEW
+  title: 模板包含 CRD 不支持的 chartRepo 字段
+  status: draft
+  path: failure-modes/FM-DEPLOY-035-CHARTREPO-CRD-VERSION-SKEW.md
+  category: compatibility
+  confidence: likely
+  summary: bke init 生成的 BKECluster 模板包含 chartRepo，但目标 CRD 没有该字段，kubectl apply 因 unknown field 失败。
+  facets:
+    lifecycle:
+    - artifact-preparation
+    - workload-cluster-install
+    components:
+    - bkeadm
+    - bkecommon
+    - cluster-api-provider-bke
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - CRD
+    - chartRepo
+    - unknown field
+    - 版本偏差
+  relatedFailureModes:
+  - id: FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+    score: 10
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - artifact-preparation
+      - workload-cluster-install
+  - id: FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED
+    score: 7
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-003-CUSTOM-CERT-CONFIG-IGNORED
+    score: 7
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    score: 7
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-008-KUBELET-FAILURE-STATE-STUCK
+    score: 7
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-012-AUTO-IP-SELECTS-WRONG-NETWORK
+    score: 7
+    reasons:
+      components:
+      - bkeadm
+      lifecycle:
+      - workload-cluster-install
+- id: FM-DEPLOY-036-AGENT-STATUS-USES-INCOMPLETE-PING-SAMPLE
+  title: 扩容后的 AGENT STATUS 使用不完整样本计算
+  status: draft
+  path: failure-modes/FM-DEPLOY-036-AGENT-STATUS-USES-INCOMPLETE-PING-SAMPLE.md
+  category: functional
+  confidence: likely
+  summary: 扩容只 ping 新增节点，但 AGENT STATUS 分母使用集群全部节点，产生 1/5 等误导性状态。
+  facets:
+    lifecycle:
+    - scale-out
+    components:
+    - BKECluster
+    - bkeagent
+    - cluster-api-provider-bke
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - 1/5
+    - AGENT STATUS
+    - ping
+    - 状态统计
+  relatedFailureModes:
+  - id: FM-DEPLOY-033-DOWN-NODE-BLOCKS-SCALE-OUT
+    score: 12
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+      category:
+      - functional
+  - id: FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    score: 11
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+  - id: FM-DEPLOY-045-MIXED-ARCH-AGENT-BINARY-RACE
+    score: 11
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+  - id: FM-DEPLOY-051-FAILED-NODE-STATUS-REMAINS-INITIALIZING
+    score: 11
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+  - id: FM-DEPLOY-047-ADDON-HEALTH-CHECK-MISMATCH
+    score: 9
+    reasons:
+      components:
+      - BKECluster
+      - cluster-api-provider-bke
+      category:
+      - functional
+  - id: FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    score: 8
+    reasons:
+      components:
+      - BKECluster
+      - cluster-api-provider-bke
+- id: FM-DEPLOY-037-ETCD-VERSION-MISMATCH-BLOCKS-UPGRADE
+  title: 纳管自身未保存 etcd 版本导致升级预拉错误镜像
+  status: draft
+  path: failure-modes/FM-DEPLOY-037-ETCD-VERSION-MISMATCH-BLOCKS-UPGRADE.md
+  category: functional
+  confidence: likely
+  summary: 管理集群纳管自身时未记录实际 etcd 版本，升级阶段使用默认版本并预拉不存在的镜像，阻塞 Kubernetes 升级。
+  facets:
+    lifecycle:
+    - upgrade
+    components:
+    - cluster-api-provider-bke
+    - etcd
+    - management-cluster
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - etcd版本
+    - 升级
+    - 纳管自身
+    - 预拉镜像
+  relatedFailureModes:
+  - id: FM-DEPLOY-028-UPGRADE-SKIPS-INIT-CONTAINERS
+    score: 9
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - upgrade
+      keywords:
+      - 升级
+      category:
+      - functional
+  - id: FM-DEPLOY-030-BKEAGENT-DEPLOYER-OOM-DURING-COPY
+    score: 7
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - upgrade
+  - id: FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED
+    score: 6
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      keywords:
+      - 预拉镜像
+      category:
+      - functional
+  - id: FM-DEPLOY-046-NODE-IDENTITY-DRIFT-BLOCKS-SELF-MANAGEMENT
+    score: 6
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      keywords:
+      - 纳管自身
+      category:
+      - functional
+  - id: FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+    score: 5
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      category:
+      - functional
+  - id: FM-DEPLOY-003-CUSTOM-CERT-CONFIG-IGNORED
+    score: 5
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      category:
+      - functional
+- id: FM-DEPLOY-038-RETRY-LIMIT-NOT-ENFORCED
+  title: 阶段失败达到重试上限后仍继续重试
+  status: draft
+  path: failure-modes/FM-DEPLOY-038-RETRY-LIMIT-NOT-ENFORCED.md
+  category: reliability
+  confidence: likely
+  summary: EnsureMasterInit 等阶段达到配置重试上限后仍继续执行，延迟失败状态并使用户等待时间超出预期。
+  facets:
+    lifecycle:
+    - workload-cluster-install
+    components:
+    - EnsureMasterInit
+    - cluster-api-provider-bke
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - EnsureMasterInit
+    - 重复失败
+    - 重试上限
+  relatedFailureModes:
+  - id: FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - reliability
+  - id: FM-DEPLOY-026-BKENODE-PATCH-CONFLICT
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - reliability
+  - id: FM-DEPLOY-045-MIXED-ARCH-AGENT-BINARY-RACE
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - reliability
+  - id: FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED
+    score: 7
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+    score: 7
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-003-CUSTOM-CERT-CONFIG-IGNORED
+    score: 7
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+- id: FM-DEPLOY-039-FAILED-WORKER-NOT-MARKED-NEEDSKIP
+  title: 异常 worker 未设置 needskip 导致集群最终 unhealthy
+  status: draft
+  path: failure-modes/FM-DEPLOY-039-FAILED-WORKER-NOT-MARKED-NEEDSKIP.md
+  category: functional
+  confidence: likely
+  summary: worker 异常时预期加入失败并设置 needskip，以免阻塞集群创建；实际 worker 被加入且未设置 needskip，后续 Pod 检查使集群状态变为 unhealthy。
+  facets:
+    lifecycle:
+    - workload-cluster-install
+    components:
+    - EnsureWorkerJoin
+    - cluster-api-provider-bke
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - EnsureWorkerJoin
+    - needskip
+    - unhealthy
+    - worker异常
+  relatedFailureModes:
+  - id: FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-003-CUSTOM-CERT-CONFIG-IGNORED
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-008-KUBELET-FAILURE-STATE-STUCK
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-013-KUBELET-NODE-IP-MISSELECTED
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-027-POSTCHECK-SKIPS-BOOTSTRAP-NODES
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+- id: FM-DEPLOY-040-K3S-RESTART-LOSES-REQUIRED-STATE
+  title: 节点重启后 k3s 丢失必需文件和 kubeconfig 状态
+  status: draft
+  path: failure-modes/FM-DEPLOY-040-K3S-RESTART-LOSES-REQUIRED-STATE.md
+  category: reliability
+  confidence: likely
+  summary: 磁盘压力导致节点重启后，k3s 依赖的 webhook 文件缺失且 kubeconfig 被重置，使引导集群无法恢复。
+  facets:
+    lifecycle:
+    - bootstrap
+    - operations
+    components:
+    - k3s
+    - kubeconfig
+    - webhook
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - k3s
+    - kubeconfig重置
+    - webhook
+    - 节点重启
+  relatedFailureModes:
+  - id: FM-DEPLOY-016-REGISTRY-ENDPOINT-CHANGES-AFTER-RESTART
+    score: 11
+    reasons:
+      components:
+      - k3s
+      lifecycle:
+      - bootstrap
+      - operations
+      category:
+      - reliability
+  - id: FM-DEPLOY-042-REGISTRY-RESTART-FAILS-WITHOUT-SECRET
+    score: 11
+    reasons:
+      components:
+      - k3s
+      lifecycle:
+      - bootstrap
+      - operations
+      category:
+      - reliability
+  - id: FM-DEPLOY-050-STALE-K3S-CONTAINER-BLOCKS-BOOTSTRAP
+    score: 9
+    reasons:
+      components:
+      - k3s
+      lifecycle:
+      - bootstrap
+      keywords:
+      - k3s
+      category:
+      - reliability
+  - id: FM-DEPLOY-012-AUTO-IP-SELECTS-WRONG-NETWORK
+    score: 7
+    reasons:
+      components:
+      - k3s
+      lifecycle:
+      - bootstrap
+  - id: FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    score: 5
+    reasons:
+      lifecycle:
+      - operations
+      keywords:
+      - 节点重启
+      category:
+      - reliability
+  - id: FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC
+    score: 4
+    reasons:
+      lifecycle:
+      - operations
+      category:
+      - reliability
+- id: FM-DEPLOY-041-FRONTEND-REJECTS-VALID-SCALEOUT-IP
+  title: 前端将有效扩容节点 IP 误判为引导节点
+  status: draft
+  path: failure-modes/FM-DEPLOY-041-FRONTEND-REJECTS-VALID-SCALEOUT-IP.md
+  category: functional
+  confidence: likely
+  summary: 扩容页面输入新节点 IP 时，前端错误提示“引导节点不能加入集群”，阻止提交有效扩容节点。
+  facets:
+    lifecycle:
+    - scale-out
+    components:
+    - installer-website
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - 前端校验
+    - 引导节点
+    - 扩容
+    - 节点IP
+  relatedFailureModes:
+  - id: FM-DEPLOY-009-OFFLINE-COREDNS-IMAGE-UNAVAILABLE
+    score: 5
+    reasons:
+      components:
+      - installer-website
+      category:
+      - functional
+  - id: FM-DEPLOY-022-OFFLINE-UPGRADE-VERSION-LIST-EMPTY
+    score: 5
+    reasons:
+      components:
+      - installer-website
+      category:
+      - functional
+  - id: FM-DEPLOY-023-OFFLINE-PATCH-SYNC-FAILS
+    score: 5
+    reasons:
+      components:
+      - installer-website
+      category:
+      - functional
+  - id: FM-DEPLOY-033-DOWN-NODE-BLOCKS-SCALE-OUT
+    score: 4
+    reasons:
+      lifecycle:
+      - scale-out
+      category:
+      - functional
+  - id: FM-DEPLOY-036-AGENT-STATUS-USES-INCOMPLETE-PING-SAMPLE
+    score: 4
+    reasons:
+      lifecycle:
+      - scale-out
+      category:
+      - functional
+  - id: FM-DEPLOY-051-FAILED-NODE-STATUS-REMAINS-INITIALIZING
+    score: 4
+    reasons:
+      lifecycle:
+      - scale-out
+      keywords:
+      - 扩容
+- id: FM-DEPLOY-042-REGISTRY-RESTART-FAILS-WITHOUT-SECRET
+  title: 服务器重启后 Registry 因缺少密钥无法恢复
+  status: draft
+  path: failure-modes/FM-DEPLOY-042-REGISTRY-RESTART-FAILS-WITHOUT-SECRET.md
+  category: reliability
+  confidence: likely
+  summary: 离线镜像仓启动后不在本地保存启动密钥，服务器重启时 registry 无法重新拉起，后续镜像拉取失败。
+  facets:
+    lifecycle:
+    - bootstrap
+    - operations
+    components:
+    - k3s
+    - registry
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - registry密钥
+    - 服务器重启
+    - 镜像拉取
+  relatedFailureModes:
+  - id: FM-DEPLOY-016-REGISTRY-ENDPOINT-CHANGES-AFTER-RESTART
+    score: 16
+    reasons:
+      components:
+      - k3s
+      - registry
+      lifecycle:
+      - bootstrap
+      - operations
+      keywords:
+      - 镜像拉取
+      category:
+      - reliability
+  - id: FM-DEPLOY-040-K3S-RESTART-LOSES-REQUIRED-STATE
+    score: 11
+    reasons:
+      components:
+      - k3s
+      lifecycle:
+      - bootstrap
+      - operations
+      category:
+      - reliability
+  - id: FM-DEPLOY-050-STALE-K3S-CONTAINER-BLOCKS-BOOTSTRAP
+    score: 8
+    reasons:
+      components:
+      - k3s
+      lifecycle:
+      - bootstrap
+      category:
+      - reliability
+  - id: FM-DEPLOY-012-AUTO-IP-SELECTS-WRONG-NETWORK
+    score: 7
+    reasons:
+      components:
+      - k3s
+      lifecycle:
+      - bootstrap
+  - id: FM-DEPLOY-017-REGISTRY-CERT-DELETED-WITH-DOCKER
+    score: 7
+    reasons:
+      components:
+      - registry
+      lifecycle:
+      - operations
+  - id: FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    score: 4
+    reasons:
+      lifecycle:
+      - operations
+      category:
+      - reliability
+- id: FM-DEPLOY-043-MALFORMED-SUDO-ARCH-COMMAND
+  title: 节点安装的 sudo 架构探测命令格式错误
+  status: draft
+  path: failure-modes/FM-DEPLOY-043-MALFORMED-SUDO-ARCH-COMMAND.md
+  category: functional
+  confidence: likely
+  summary: 节点安装阶段执行架构探测命令时 sudo/管道表达式格式错误，导致安装命令失败。
+  facets:
+    lifecycle:
+    - workload-cluster-install
+    components:
+    - bkeagent
+    - shell
+    - sudo
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - sudo
+    - uname -m
+    - 架构探测
+    - 节点安装
+  relatedFailureModes:
+  - id: FM-DEPLOY-015-CLOCK-SKEW-BREAKS-CERTIFICATE-COMMUNICATION
+    score: 7
+    reasons:
+      components:
+      - bkeagent
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-018-RESET-LEAVES-DUPLICATE-BKEAGENT
+    score: 7
+    reasons:
+      components:
+      - bkeagent
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-045-MIXED-ARCH-AGENT-BINARY-RACE
+    score: 7
+    reasons:
+      components:
+      - bkeagent
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-021-UNPINNED-COMPONENT-VERSION-PULLS-LATEST
+    score: 5
+    reasons:
+      components:
+      - bkeagent
+      category:
+      - functional
+  - id: FM-DEPLOY-033-DOWN-NODE-BLOCKS-SCALE-OUT
+    score: 5
+    reasons:
+      components:
+      - bkeagent
+      category:
+      - functional
+  - id: FM-DEPLOY-036-AGENT-STATUS-USES-INCOMPLETE-PING-SAMPLE
+    score: 5
+    reasons:
+      components:
+      - bkeagent
+      category:
+      - functional
+- id: FM-DEPLOY-044-SCALEOUT-REPLICAS-NOT-RESTORED
+  title: 缩容后再次扩容未恢复 MachineDeployment replicas
+  status: draft
+  path: failure-modes/FM-DEPLOY-044-SCALEOUT-REPLICAS-NOT-RESTORED.md
+  category: reliability
+  confidence: possible
+  summary: 集群缩容后再次扩容时，MachineDeployment replicas 仍保持缩容后的数量，新增 Machine 没有创建，扩容超时。
+  facets:
+    lifecycle:
+    - scale-in
+    - scale-out
+    components:
+    - MachineDeployment
+    - cluster-api-provider-bke
+    repositories: []
+    deploymentModes: []
+    versions:
+    - rc.3
+    keywords:
+    - MachineDeployment
+    - NodeEnvFlag
+    - nodesCount
+    - replicas
+    - 缩容后扩容
+  relatedFailureModes:
+  - id: FM-DEPLOY-034-SCALE-IN-DELETES-WRONG-NODE
+    score: 13
+    reasons:
+      components:
+      - MachineDeployment
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-in
+      keywords:
+      - MachineDeployment
+      category:
+      - reliability
+  - id: FM-DEPLOY-054-STALE-MACHINE-RESOURCE-BLOCKS-SCALEOUT
+    score: 9
+    reasons:
+      components:
+      - MachineDeployment
+      lifecycle:
+      - scale-out
+      keywords:
+      - MachineDeployment
+      category:
+      - reliability
+  - id: FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+      category:
+      - reliability
+  - id: FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+      category:
+      - reliability
+  - id: FM-DEPLOY-026-BKENODE-PATCH-CONFLICT
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+      category:
+      - reliability
+  - id: FM-DEPLOY-045-MIXED-ARCH-AGENT-BINARY-RACE
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+      category:
+      - reliability
+- id: FM-DEPLOY-045-MIXED-ARCH-AGENT-BINARY-RACE
+  title: 多架构并发推送共享文件列表导致 agent 架构错配
+  status: draft
+  path: failure-modes/FM-DEPLOY-045-MIXED-ARCH-AGENT-BINARY-RACE.md
+  category: reliability
+  confidence: likely
+  summary: 多架构节点并发推送 bkeagent 时，命令对象浅拷贝使 goroutine 共享 FileUp 切片，节点可能收到其他架构的二进制并导致集群创建失败。
+  facets:
+    lifecycle:
+    - scale-out
+    - workload-cluster-install
+    components:
+    - bkeagent
+    - cluster-api-provider-bke
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - FileUp
+    - amd64
+    - arm64
+    - bkeagent
+    - 多架构
+    - 并发竞态
+    - 浅拷贝
+  relatedFailureModes:
+  - id: FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    score: 13
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+      keywords:
+      - bkeagent
+      category:
+      - reliability
+  - id: FM-DEPLOY-026-BKENODE-PATCH-CONFLICT
+    score: 11
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+      - workload-cluster-install
+      category:
+      - reliability
+  - id: FM-DEPLOY-033-DOWN-NODE-BLOCKS-SCALE-OUT
+    score: 11
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+  - id: FM-DEPLOY-036-AGENT-STATUS-USES-INCOMPLETE-PING-SAMPLE
+    score: 11
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+  - id: FM-DEPLOY-051-FAILED-NODE-STATUS-REMAINS-INITIALIZING
+    score: 11
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+  - id: FM-DEPLOY-031-SELF-MANAGEMENT-STATECODE-RACE
+    score: 10
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      keywords:
+      - bkeagent
+      category:
+      - reliability
+- id: FM-DEPLOY-046-NODE-IDENTITY-DRIFT-BLOCKS-SELF-MANAGEMENT
+  title: 主机名与节点身份文件漂移阻塞管理集群纳管自身
+  status: draft
+  path: failure-modes/FM-DEPLOY-046-NODE-IDENTITY-DRIFT-BLOCKS-SELF-MANAGEMENT.md
+  category: functional
+  confidence: likely
+  summary: 安装流程、BKENode hostname 与 /etc/bkeagent/node 对节点身份的来源不一致时，launcher 覆盖身份文件，后续证书收集或纳管校验因名称不一致而失败。
+  facets:
+    lifecycle:
+    - management-plane-install
+    components:
+    - BKENode
+    - bkeagent-launcher
+    - cluster-api-provider-bke
+    repositories: []
+    deploymentModes: []
+    versions:
+    - gh-25.12
+    keywords:
+    - /etc/bkeagent/node
+    - BKENode
+    - hostname
+    - hostname-override
+    - 纳管自身
+    - 身份不一致
+  relatedFailureModes:
+  - id: FM-DEPLOY-056-LAUNCHER-REMOVED-BEFORE-AGENT-READY
+    score: 15
+    reasons:
+      components:
+      - bkeagent-launcher
+      - cluster-api-provider-bke
+      lifecycle:
+      - management-plane-install
+      versions:
+      - gh-25.12
+      keywords:
+      - 纳管自身
+  - id: FM-DEPLOY-031-SELF-MANAGEMENT-STATECODE-RACE
+    score: 12
+    reasons:
+      components:
+      - BKENode
+      - cluster-api-provider-bke
+      lifecycle:
+      - management-plane-install
+      keywords:
+      - 纳管自身
+  - id: FM-DEPLOY-026-BKENODE-PATCH-CONFLICT
+    score: 9
+    reasons:
+      components:
+      - BKENode
+      - cluster-api-provider-bke
+      keywords:
+      - BKENode
+  - id: FM-DEPLOY-051-FAILED-NODE-STATUS-REMAINS-INITIALIZING
+    score: 9
+    reasons:
+      components:
+      - BKENode
+      - cluster-api-provider-bke
+      keywords:
+      - BKENode
+  - id: FM-DEPLOY-032-USER-POST-ACTION-NOT-EXECUTED-ON-ALL-NODES
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - management-plane-install
+      category:
+      - functional
+  - id: FM-DEPLOY-058-AGENT-LISTENER-SWITCH-INTERRUPTS-POSTACTION
+    score: 7
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - management-plane-install
+- id: FM-DEPLOY-047-ADDON-HEALTH-CHECK-MISMATCH
+  title: 健康检查未按实际 Addon 选择导致集群状态误判
+  status: draft
+  path: failure-modes/FM-DEPLOY-047-ADDON-HEALTH-CHECK-MISMATCH.md
+  category: functional
+  confidence: likely
+  summary: 集群健康检查硬编码检查未安装的 Addon，或跳过实际选择安装的 Addon，使集群在组件正常时不健康、或在网络组件失败时仍显示 Healthy。
+  facets:
+    lifecycle:
+    - addon-install
+    - workload-cluster-install
+    components:
+    - BKECluster
+    - Calico
+    - CoreDNS
+    - cluster-api-provider-bke
+    - kube-proxy
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - Addon
+    - Calico
+    - CoreDNS
+    - Healthy
+    - kube-proxy
+    - 健康检查
+    - 误判
+  relatedFailureModes:
+  - id: FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    score: 11
+    reasons:
+      components:
+      - BKECluster
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-036-AGENT-STATUS-USES-INCOMPLETE-PING-SAMPLE
+    score: 9
+    reasons:
+      components:
+      - BKECluster
+      - cluster-api-provider-bke
+      category:
+      - functional
+  - id: FM-DEPLOY-001-KUBELET-PREPULL-BLOCKED
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-002-HTTP-REPO-PREFIX-IGNORED
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-003-CUSTOM-CERT-CONFIG-IGNORED
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-008-KUBELET-FAILURE-STATE-STUCK
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+- id: FM-DEPLOY-048-PHASESTATUS-CONCURRENT-MUTATION-PANIC
+  title: phaseStatus 并发缩短与 DeepCopy 触发控制器越界崩溃
+  status: draft
+  path: failure-modes/FM-DEPLOY-048-PHASESTATUS-CONCURRENT-MUTATION-PANIC.md
+  category: reliability
+  confidence: likely
+  summary: 调谐主流程增删 BKECluster.status.phaseStatus 的同时，协程 DeepCopy 遍历同一切片；切片被缩短后可能发生 index out of range 并使控制器重启。
+  facets:
+    lifecycle:
+    - management-plane-install
+    - scale-in
+    - scale-out
+    - upgrade
+    - workload-cluster-install
+    components:
+    - BKECluster
+    - bke-controller-manager
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - DeepCopy
+    - bke-controller-manager
+    - index out of range
+    - phaseStatus
+    - requeue
+    - 并发
+  relatedFailureModes:
+  - id: FM-DEPLOY-053-VAR-FILESYSTEM-EXHAUSTION-BREAKS-RECONCILIATION
+    score: 10
+    reasons:
+      components:
+      - bke-controller-manager
+      lifecycle:
+      - management-plane-install
+      - scale-out
+  - id: FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    score: 8
+    reasons:
+      components:
+      - BKECluster
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - reliability
+  - id: FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC
+    score: 8
+    reasons:
+      components:
+      - bke-controller-manager
+      lifecycle:
+      - scale-out
+      category:
+      - reliability
+  - id: FM-DEPLOY-018-RESET-LEAVES-DUPLICATE-BKEAGENT
+    score: 7
+    reasons:
+      components:
+      - BKECluster
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-026-BKENODE-PATCH-CONFLICT
+    score: 7
+    reasons:
+      lifecycle:
+      - scale-out
+      - workload-cluster-install
+      category:
+      - reliability
+  - id: FM-DEPLOY-036-AGENT-STATUS-USES-INCOMPLETE-PING-SAMPLE
+    score: 7
+    reasons:
+      components:
+      - BKECluster
+      lifecycle:
+      - scale-out
+- id: FM-DEPLOY-049-CERTIFICATE-CHAIN-ROOT-CA-MISMATCH
+  title: 证书链场景向 ServiceAccount Pod 注入错误 CA
+  status: draft
+  path: failure-modes/FM-DEPLOY-049-CERTIFICATE-CHAIN-ROOT-CA-MISMATCH.md
+  category: security
+  confidence: likely
+  summary: 使用证书链安装集群时，kube-controller-manager 的 root-ca-file 仍指向 ca.crt 而不是 ca-chain.crt，Pod 内注入的 CA 无法完成 APIServer 证书链校验。
+  facets:
+    lifecycle:
+    - operations
+    - workload-cluster-install
+    components:
+    - ServiceAccount
+    - kube-apiserver
+    - kube-controller-manager
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - APIServer
+    - ServiceAccount
+    - ca-chain.crt
+    - root-ca-file
+    - 证书校验
+    - 证书链
+  relatedFailureModes:
+  - id: FM-DEPLOY-052-LEADER-ELECTION-RENEWAL-TRANSIENT-RESTART
+    score: 11
+    reasons:
+      components:
+      - kube-apiserver
+      - kube-controller-manager
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-055-ADMIN-KUBECONFIG-BYPASSES-HA-ENDPOINT
+    score: 10
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - operations
+      - workload-cluster-install
+  - id: FM-DEPLOY-012-AUTO-IP-SELECTS-WRONG-NETWORK
+    score: 8
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - workload-cluster-install
+      keywords:
+      - APIServer
+  - id: FM-DEPLOY-011-MISSING-DEFAULT-ROUTE-BREAKS-CLUSTERIP
+    score: 7
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-015-CLOCK-SKEW-BREAKS-CERTIFICATE-COMMUNICATION
+    score: 7
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-029-PREPOST-OPERATIONS-LACK-RBAC
+    score: 4
+    reasons:
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - security
+- id: FM-DEPLOY-050-STALE-K3S-CONTAINER-BLOCKS-BOOTSTRAP
+  title: 旧 k3s 容器删除未生效导致同名容器阻塞引导初始化
+  status: draft
+  path: failure-modes/FM-DEPLOY-050-STALE-K3S-CONTAINER-BLOCKS-BOOTSTRAP.md
+  category: reliability
+  confidence: likely
+  summary: bke init 删除旧 k3s 容器的 nerdctl 命令未实际完成且流程继续，新容器因名称 kubernetes 已被占用而无法创建。
+  facets:
+    lifecycle:
+    - bootstrap
+    components:
+    - bkeadm
+    - k3s
+    - nerdctl
+    repositories: []
+    deploymentModes: []
+    versions:
+    - v26.03
+    keywords:
+    - ARM
+    - Ubuntu 22
+    - bke-init
+    - k3s
+    - kubernetes
+    - nerdctl
+    - 容器名称占用
+  relatedFailureModes:
+  - id: FM-DEPLOY-016-REGISTRY-ENDPOINT-CHANGES-AFTER-RESTART
+    score: 12
+    reasons:
+      components:
+      - k3s
+      - nerdctl
+      lifecycle:
+      - bootstrap
+      category:
+      - reliability
+  - id: FM-DEPLOY-012-AUTO-IP-SELECTS-WRONG-NETWORK
+    score: 11
+    reasons:
+      components:
+      - bkeadm
+      - k3s
+      lifecycle:
+      - bootstrap
+  - id: FM-DEPLOY-005-NFS-PORT-CONFLICT
+    score: 10
+    reasons:
+      components:
+      - bkeadm
+      lifecycle:
+      - bootstrap
+      versions:
+      - v26.03
+  - id: FM-DEPLOY-040-K3S-RESTART-LOSES-REQUIRED-STATE
+    score: 9
+    reasons:
+      components:
+      - k3s
+      lifecycle:
+      - bootstrap
+      keywords:
+      - k3s
+      category:
+      - reliability
+  - id: FM-DEPLOY-042-REGISTRY-RESTART-FAILS-WITHOUT-SECRET
+    score: 8
+    reasons:
+      components:
+      - k3s
+      lifecycle:
+      - bootstrap
+      category:
+      - reliability
+  - id: FM-DEPLOY-021-UNPINNED-COMPONENT-VERSION-PULLS-LATEST
+    score: 7
+    reasons:
+      components:
+      - bkeadm
+      lifecycle:
+      - bootstrap
+- id: FM-DEPLOY-051-FAILED-NODE-STATUS-REMAINS-INITIALIZING
+  title: 扩容节点 push agent 失败后状态仍停留 Initialing
+  status: draft
+  path: failure-modes/FM-DEPLOY-051-FAILED-NODE-STATUS-REMAINS-INITIALIZING.md
+  category: operability
+  confidence: possible
+  summary: 扩容节点 push agent 失败并进入异常处理后，对应 BKENode 没有转换为 InitialFailed，仍显示 Initialing，造成故障状态不可见。
+  facets:
+    lifecycle:
+    - scale-out
+    components:
+    - BKENode
+    - bkeagent
+    - cluster-api-provider-bke
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - BKENode
+    - InitialFailed
+    - Initialing
+    - push-agent
+    - 扩容
+    - 状态转换
+  relatedFailureModes:
+  - id: FM-DEPLOY-026-BKENODE-PATCH-CONFLICT
+    score: 12
+    reasons:
+      components:
+      - BKENode
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+      keywords:
+      - BKENode
+  - id: FM-DEPLOY-031-SELF-MANAGEMENT-STATECODE-RACE
+    score: 12
+    reasons:
+      components:
+      - BKENode
+      - bkeagent
+      - cluster-api-provider-bke
+  - id: FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    score: 11
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+  - id: FM-DEPLOY-033-DOWN-NODE-BLOCKS-SCALE-OUT
+    score: 11
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+  - id: FM-DEPLOY-036-AGENT-STATUS-USES-INCOMPLETE-PING-SAMPLE
+    score: 11
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+  - id: FM-DEPLOY-045-MIXED-ARCH-AGENT-BINARY-RACE
+    score: 11
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - scale-out
+- id: FM-DEPLOY-052-LEADER-ELECTION-RENEWAL-TRANSIENT-RESTART
+  title: HA 部署期间续约锁访问异常导致控制面组件瞬时重启
+  status: draft
+  path: failure-modes/FM-DEPLOY-052-LEADER-ELECTION-RENEWAL-TRANSIENT-RESTART.md
+  category: reliability
+  confidence: possible
+  summary: HA 集群部署过程中，controller-manager 与 scheduler 访问 APIServer 续约锁异常，组件各发生一次重启；当前记录未观察到持续功能影响。
+  facets:
+    lifecycle:
+    - workload-cluster-install
+    components:
+    - kube-apiserver
+    - kube-controller-manager
+    - kube-scheduler
+    repositories: []
+    deploymentModes:
+    - high-availability
+    versions: []
+    keywords:
+    - HA
+    - kube-controller-manager
+    - kube-scheduler
+    - leader-election
+    - 续约锁
+    - 重启
+  relatedFailureModes:
+  - id: FM-DEPLOY-049-CERTIFICATE-CHAIN-ROOT-CA-MISMATCH
+    score: 11
+    reasons:
+      components:
+      - kube-apiserver
+      - kube-controller-manager
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-055-ADMIN-KUBECONFIG-BYPASSES-HA-ENDPOINT
+    score: 9
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - workload-cluster-install
+      deploymentModes:
+      - high-availability
+  - id: FM-DEPLOY-011-MISSING-DEFAULT-ROUTE-BREAKS-CLUSTERIP
+    score: 7
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-012-AUTO-IP-SELECTS-WRONG-NETWORK
+    score: 7
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-015-CLOCK-SKEW-BREAKS-CERTIFICATE-COMMUNICATION
+    score: 7
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-004-NONHA-CONTROL-PLANE-ORDER
+    score: 4
+    reasons:
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - reliability
+- id: FM-DEPLOY-053-VAR-FILESYSTEM-EXHAUSTION-BREAKS-RECONCILIATION
+  title: 引导节点 var 挂载空间不足导致调谐与扩容异常
+  status: draft
+  path: failure-modes/FM-DEPLOY-053-VAR-FILESYSTEM-EXHAUSTION-BREAKS-RECONCILIATION.md
+  category: environment
+  confidence: possible
+  summary: 引导节点承载 /var 的磁盘过小或空间耗尽时，调谐器无法正常持久化运行数据，表现为功能异常和节点扩容失败。
+  facets:
+    lifecycle:
+    - management-plane-install
+    - operations
+    - scale-out
+    components:
+    - bke-controller-manager
+    - bootstrap-node
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - /var
+    - inode
+    - 引导节点
+    - 扩容失败
+    - 磁盘空间
+    - 调谐器
+  relatedFailureModes:
+  - id: FM-DEPLOY-010-FORWARD-POLICY-DROPS-TRAFFIC
+    score: 11
+    reasons:
+      components:
+      - bootstrap-node
+      lifecycle:
+      - operations
+      - scale-out
+      category:
+      - environment
+  - id: FM-DEPLOY-007-PING-SLICE-MUTATION-PANIC
+    score: 10
+    reasons:
+      components:
+      - bke-controller-manager
+      lifecycle:
+      - operations
+      - scale-out
+  - id: FM-DEPLOY-048-PHASESTATUS-CONCURRENT-MUTATION-PANIC
+    score: 10
+    reasons:
+      components:
+      - bke-controller-manager
+      lifecycle:
+      - management-plane-install
+      - scale-out
+  - id: FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    score: 7
+    reasons:
+      lifecycle:
+      - operations
+      - scale-out
+      keywords:
+      - 扩容失败
+  - id: FM-DEPLOY-041-FRONTEND-REJECTS-VALID-SCALEOUT-IP
+    score: 4
+    reasons:
+      lifecycle:
+      - scale-out
+      keywords:
+      - 引导节点
+  - id: FM-DEPLOY-054-STALE-MACHINE-RESOURCE-BLOCKS-SCALEOUT
+    score: 4
+    reasons:
+      lifecycle:
+      - scale-out
+      keywords:
+      - 扩容失败
+- id: FM-DEPLOY-054-STALE-MACHINE-RESOURCE-BLOCKS-SCALEOUT
+  title: 残留 Machine 资源使同节点扩容流程被错误跳过
+  status: draft
+  path: failure-modes/FM-DEPLOY-054-STALE-MACHINE-RESOURCE-BLOCKS-SCALEOUT.md
+  category: reliability
+  confidence: likely
+  summary: 历史扩容留下 Machine 资源后，再次加入同一节点时控制器仅凭“Machine 已存在”跳过后续创建与初始化，导致扩容失败。
+  facets:
+    lifecycle:
+    - scale-out
+    components:
+    - BKEMachine
+    - BKENode
+    - Machine
+    - MachineDeployment
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - BKEMachine
+    - BKENode
+    - Machine
+    - MachineDeployment
+    - 幂等
+    - 扩容失败
+    - 残留资源
+  relatedFailureModes:
+  - id: FM-DEPLOY-034-SCALE-IN-DELETES-WRONG-NODE
+    score: 10
+    reasons:
+      components:
+      - Machine
+      - MachineDeployment
+      keywords:
+      - MachineDeployment
+      category:
+      - reliability
+  - id: FM-DEPLOY-026-BKENODE-PATCH-CONFLICT
+    score: 9
+    reasons:
+      components:
+      - BKENode
+      lifecycle:
+      - scale-out
+      keywords:
+      - BKENode
+      category:
+      - reliability
+  - id: FM-DEPLOY-044-SCALEOUT-REPLICAS-NOT-RESTORED
+    score: 9
+    reasons:
+      components:
+      - MachineDeployment
+      lifecycle:
+      - scale-out
+      keywords:
+      - MachineDeployment
+      category:
+      - reliability
+  - id: FM-DEPLOY-051-FAILED-NODE-STATUS-REMAINS-INITIALIZING
+    score: 8
+    reasons:
+      components:
+      - BKENode
+      lifecycle:
+      - scale-out
+      keywords:
+      - BKENode
+  - id: FM-DEPLOY-031-SELF-MANAGEMENT-STATECODE-RACE
+    score: 6
+    reasons:
+      components:
+      - BKENode
+      keywords:
+      - BKEMachine
+      category:
+      - reliability
+  - id: FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    score: 5
+    reasons:
+      lifecycle:
+      - scale-out
+      keywords:
+      - 扩容失败
+      category:
+      - reliability
+- id: FM-DEPLOY-055-ADMIN-KUBECONFIG-BYPASSES-HA-ENDPOINT
+  title: HA 集群 admin.conf 指向本机 master 而非 F5 入口
+  status: draft
+  path: failure-modes/FM-DEPLOY-055-ADMIN-KUBECONFIG-BYPASSES-HA-ENDPOINT.md
+  category: functional
+  confidence: likely
+  summary: F5 高可用集群的 master 节点 admin.conf server 指向当前 master IP，而不是 F5 虚拟地址，外部平台复制该 kubeconfig 后绕过高可用入口。
+  facets:
+    lifecycle:
+    - operations
+    - workload-cluster-install
+    components:
+    - F5
+    - admin.conf
+    - kube-apiserver
+    - kubeadm
+    repositories: []
+    deploymentModes:
+    - high-availability
+    versions: []
+    keywords:
+    - F5
+    - admin.conf
+    - control-plane-endpoint
+    - kubeconfig
+    - master-IP
+    - server
+    - 高可用
+  relatedFailureModes:
+  - id: FM-DEPLOY-049-CERTIFICATE-CHAIN-ROOT-CA-MISMATCH
+    score: 10
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - operations
+      - workload-cluster-install
+  - id: FM-DEPLOY-052-LEADER-ELECTION-RENEWAL-TRANSIENT-RESTART
+    score: 9
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - workload-cluster-install
+      deploymentModes:
+      - high-availability
+  - id: FM-DEPLOY-012-AUTO-IP-SELECTS-WRONG-NETWORK
+    score: 8
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - workload-cluster-install
+      category:
+      - functional
+  - id: FM-DEPLOY-011-MISSING-DEFAULT-ROUTE-BREAKS-CLUSTERIP
+    score: 7
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-015-CLOCK-SKEW-BREAKS-CERTIFICATE-COMMUNICATION
+    score: 7
+    reasons:
+      components:
+      - kube-apiserver
+      lifecycle:
+      - workload-cluster-install
+  - id: FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    score: 5
+    reasons:
+      lifecycle:
+      - operations
+      deploymentModes:
+      - high-availability
+- id: FM-DEPLOY-056-LAUNCHER-REMOVED-BEFORE-AGENT-READY
+  title: launcher 仅等待 Pod Running 就清理导致慢节点 agent 未完成替换
+  status: draft
+  path: failure-modes/FM-DEPLOY-056-LAUNCHER-REMOVED-BEFORE-AGENT-READY.md
+  category: reliability
+  confidence: likely
+  summary: 管理集群纳管自身时，个别节点加载配置较慢；清理逻辑只等待 launcher Pod Running 就删除 launcher，慢节点失去继续替换 bkeagent 的执行载体并导致纳管失败。
+  facets:
+    lifecycle:
+    - management-plane-install
+    components:
+    - bkeagent
+    - bkeagent-launcher
+    - cluster-api-provider-bke
+    repositories: []
+    deploymentModes: []
+    versions:
+    - gh-25.12
+    keywords:
+    - Pod-Running
+    - bkeagent
+    - bkeagent-launcher
+    - 清理竞态
+    - 纳管自身
+    - 配置加载慢
+  relatedFailureModes:
+  - id: FM-DEPLOY-046-NODE-IDENTITY-DRIFT-BLOCKS-SELF-MANAGEMENT
+    score: 15
+    reasons:
+      components:
+      - bkeagent-launcher
+      - cluster-api-provider-bke
+      lifecycle:
+      - management-plane-install
+      versions:
+      - gh-25.12
+      keywords:
+      - 纳管自身
+  - id: FM-DEPLOY-031-SELF-MANAGEMENT-STATECODE-RACE
+    score: 14
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - management-plane-install
+      keywords:
+      - bkeagent
+      - 纳管自身
+      category:
+      - reliability
+  - id: FM-DEPLOY-058-AGENT-LISTENER-SWITCH-INTERRUPTS-POSTACTION
+    score: 13
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - management-plane-install
+      keywords:
+      - bkeagent
+      category:
+      - reliability
+  - id: FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    score: 10
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      keywords:
+      - bkeagent
+      category:
+      - reliability
+  - id: FM-DEPLOY-045-MIXED-ARCH-AGENT-BINARY-RACE
+    score: 10
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      keywords:
+      - bkeagent
+      category:
+      - reliability
+  - id: FM-DEPLOY-033-DOWN-NODE-BLOCKS-SCALE-OUT
+    score: 8
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+- id: FM-DEPLOY-057-CALICO-SEGFAULT-ON-KYLIN-GLIBC
+  title: Calico 3.31.3 在特定麒麟与海光组合上触发 libc 段错误
+  status: draft
+  path: failure-modes/FM-DEPLOY-057-CALICO-SEGFAULT-ON-KYLIN-GLIBC.md
+  category: compatibility
+  confidence: possible
+  summary: 在麒麟 V10 4.19.90、glibc 2.28 的部分海光 CPU 机型上，Calico 3.31.3 的 calico-node 启动触发 libc move 路径段错误；Intel 对比环境可正常启动。
+  facets:
+    lifecycle:
+    - addon-install
+    components:
+    - calico-node
+    - glibc
+    repositories: []
+    deploymentModes: []
+    versions:
+    - Calico 3.31.3
+    - glibc 2.28
+    keywords:
+    - Calico-3.31.3
+    - calico-node
+    - glibc-2.28
+    - segmentation-fault
+    - 海光
+    - 麒麟V10
+  relatedFailureModes: []
+- id: FM-DEPLOY-058-AGENT-LISTENER-SWITCH-INTERRUPTS-POSTACTION
+  title: bkeagent 过早切换监听使后置操作长期 Running
+  status: draft
+  path: failure-modes/FM-DEPLOY-058-AGENT-LISTENER-SWITCH-INTERRUPTS-POSTACTION.md
+  category: reliability
+  confidence: possible
+  summary: 后置操作从引导集群下发到管理集群执行时，管理集群 bkeagent 在操作完成前切换监听上下文，使操作一直 Running 并进一步阻塞纳管。
+  facets:
+    lifecycle:
+    - management-plane-install
+    components:
+    - bkeagent
+    - cluster-api-provider-bke
+    - post-action
+    repositories: []
+    deploymentModes: []
+    versions: []
+    keywords:
+    - Running
+    - bkeagent
+    - phase顺序
+    - post-action
+    - 后置操作
+    - 监听切换
+    - 纳管
+  relatedFailureModes:
+  - id: FM-DEPLOY-031-SELF-MANAGEMENT-STATECODE-RACE
+    score: 13
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - management-plane-install
+      keywords:
+      - bkeagent
+      category:
+      - reliability
+  - id: FM-DEPLOY-056-LAUNCHER-REMOVED-BEFORE-AGENT-READY
+    score: 13
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      lifecycle:
+      - management-plane-install
+      keywords:
+      - bkeagent
+      category:
+      - reliability
+  - id: FM-DEPLOY-006-BKEAGENT-NETWORK-STARTUP
+    score: 10
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      keywords:
+      - bkeagent
+      category:
+      - reliability
+  - id: FM-DEPLOY-045-MIXED-ARCH-AGENT-BINARY-RACE
+    score: 10
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke
+      keywords:
+      - bkeagent
+      category:
+      - reliability
+  - id: FM-DEPLOY-032-USER-POST-ACTION-NOT-EXECUTED-ON-ALL-NODES
+    score: 8
+    reasons:
+      components:
+      - cluster-api-provider-bke
+      lifecycle:
+      - management-plane-install
+      keywords:
+      - 后置操作
+  - id: FM-DEPLOY-033-DOWN-NODE-BLOCKS-SCALE-OUT
+    score: 8
+    reasons:
+      components:
+      - bkeagent
+      - cluster-api-provider-bke

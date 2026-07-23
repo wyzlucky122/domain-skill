@@ -25,6 +25,7 @@ content:
   workflows:
     - workflows/skill-composition.md
     - workflows/knowledge-routing.md
+    - workflows/failure-mode-graph-recall.md
     - workflows/issue-diagnosis.md
     - workflows/container-runtime-unresponsive-recovery.md
     - workflows/failed-install-cleanup-and-retry.md
@@ -33,6 +34,7 @@ content:
     - workflows/agent-delivery-and-ssh-diagnosis.md
   knowledge:
     - knowledge/domain-model.md
+    - knowledge/openfuyao-architecture-baseline.md
     - knowledge/source-boundaries.md
     - knowledge/bootstrap-ha-colocation-constraints.md
     - knowledge/runtime-compatibility-notes.md
@@ -42,6 +44,9 @@ content:
     - knowledge/operation-performance-observations.md
     - knowledge/custom-repository-resolution-behavior.md
     - knowledge/static-pod-extra-args-precedence.md
+  references:
+    - references/docs-index.yaml
+    - references/failure-mode-graph.yaml
   templates:
     - templates/knowledge-type-guide.md
     - templates/domain-finding.md

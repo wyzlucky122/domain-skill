@@ -1,0 +1,385 @@
+apiVersion: knowledge.openfuyao.io/v1alpha1
+kind: DocumentReferenceIndex
+
+metadata:
+  name: openfuyao-installation-documentation
+  version: 0.1.0
+  status: draft
+  lastIndexed: "2026-07-20"
+
+source:
+  localRoot: ../../../knowledge-development/raw-sources/docs
+  upstreamRepository: https://gitcode.com/openFuyao/sig-installation
+  upstreamDirectory: docs/zh
+  upstreamRef: master
+  indexingBasis: local-snapshot
+  notes:
+    - 本索引描述当前本地快照，不表示本地文件已与上游 master 实时同步。
+    - path 均相对于 localRoot。
+    - 使用版本相关结论前，应核对目标版本、正文内容和上游对应提交。
+
+loadingPolicy:
+  default: on-demand
+  rules:
+    - 先读取 Knowledge Pack 中已提炼的 Failure Mode、Rule、Workflow 或 Knowledge。
+    - 需要精确命令、字段、API 契约、版本限制或原始证据时，再按本索引加载原文。
+    - versionScope 为 unspecified 时，不得将文档内容直接视为跨版本事实。
+    - 执行安装、卸载、重置、清理、证书或升级操作前，必须读取原文中的前提条件、限制和验证步骤。
+
+excludedResources:
+  patterns:
+    - "**/_toc.yaml"
+    - "**/figures/*.png"
+    - "**/figures/*.gif"
+  reason: 导航文件和图片是正文的配套资源，不作为独立知识文档建立索引。
+
+routing:
+  api-contract:
+    types: [api-reference]
+    useFor: [接口路径与参数核对, 请求响应结构审查, API 版本核对]
+  installation:
+    types: [prerequisite-guide, installation-guide, command-reference, integrity-guide, quick-start]
+    useFor: [安装前检查, 在线或离线安装, 安装命令与制品校验]
+  configuration:
+    types: [configuration-guide, addon-guide]
+    useFor: [CR 与配置字段核对, 仓库证书二进制和 addon 配置审查]
+  diagnosis:
+    types: [faq, diagnosis-guide, tool-guide]
+    useFor: [部署失败定位, Failure Mode 提炼与验证]
+  lifecycle:
+    types: [lifecycle-guide, upgrade-guide, incremental-deployment-guide]
+    useFor: [创建扩缩容删除与升级, 控制器增量部署]
+
+documents:
+  - id: deploy-api-lifecycle-v26-03
+    title: 集群生命周期管理 API
+    path: api_reference/installation_and_deployment_api_reference.yaml
+    format: openapi
+    documentType: api-reference
+    versionScope: {openFuyao: v26.03}
+    topics: [cluster-lifecycle, rest-api, configuration]
+    useFor: [核对安装部署接口契约, 审查客户端和服务端 API 调用]
+    extractAs: [knowledge]
+
+  - id: deploy-faq
+    title: 安装部署常见问题解答
+    path: faq/FAQ.md
+    format: markdown
+    documentType: faq
+    versionScope: {openFuyao: unspecified}
+    topics: [calico, coredns, bkeagent, api-server, high-availability, cluster-delete, scale, iptables]
+    useFor: [定位已知安装部署问题, 补充故障信号检测修复和验证步骤]
+    extractAs: [failure-mode, workflow]
+
+  - id: deploy-before-you-start
+    title: 安装须知
+    path: installation_guide/before_you_start.md
+    format: markdown
+    documentType: prerequisite-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [supported-environment, cluster-api, deployment-tools, topology, prerequisites]
+    useFor: [核对支持环境和部署形态, 执行安装前置审查]
+    extractAs: [rule, knowledge]
+
+  - id: deploy-core-component-certificates
+    title: openFuyao 核心组件的证书生成和挂载
+    path: installation_guide/certificate_generation_and_mounting_for_openfuyao_core_components.md
+    format: markdown
+    documentType: installation-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [certificate, pki, secret, core-components]
+    useFor: [生成和挂载核心组件证书, 审查证书私钥和 Secret 处理逻辑]
+    extractAs: [rule, workflow]
+    operationalRisk: high
+    riskNote: 涉及私钥、Secret 及资源重建，执行前必须确认作用范围并保护敏感信息。
+
+  - id: deploy-command-reference
+    title: 安装部署命令参考
+    path: installation_guide/command_reference.md
+    format: markdown
+    documentType: command-reference
+    versionScope: {openFuyao: unspecified}
+    topics: [package-build, bootstrap, cluster-install, cluster-uninstall]
+    useFor: [查询构建初始化安装和卸载命令, 核对自动化脚本调用方式]
+    extractAs: [workflow]
+    operationalRisk: high
+    riskNote: 卸载和清理类命令执行前必须确认集群、节点和数据范围。
+
+  - id: deploy-package-integrity
+    title: 安装包完整性校验
+    path: installation_guide/installation_package_integrity_verification.md
+    format: markdown
+    documentType: integrity-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [artifact, checksum, supply-chain]
+    useFor: [校验安装包完整性, 审查制品下载和校验逻辑]
+    extractAs: [rule, workflow]
+
+  - id: deploy-installation-process
+    title: 安装流程
+    path: installation_guide/installation_process.md
+    format: markdown
+    documentType: installation-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [installation-overview, process]
+    useFor: [理解安装阶段和总体顺序, 为具体安装指南选择入口]
+    extractAs: [knowledge, workflow]
+
+  - id: deploy-offline-bootstrap
+    title: 离线安装引导集群
+    path: installation_guide/offline_bootstrap_cluster_installation.md
+    format: markdown
+    documentType: installation-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [offline, bootstrap-cluster, environment-preparation, uninstall]
+    useFor: [部署或卸载离线引导集群, 审查离线安装自动化]
+    extractAs: [workflow, rule]
+    operationalRisk: high
+    riskNote: 卸载、目录清理和节点变更前必须核对目标环境。
+
+  - id: deploy-offline-incremental-components
+    title: 离线组件增量安装
+    path: installation_guide/offline_incremental_component_installation.md
+    format: markdown
+    documentType: incremental-deployment-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [offline, incremental-install, components]
+    useFor: [在离线环境增量安装组件, 审查组件包和安装顺序]
+    extractAs: [workflow]
+
+  - id: deploy-online-bootstrap
+    title: 在线安装引导集群
+    path: installation_guide/online_bootstrap_cluster_installation.md
+    format: markdown
+    documentType: installation-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [online, bootstrap-cluster, environment-preparation, uninstall]
+    useFor: [部署或卸载在线引导集群, 审查在线安装自动化]
+    extractAs: [workflow, rule]
+    operationalRisk: high
+    riskNote: 卸载、目录清理和节点变更前必须核对目标环境。
+
+  - id: deploy-service-cluster-linux-backend
+    title: Linux 后端安装业务集群
+    path: "installation_guide/service_cluster_deployment_guide_(linux_backend).md"
+    format: markdown
+    documentType: installation-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [management-cluster, workload-cluster, bke, kubectl, scale, addon]
+    useFor: [从 Linux 后端创建和管理业务集群, 核对 BKECluster BKENode 和 addon 配置]
+    extractAs: [workflow, rule, knowledge]
+
+  - id: deploy-service-cluster-management-plane
+    title: 管理面安装业务集群
+    path: installation_guide/service_cluster_installation_on_the_management_plane.md
+    format: markdown
+    documentType: installation-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [management-plane, workload-cluster, ui-installation]
+    useFor: [通过管理面安装业务集群, 核对前端流程和后端生命周期行为]
+    extractAs: [workflow]
+
+  - id: deploy-quick-start
+    title: 快速入门
+    path: quick_start/quick_start.md
+    format: markdown
+    documentType: quick-start
+    versionScope: {openFuyao: unspecified}
+    topics: [quick-install, login, management-plane]
+    useFor: [获取最短可用安装和登录路径, 理解用户首次使用流程]
+    extractAs: [workflow]
+
+  - id: deploy-backend-declarative-upgrade
+    title: 后端声明式升级指导
+    path: upgrade_guide/backend_declarative_upgrade_guide.md
+    format: markdown
+    documentType: upgrade-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [declarative-upgrade, backend, upgrade-path, cluster-version, online, offline]
+    useFor: [通过后端资源执行声明式升级, 审查升级状态机路径和失败处理]
+    extractAs: [workflow, rule]
+    operationalRisk: high
+    riskNote: 必须核对起始版本、目标版本、集群健康状态和 UpgradePath 约束。
+
+  - id: deploy-frontend-declarative-upgrade
+    title: 前端声明式升级指导
+    path: upgrade_guide/frontend_declarative_upgrade_guide.md
+    format: markdown
+    documentType: upgrade-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [declarative-upgrade, frontend, online, offline, failure-handling]
+    useFor: [通过管理面执行声明式升级, 核对前端升级流程限制和失败处理]
+    extractAs: [workflow, rule]
+    operationalRisk: high
+    riskNote: 必须核对起始版本、目标版本、集群健康状态和升级限制。
+
+  - id: deploy-upgrade-v26-03-to-v26-06
+    title: v26.03 版本到 v26.06 版本升级指导
+    path: upgrade_guide/upgrade_guide_from_v26.03_to_v26.06.md
+    format: markdown
+    documentType: upgrade-guide
+    versionScope:
+      openFuyao: {from: v26.03, to: v26.06}
+    topics: [version-upgrade, package, prerequisites, validation]
+    useFor: [执行 v26.03 到 v26.06 的版本升级, 核对升级包阶段限制和验收项]
+    extractAs: [workflow, rule]
+    operationalRisk: high
+    riskNote: 仅适用于明确的版本升级路径，不得推广为其他版本的通用步骤。
+
+  - id: deploy-path-mount-use-case
+    title: 路径挂载进行集群安装
+    path: user_case/path_mount_for_cluster_installation.md
+    format: markdown
+    documentType: use-case
+    versionScope: {openFuyao: unspecified}
+    topics: [path-mount, k3s, kubernetes, bootstrap]
+    useFor: [使用路径挂载方式安装引导管理或业务集群, 核对挂载路径和场景限制]
+    extractAs: [workflow, knowledge]
+
+  - id: deploy-custom-binaries
+    title: 二进制文件自定义使用指导
+    path: user_guide/cluster_installation_deployment/binary_file_custom_configuration_guide.md
+    format: markdown
+    documentType: configuration-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [kubelet-config, containerd-config, custom-binary, custom-resource]
+    useFor: [核对 KubeletConfig ContainerdConfig 和二进制配置, 审查配置生成覆盖和分发逻辑]
+    extractAs: [knowledge, rule]
+
+  - id: deploy-issue-diagnosis
+    title: 集群部署问题定位指导
+    path: user_guide/cluster_installation_deployment/cluster_deployment_issue_diagnosis_guide.md
+    format: markdown
+    documentType: diagnosis-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [package-build, bootstrap, cluster-install, diagnosis]
+    useFor: [按安装阶段定位部署问题, 补充故障检测和诊断流程]
+    extractAs: [failure-mode, workflow]
+
+  - id: deploy-cluster-lifecycle
+    title: 集群生命周期管理
+    path: user_guide/cluster_installation_deployment/cluster_lifecycle_management.md
+    format: markdown
+    documentType: lifecycle-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [create, scale, delete, cluster-status, management-plane]
+    useFor: [理解和操作集群生命周期, 审查创建扩缩容和删除逻辑]
+    extractAs: [workflow, knowledge, rule]
+    operationalRisk: high
+    riskNote: 删除和缩容操作必须确认目标资源、数据影响和集群健康状态。
+
+  - id: deploy-custom-repository
+    title: 自定义仓库使用指导
+    path: user_guide/cluster_installation_deployment/custom_repository_configuration_guide.md
+    format: markdown
+    documentType: configuration-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [image-repository, binary-repository, chart-repository, ca-certificate, offline]
+    useFor: [配置自定义镜像二进制和 Chart 仓库, 审查地址拼接证书命名空间和制品解析]
+    extractAs: [knowledge, rule, workflow]
+
+  - id: deploy-environment-precheck
+    title: 安装部署前置环境校验工具使用指导
+    path: user_guide/cluster_installation_deployment/environment_pre_check_tool_guide.md
+    format: markdown
+    documentType: tool-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [precheck, file-cleanup, program-check, time-sync, environment]
+    useFor: [执行安装前环境检查, 审查环境探测和清理逻辑]
+    extractAs: [rule, workflow]
+    operationalRisk: high
+    riskNote: 文件清理功能必须确认匹配范围，避免删除非 openFuyao 资源。
+
+  - id: deploy-kubernetes-v1-28-8-offline
+    title: v1.28.8 版本 Kubernetes 集群离线安装指导
+    path: user_guide/cluster_installation_deployment/kubernetes_v1.28.8_offline_cluster_deployment_guide.md
+    format: markdown
+    documentType: installation-guide
+    versionScope: {kubernetes: v1.28.8, openFuyao: unspecified}
+    topics: [kubernetes, offline, version-specific]
+    useFor: [安装 Kubernetes v1.28.8 离线集群, 核对该版本的镜像二进制和配置]
+    extractAs: [workflow, rule]
+
+  - id: deploy-node-label-affinity
+    title: 节点标签亲和部署使用指导
+    path: user_guide/cluster_installation_deployment/node_label_affinity_deployment_guide.md
+    format: markdown
+    documentType: configuration-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [node-label, affinity, scheduling]
+    useFor: [配置基于节点标签的亲和部署, 审查标签选择和调度配置]
+    extractAs: [knowledge, rule]
+
+  - id: deploy-numa-addon
+    title: 使用 addon 安装 NUMA 亲和扩展组件
+    path: user_guide/cluster_installation_deployment/numa_affinity_extension_installation_guide_using_add-ons.md
+    format: markdown
+    documentType: addon-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [numa, affinity, addon, scheduling]
+    useFor: [安装和配置 NUMA 亲和扩展, 审查 addon 参数和拓扑配置]
+    extractAs: [workflow, knowledge]
+
+  - id: deploy-system-controller-offline-incremental
+    title: 离线场景 openFuyao-system-controller 增量安装指导
+    path: user_guide/cluster_installation_deployment/offline_incremental_deployment_guide.md
+    format: markdown
+    documentType: incremental-deployment-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [openfuyao-system-controller, offline, incremental-deployment]
+    useFor: [在离线环境增量部署 system-controller, 核对离线制品和部署步骤]
+    extractAs: [workflow]
+
+  - id: deploy-system-controller-online-manual
+    title: 在线场景 openFuyao-system-controller 手动部署指导
+    path: user_guide/cluster_installation_deployment/online_incremental_deployment_guide.md
+    format: markdown
+    documentType: incremental-deployment-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [openfuyao-system-controller, online, manual-deployment]
+    useFor: [在在线环境手动部署 system-controller, 核对控制器部署参数和步骤]
+    extractAs: [workflow]
+
+  - id: deploy-preprocess-postprocess
+    title: 前置和后置处理使用指导
+    path: user_guide/cluster_installation_deployment/preprocessing_and_postprocessing_guide.md
+    format: markdown
+    documentType: configuration-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [preprocess, postprocess, lifecycle-hook, automation]
+    useFor: [配置安装生命周期的前置和后置处理, 审查 Hook 执行顺序失败传播和安全边界]
+    extractAs: [rule, workflow]
+    operationalRisk: high
+    riskNote: 自定义处理可能执行任意命令，必须审查权限、输入、失败处理和幂等性。
+
+  - id: deploy-addons
+    title: addon 使用指导
+    path: user_guide/cluster_installation_deployment/using_add-ons.md
+    format: markdown
+    documentType: addon-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [addon, custom-component, manifest]
+    useFor: [配置和安装 addon, 审查 addon 资源参数和安装行为]
+    extractAs: [workflow, knowledge]
+
+  - id: deploy-custom-cluster-certificates
+    title: 自定义集群证书使用指导
+    path: user_guide/cluster_installation_deployment/using_custom_cluster_certificates.md
+    format: markdown
+    documentType: configuration-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [custom-certificate, pki, private-key, cluster-install]
+    useFor: [配置和验证自定义集群证书, 审查证书读取校验挂载和错误处理]
+    extractAs: [rule, workflow, knowledge]
+    operationalRisk: high
+    riskNote: 必须保护私钥，核对证书用途、有效期、算法、SAN 和文件权限。
+
+  - id: deploy-victoriametrics-controller
+    title: victoriametrics_controller 使用指导
+    path: user_guide/cluster_installation_deployment/victoriametrics_controller_user_guide.md
+    format: markdown
+    documentType: addon-guide
+    versionScope: {openFuyao: unspecified}
+    topics: [victoriametrics, monitoring, controller, addon]
+    useFor: [安装和配置 victoriametrics_controller, 审查监控控制器参数和部署资源]
+    extractAs: [workflow, knowledge]

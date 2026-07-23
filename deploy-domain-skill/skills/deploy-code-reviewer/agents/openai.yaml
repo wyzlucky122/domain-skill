@@ -1,4 +1,4 @@
 interface:
   display_name: "Deploy Code Reviewer"
-  short_description: "Review deployment changes or audit entire code repositories"
-  default_prompt: "Use $deploy-code-reviewer to audit this repository against the deployment Knowledge Pack for security and compliance issues."
+  short_description: "Review deployment changes with domain knowledge"
+  default_prompt: "Use $deploy-code-reviewer to review the current deployment-related changes against the domain Knowledge Pack."

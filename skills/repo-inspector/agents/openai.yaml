@@ -1,0 +1,4 @@
+interface:
+  display_name: "Repository Inspector"
+  short_description: "Audit Git repositories or source snapshots for risks"
+  default_prompt: "Use $repo-inspector to inspect this Git repository or source snapshot and report evidence-backed risks, coverage, and gaps."

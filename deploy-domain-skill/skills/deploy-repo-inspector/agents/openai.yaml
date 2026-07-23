@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deploy Repository Inspector"
+  short_description: "Audit deployment repositories with domain knowledge"
+  default_prompt: "Use $deploy-repo-inspector to audit this deployment repository against the domain Knowledge Pack."
